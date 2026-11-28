@@ -47,6 +47,12 @@ tr.me.tier-green td{color:var(--tier-green)}
 tr.me.tier-yellow td{color:var(--tier-yellow)}
 tr.me.tier-orange td{color:var(--tier-orange)}
 tr.me.tier-red td{color:var(--tier-red)}
+#rtable{table-layout:fixed;width:100%}
+#rtable th,#rtable td{text-align:left}
+#rtable th:nth-child(1),#rtable td:nth-child(1){width:30%}
+#rtable th:nth-child(2),#rtable td:nth-child(2){width:32%}
+#rtable th:nth-child(3),#rtable td:nth-child(3){width:22%}
+#rtable th:nth-child(4),#rtable td:nth-child(4){width:16%}
 tr.me.mid td{color:#a86f00}
 tr.me.low td{color:var(--bad)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) tr.me.mid td{color:#ffd23f}}
@@ -563,7 +569,7 @@ function lockIn(){
   total=roundPts.reduce((a,b)=>a+(typeof b==="number"?b:0),0);
   $("rtitle").textContent=cur[0]+" — "+cur[1];
   $("truth").textContent=truth;
-  $("rtable").innerHTML='<tr><th>Your guess</th><th>Off by</th><th>Points</th></tr><tr class="me '+tierClass(p)+'"><td>'+g+(r.m!==1?" ("+{0.25:"¼×",0.5:"½×",2:"2×",4:"4×"}[r.m]+")":"")+"</td><td>"+Math.round(r.off)+" ("+e.toFixed(1)+"%)</td><td>+"+p+"</td></tr>";
+  $("rtable").innerHTML='<tr><th>Your guess</th><th>Off by</th><th>Points</th><th>Tier</th></tr><tr class="me '+tierClass(p)+'"><td>'+g+(r.m!==1?" ("+{0.25:"¼×",0.5:"½×",2:"2×",4:"4×"}[r.m]+")":"")+"</td><td>"+Math.round(r.off)+" ("+e.toFixed(1)+"%)</td><td>+"+p+"</td><td>"+scoreIcon(p)+"</td></tr>";
   const hasMore=(!isRetryPass&&(round+1<ROUNDS||skippedQueue.length>0))||(isRetryPass&&skippedQueue.length>0);
   $("nextbtn").textContent=hasMore?"Next round":"See final scores";
   show("reveal");
