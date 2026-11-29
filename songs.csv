@@ -64,26 +64,26 @@ Imagine,John Lennon,76
 Mrs. Robinson,Simon & Garfunkel,92
 Hey Jude,The Beatles,74
 Come Together,The Beatles,82
-Highway to Hell,AC/DC,116
-Killing in the Name,Rage Against the Machine,88
+Honky Tonk Women,The Rolling Stones,120
+Take It Easy,Eagles,139
 Bitter Sweet Symphony,The Verve,86
 Sweet Home Alabama,Lynyrd Skynyrd,98
-Back in Black,AC/DC,94
-Born to Run,Bruce Springsteen,147
+1234,Feist,110
 Respect,Aretha Franklin,115
+ABC,The Jackson 5,94
 My Girl,The Temptations,104
 Brown Eyed Girl,Van Morrison,150
 I Gotta Feeling,Black Eyed Peas,128
 Parklife,Blur,120
 Call Me Maybe,Carly Rae Jepsen,120
 Clocks,Coldplay,131
-Jigsaw Falling Into Place,Radiohead,125
+Killing in the Name,Rage Against the Machine,88
 Somebody That I Used to Know,Gotye,129
-Counting Stars,OneRepublic,122
+Ready to Start,Arcade Fire,190
 Sweet Child O' Mine,Guns N' Roses,125
-Someone Like You,Adele,67
+Africa,Toto,93
 Mr. Blue Sky,Electric Light Orchestra,178
-Hungry Like the Wolf,Duran Duran,128
+Brown Sugar,The Rolling Stones,128
 Don't Stop Me Now,Queen,156
 Under Pressure,Queen & David Bowie,114
 Let's Dance,David Bowie,115
@@ -93,17 +93,17 @@ Gangnam Style,PSY,132
 Jolene,Dolly Parton,111
 Sweet Caroline,Neil Diamond,128
 Friday I'm in Love,The Cure,136
-Firework,Katy Perry,124
-Smooth,Santana,116
+Thriller,Michael Jackson,118
+Romeo and Juliet,Dire Straits,87
 Eye of the Tiger,Survivor,109
 Everlong,Foo Fighters,158
 Everything in Its Right Place,Radiohead,124
 Boulevard of Broken Dreams,Green Day,83
 Hey There Delilah,Plain White T's,104
 Californication,Red Hot Chili Peppers,96
-Don't Look Back in Anger,Oasis,82
+Fashionable People,Joel Plaskett,100
 Wake Me Up Before You Go-Go,Wham!,82
-Reptilia,The Strokes,158
+You Really Got Me,The Kinks,138
 Do I Wanna Know?,Arctic Monkeys,85
 Plug In Baby,Muse,134
 Idioteque,Radiohead,132
@@ -119,7 +119,7 @@ Jump,Van Halen,130
 Cryin',Aerosmith,98
 How to Disappear Completely,Radiohead,82
 Pour Some Sugar on Me,Def Leppard,94
-All Star,Smash Mouth,104
+Separate Ways (Worlds Apart),Journey,132
 Numb,Linkin Park,110
 All the Small Things,blink-182,148
 Believer,Imagine Dragons,125
@@ -127,20 +127,20 @@ Supermassive Black Hole,Muse,120
 Somebody to Love,Queen,110
 Roxanne,The Police,137
 Fortunate Son,Creedence Clearwater Revival,131
-Optimistic,Radiohead,104
-Zombie,The Cranberries,82
+Life in the Fast Lane,Eagles,110
+I Can't Dance,Genesis,108
 Take Me to Church,Hozier,129
 Walking on Sunshine,Katrina and the Waves,110
 Iris,Goo Goo Dolls,156
 Cruel Summer,Taylor Swift,170
 Uptown Girl,Billy Joel,129
 Piano Man,Billy Joel,180
-Tears in Heaven,Eric Clapton,76
+Highway to Hell,AC/DC,116
 Summer of '69,Bryan Adams,139
 Pyramid Song,Radiohead,108
 When Doves Cry,Prince,121
 Livin' la Vida Loca,Ricky Martin,178
-Kiss,Prince,112
+Crazy Little Thing Called Love,Queen,154
 Closing Time,Semisonic,92
 Mr. Jones,Counting Crows,142
 Lose Yourself,Eminem,171
@@ -152,18 +152,18 @@ I Want It That Way,Backstreet Boys,99
 All I Want for Christmas Is You,Mariah Carey,150
 Rehab,Amy Winehouse,73
 Last Christmas,Wham!,107
-Royals,Lorde,85
+Born to Run,Bruce Springsteen,147
 Pumped Up Kicks,Foster the People,128
 Rockin' Around the Christmas Tree,Brenda Lee,67
-Stolen Dance,Milky Chance,114
+We Will Rock You,Queen,81
 Jingle Bell Rock,Bobby Helms,122
 "There, There",Radiohead,110
 Take Me Out,Franz Ferdinand,104
 Feliz Navidad,José Feliciano,148
-Little Talks,Of Monsters and Men,104
+Immigrant Song,Led Zeppelin,113
 It's the Most Wonderful Time of the Year,Andy Williams,101
 Torn,Natalie Imbruglia,96
-Wannabe,Spice Girls,110
+Walking on the Moon,The Police,147
 Let It Snow! Let It Snow! Let It Snow!,Dean Martin,134
 "Hey, Soul Sister",Train,97
 White Christmas,Bing Crosby,74
@@ -182,7 +182,7 @@ Sir Duke,Stevie Wonder,106
 Blue Christmas,Elvis Presley,96
 Blister in the Sun,Violent Femmes,180
 Wonderful Christmastime,Paul McCartney,94
-Long Train Runnin',The Doobie Brothers,117
+Walk of Life,Dire Straits,172
 Mistletoe,Justin Bieber,162
 Driving Home for Christmas,Chris Rea,90
 Santa Claus Is Comin' to Town,Bruce Springsteen,140
@@ -203,7 +203,7 @@ Step Into Christmas,Elton John,124
 Merry Christmas Everyone,Shakin' Stevens,116
 Christmas (Baby Please Come Home),Darlene Love,126
 Have Yourself a Merry Little Christmas,Frank Sinatra,72
-Champagne Supernova,Oasis,74
+Radio Ga Ga,Queen,112
 Behind Blue Eyes,The Who,86
 Black Dog,Led Zeppelin,82
 Comfortably Numb,Pink Floyd,63
@@ -215,7 +215,7 @@ Once in a Lifetime,Talking Heads,114
 Money for Nothing,Dire Straits,134
 Wild Horses,The Rolling Stones,71
 Starman,David Bowie,122
-Won't Get Fooled Again,The Who,134
+Back in Black,AC/DC,94
 Give It Away,Red Hot Chili Peppers,94
 Daydreaming,Radiohead,80
 Fell in Love with a Girl,The White Stripes,156
@@ -231,10 +231,10 @@ Burn the Witch,Radiohead,138
 Burning Down the House,Talking Heads,126
 Hardest Button to Button,The White Stripes,116
 Bohemian Rhapsody,Queen,72
-Higher,Creed,156
+Every Little Thing She Does Is Magic,The Police,162
 Should I Stay or Should I Go,The Clash,113
 Heart-Shaped Box,Nirvana,128
-Bullet with Butterfly Wings,The Smashing Pumpkins,126
+Message in a Bottle,The Police,151
 Heroes,David Bowie,113
 Stairway to Heaven,Led Zeppelin,63
 True Love Waits,Radiohead,76
@@ -246,7 +246,7 @@ Blitzkrieg Bop,Ramones,176
 Supersonic,Oasis,122
 Sympathy for the Devil,The Rolling Stones,118
 Psycho Killer,Talking Heads,130
-Yellow Ledbetter,Pearl Jam,90
+Any Way You Want It,Journey,138
 Identikit,Radiohead,120
 In Bloom,Nirvana,150
 Space Oddity,David Bowie,76
@@ -278,3 +278,23 @@ American Idiot,Green Day,189
 1979,The Smashing Pumpkins,128
 Kashmir,Led Zeppelin,81
 Paranoid Android,Radiohead,82
+Jigsaw Falling Into Place,Radiohead,125
+Counting Stars,OneRepublic,122
+Hungry Like the Wolf,Duran Duran,128
+Smooth,Santana,116
+Don't Look Back in Anger,Oasis,82
+Reptilia,The Strokes,158
+All Star,Smash Mouth,104
+Optimistic,Radiohead,104
+Zombie,The Cranberries,82
+Tears in Heaven,Eric Clapton,76
+Kiss,Prince,112
+Royals,Lorde,85
+Stolen Dance,Milky Chance,114
+Little Talks,Of Monsters and Men,104
+Wannabe,Spice Girls,110
+Long Train Runnin',The Doobie Brothers,117
+Champagne Supernova,Oasis,74
+Won't Get Fooled Again,The Who,134
+Higher,Creed,156
+Bullet with Butterfly Wings,The Smashing Pumpkins,126
