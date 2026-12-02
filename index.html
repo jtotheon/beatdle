@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Beatdle V3.3) -->
+<!-- Beatdle V3.4 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -59,6 +59,9 @@ tr.me.low td{color:var(--bad)}
 :root[data-theme="dark"] tr.me.mid td{color:#ffd23f}
 input{font:inherit;width:9em;padding:12px 14px;border-radius:14px;border:2px solid color-mix(in srgb,var(--mute) 40%,transparent);background:var(--card);color:var(--ink);text-align:center}
 pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radius:14px;padding:14px;text-align:left;font:inherit;font-size:.95rem;margin:16px 0}
+.sharerow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.sharerow pre{margin:0;flex:1 1 220px}
+.sharerow button{flex:0 0 auto}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
 .calhead button{padding:8px 16px;font-size:1.4rem}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -94,8 +97,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
   <section id="start">
     <h1>Beatdle</h1>
     <p id="todayinfo" style="margin:0 0 14px"></p>
-    <pre id="menushare" hidden></pre>
-    <div class="row" style="flex-wrap:wrap"><button id="go">Today’s game</button><button id="replay" hidden>Replay today’s game</button></div>
+    <div id="menusharerow" class="sharerow" hidden>
+      <pre id="menushare"></pre>
+      <button id="menusharebtn" class="sharebtn"><span>Share</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+    </div>
+    <div class="row" id="startplayrow" style="flex-wrap:wrap"><button id="go">Today’s game</button></div>
     <h2 style="margin-top:32px;font-size:1.3rem">Archive</h2>
     <div id="archive"></div>
     <div class="sfxbox" style="margin-top:24px">
@@ -116,9 +122,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     <div class="meta" id="artist"></div>
     <button id="pad" aria-label="Tap the beat"><span id="padtxt"><span class="prompt">Tap your tempo guess here!</span></span></button>
     <div class="row" style="flex-wrap:wrap">
-      <button id="reset">Start over</button>
       <!-- V3.2: First-round Pass button -->
       <button id="skip">Pass</button>
+      <button id="reset">Reset</button>
       <button id="lock" disabled>Lock in</button>
     </div>
     <!-- V3.2/V3.4: Second-chance centered Bonus song / Skip for good button -->
@@ -126,7 +132,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
       <button type="button" id="bonusBtn" hidden>Bonus song</button>
       <button type="button" id="skipGood">Skip for good</button>
     </div>
-    <div class="meta" id="taphelp">Tap at least 4 times. You can also press the space bar.</div>
+    <div class="meta" id="taphelp">Tap at least 4 times.</div>
     <div class="sfxbox" id="sfxbox">
       <div class="sfxrow">
         <span class="sfxlabel">Sound effect</span>
@@ -159,8 +165,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     <table id="ftable"></table>
     <p id="replaynote" hidden style="margin:-6px 0 16px;font-size:.92rem"></p>
     <h2 id="sharetitle" style="font-size:1.3rem;margin:24px 0 8px"></h2>
-    <pre id="share" style="margin-top:0"></pre>
-    <div class="row" style="flex-wrap:wrap"><button id="copy" class="sharebtn"><span>Share</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button><button id="finalhome">Home</button></div>
+    <div class="sharerow" style="margin-top:0">
+      <pre id="share"></pre>
+      <button id="copy" class="sharebtn"><span>Share</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+    </div>
+    <div class="row" style="flex-wrap:wrap"><button id="finalhome">Home</button></div>
     <div id="statsbox"></div>
     <p class="meta" style="margin-top:50px"><a class="sublink" href="/scoring/">How scoring works</a></p>
   </section>
@@ -356,7 +365,7 @@ function nextRound(){
     $("skipGoodWrap").hidden=true;
     $("bonusBtn").hidden=true;
     $("skipGood").hidden=false;
-    $("taphelp").textContent="Tap at least 4 times. You can also press the space bar.";
+    $("taphelp").textContent="Tap at least 4 times.";
   }else{
     activeRoundIdx=skippedQueue.shift();
     $("rnd").textContent="Game #"+gameNo+", round "+(activeRoundIdx+1)+" of "+ROUNDS+" (second chance)";
@@ -565,10 +574,13 @@ function shareText(n,t,pts){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.
 function buildStart(){
   const n=todayNo(),d=data.daily[n];
   $("todayinfo").textContent=d?"Game #"+n+" played today: "+d.score+"/500 ✓":"Game #"+n;
-  $("menushare").hidden=!d;
-  if(d)$("menushare").textContent=shareText(n,d.score,d.pts||[]);
-  $("go").textContent=d?"Share today’s score":"Today’s game";
-  $("replay").hidden=!d;
+  $("menusharerow").hidden=!d;
+  $("startplayrow").hidden=!!d;
+  if(d){
+    $("menushare").textContent=shareText(n,d.score,d.pts||[]);
+    setBtnLabel($("menusharebtn"),"Share");
+  }
+  $("go").textContent="Today’s game";
   buildArchive();
 }
 function showHome(){buildStart();show("start")}
@@ -623,8 +635,8 @@ function finish(){
   show("final");
 }
 function setBtnLabel(btn,txt){const s=btn.querySelector("span");if(s)s.textContent=txt;else btn.textContent=txt}
-$("go").onclick=()=>{if(data.daily[todayNo()])shareFrom($("menushare"),$("go"));else startGame(todayNo())};
-$("replay").onclick=()=>startGame(todayNo());
+$("go").onclick=()=>startGame(todayNo());
+$("menusharebtn").onclick=()=>shareFrom($("menushare"),$("menusharebtn"));
 
 function isDesktopOrLaptop(){
   const mobileUa=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent||"");
