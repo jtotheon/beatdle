@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- Beatdle V3.4 -->
-<html lang="en">
+<!-- Beatdle V3.5 -->
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -90,6 +90,15 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .swbtn[aria-checked="true"] .knob{background:#ffffff}
 .sfxselect{width:100%;font:inherit;font-size:.98rem;font-weight:700;padding:11px 14px;border-radius:14px;border:2px solid color-mix(in srgb,var(--mute) 35%,transparent);background:var(--card);color:var(--ink);cursor:pointer}
 .sfxselect:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.flyover-backdrop{position:fixed;inset:0;background:rgba(8,12,30,.76);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;backdrop-filter:blur(3px)}
+.flyover-card{width:100%;max-width:390px;background:var(--card);color:var(--ink);border:2px solid color-mix(in srgb,var(--pad) 55%,transparent);border-radius:20px;padding:22px 20px;text-align:left;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.flyover-card h2{font-size:1.55rem;margin:0 0 12px;text-align:center}
+.flyover-card ul{margin:0 0 18px;padding-left:18px;color:var(--mute);line-height:1.5;font-size:.98rem}
+.flyover-card li{margin-bottom:10px}
+.flyover-card li:last-child{margin-bottom:0}
+.flyover-card strong{color:var(--ink);font-weight:700}
+.flyover-actions{display:flex;flex-direction:column;align-items:center;gap:10px}
+.flyover-actions button{width:100%}
 </style>
 </head>
 <body>
@@ -113,7 +122,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
         </button>
       </div>
     </div>
-    <p class="meta" style="margin-top:40px"><a class="sublink" href="/scoring/">How scoring works</a></p>
+    <p class="meta" style="margin-top:40px"><a class="sublink" href="/howtoplay/">How to play</a></p>
+    <p class="meta" style="margin-top:8px"><a class="sublink" href="/scoring/">How scoring works</a></p>
   </section>
 
   <section id="play" hidden>
@@ -171,9 +181,23 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     </div>
     <div class="row" style="flex-wrap:wrap"><button id="finalhome">Home</button></div>
     <div id="statsbox"></div>
-    <p class="meta" style="margin-top:50px"><a class="sublink" href="/scoring/">How scoring works</a></p>
+    <p class="meta" style="margin-top:50px"><a class="sublink" href="/howtoplay/">How to play</a></p>
+    <p class="meta" style="margin-top:8px"><a class="sublink" href="/scoring/">How scoring works</a></p>
   </section>
 <p class="meta" style="margin-top:36px">Developed by John Hymmen<br>Copyright 2026–2027</p>
+<div class="flyover-backdrop" id="howtoFlyover" role="dialog" aria-modal="true" aria-labelledby="flyoverTitle" hidden>
+  <div class="flyover-card">
+    <h2 id="flyoverTitle">How to Play Beatdle</h2>
+    <ul>
+      <li><strong>Tap the beat:</strong> Think of the song’s tempo (like how you’d tap your foot to the music) and tap the circle at least 4 times to lock in your BPM guess.</li>
+      <li><strong>Controls:</strong> <strong>Pass</strong> to save it for later, <strong>Reset</strong> to clear taps, or <strong>Lock in</strong> when ready.</li>
+    </ul>
+    <div class="flyover-actions">
+      <button type="button" id="closeFlyover">Got it, let’s play</button>
+      <a class="sublink" href="/howtoplay/">Full instructions</a>
+    </div>
+  </div>
+</div>
 </main>
 <script>
 const FALLBACK_SONGS=[
@@ -507,8 +531,9 @@ function playSfx(inst){
   }
 }
 const KEY="beatdle.v1";
+const HOWTO_SEEN_KEY="beatdle.seenHowToPlay.v1";
 const VALID_SFX=["Bass Drum","HH Cymbal","Woodblock","Metronome","Triangle"];
-let data={games:{},daily:{},sfxEnabled:false,sfxInstrument:"Bass Drum"};
+let data={games:{},daily:{},sfxEnabled:false,sfxInstrument:"Bass Drum",darkMode:true};
 function syncSfxUi(){
   const on=!!data.sfxEnabled;
   const inst=VALID_SFX.includes(data.sfxInstrument)?data.sfxInstrument:"Bass Drum";
@@ -520,7 +545,7 @@ function syncSfxUi(){
 }
 function resolveDarkMode(savedPref){
   if(typeof savedPref==="boolean")return savedPref;
-  return !!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+  return true;
 }
 function syncDarkUi(){
   const on=!!data.darkMode;
@@ -679,10 +704,42 @@ function buildArchive(){
   $('prev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}buildArchive()};
   $('next').onclick=()=>{calM++;if(calM>11){calM=0;calY++}buildArchive()};
 }
+function hasSeenHowToPlay(){
+  try{
+    if(localStorage.getItem(HOWTO_SEEN_KEY)==="1")return true;
+    if(Object.keys(data.games).length>0||Object.keys(data.daily).length>0)return true;
+  }catch(e){}
+  return false;
+}
+function markHowToPlaySeen(){
+  try{localStorage.setItem(HOWTO_SEEN_KEY,"1")}catch(e){}
+}
+function openHowToFlyover(){
+  const el=$("howtoFlyover");
+  if(!el)return;
+  el.hidden=false;
+  const btn=$("closeFlyover");
+  if(btn)btn.focus();
+}
+function closeHowToFlyover(){
+  const el=$("howtoFlyover");
+  if(el)el.hidden=true;
+  markHowToPlaySeen();
+}
+$("closeFlyover").onclick=closeHowToFlyover;
+$("howtoFlyover").addEventListener("click",e=>{
+  if(e.target===$("howtoFlyover"))closeHowToFlyover();
+});
 load();
 (async function init(){
   await loadSongsCsv();
-  if(data.daily[todayNo()])showHome();else startGame(todayNo());
+  if(data.daily[todayNo()]){
+    showHome();
+  }else{
+    const firstTime=!hasSeenHowToPlay();
+    startGame(todayNo());
+    if(firstTime)openHowToFlyover();
+  }
 })();
 $("finalhome").onclick=showHome;
 $("darkToggle").onclick=()=>{
@@ -745,6 +802,10 @@ $("skipGood").onclick=skipForGood;
 $("lock").onclick=lockIn;
 $("nextbtn").onclick=advanceFlow;
 document.addEventListener("keydown",e=>{
+  if(!$("howtoFlyover").hidden){
+    if(e.code==="Escape"){e.preventDefault();closeHowToFlyover()}
+    return;
+  }
   if(e.code==="Space"&&!$("play").hidden){e.preventDefault();if(!e.repeat)tap()}
 });
 </script>
