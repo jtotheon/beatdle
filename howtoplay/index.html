@@ -1,1 +1,107 @@
+<!doctype html>
+<!-- Beatdle How to Play V1.0 -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Play — Beatdle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#eef1ff;--ink:#14173a;--mute:#5a638f;--card:#ffffff;--pad:#ffc414;--padink:#14173a;--ok:#0a8f7a;--bad:#d6334f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#101a3d;--ink:#f5f7ff;--mute:#9aa4d8;--card:#1a2552;--pad:#ffd23f;--padink:#101a3d;--ok:#3fe0c5;--bad:#ff7a90;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:12px 20px 32px;text-align:center}
+h1{font-size:2.3rem;line-height:1.08;margin:4px 0 12px;font-weight:800}
+h2{font-size:1.25rem;margin:0 0 8px;font-weight:800;line-height:1.2;color:var(--ink)}
+p{color:var(--mute);margin:0 0 14px;line-height:1.5;font-size:.98rem}
+p:last-child{margin-bottom:0}
+.lead{font-size:1.05rem;margin-bottom:22px}
+.card{background:var(--card);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);border-radius:16px;padding:18px 18px;margin:0 0 14px;text-align:left}
+.card ul{margin:0;padding-left:18px;color:var(--mute);line-height:1.5;font-size:.96rem}
+.card li{margin-bottom:8px}
+.card li:last-child{margin-bottom:0}
+strong{color:var(--ink);font-weight:700}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.pill{display:inline-block;padding:5px 11px;border-radius:10px;background:color-mix(in srgb,var(--mute) 18%,var(--card));color:var(--ink);font-weight:700;font-size:.86rem}
+.pill.accent{background:var(--pad);color:var(--padink)}
+.btn{display:inline-block;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 24px;font-weight:700;font-size:1.05rem;background:var(--ink);color:var(--bg);text-decoration:none;margin-top:8px}
+.btn:focus-visible,.sublink:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+.meta{color:var(--mute);font-size:.95rem;margin-top:8px}
+.sublink{color:var(--mute);font-size:.92rem;font-weight:700;text-decoration:none}
+.sublink:hover,.sublink:focus-visible{color:var(--ink);text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+  <h1>How to Play Beatdle</h1>
+  <p class="lead">Beatdle is a 5-round music tempo game where you guess the beats per minute (BPM) of each song by tapping along to the beat.</p>
+
+  <section class="card">
+    <h2>1. Tap Your Tempo</h2>
+    <ul>
+      <li>Each round shows a song title and artist.</li>
+      <li>Think of the song’s tempo (like how you’d tap your foot to the music) and tap the circular beat pad in time with the song (playing in your head).</li>
+      <li>The intent is to not listen to the music while you click—but if you want to when you start, that’s ok :)</li>
+      <li>You need <strong>at least 4 taps</strong> to register a BPM estimate. Continuing to tap averages your recent taps for a steadier reading.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>2. Round Controls</h2>
+    <div class="pill-row" aria-hidden="true">
+      <span class="pill">Pass</span>
+      <span class="pill">Reset</span>
+      <span class="pill accent">Lock in</span>
+    </div>
+    <ul>
+      <li><strong>Pass:</strong> Not sure of the song yet? Set it aside to come back to after Round 5.</li>
+      <li><strong>Reset:</strong> Lost the groove? Clear your current taps and start tapping fresh.</li>
+      <li><strong>Lock in:</strong> Happy with your BPM? Submit your guess to see the real tempo and your score.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>3. Second Chance &amp; Bonus Song</h2>
+    <ul>
+      <li>Any songs you skipped with <strong>Pass</strong> return at the end of the game for a <strong>second chance</strong>.</li>
+      <li>On a second-chance round, you can tap out your guess, use your <strong>one Bonus song per game</strong> to swap in a replacement track, or choose <strong>Skip for good</strong>.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>4. Scoring, Daily Games &amp; Archive</h2>
+    <ul>
+      <li>Your points each round depend on how close your tempo is to the song’s actual BPM—closer guesses earn higher tiers.</li>
+      <li>A new daily game unlocks each day, and you can play or replay any past day in the <strong>Archive</strong>.</li>
+      <li>Want the exact point breakdown and half/double-time rules? Check out <a class="sublink" href="/scoring/">How scoring works</a>.</li>
+    </ul>
+  </section>
+
+  <a class="btn" href="/">Back to Beatdle</a>
+
+  <p class="meta" style="margin-top:40px"><a class="sublink" href="/scoring/">How scoring works</a></p>
+  <p class="meta" style="margin-top:36px">Developed by John Hymmen<br>Copyright 2026–2027</p>
+</main>
+<script>
+(function(){
+  try{
+    const r=localStorage.getItem("beatdle.v1");
+    if(r){
+      const d=JSON.parse(r);
+      if(d&&typeof d.darkMode==="boolean"){
+        document.documentElement.setAttribute("data-theme",d.darkMode?"dark":"light");
+        return;
+      }
+    }
+  }catch(e){}
+  document.documentElement.setAttribute("data-theme","dark");
+})();
+</script>
+<script data-goatcounter="https://johnbeatdle.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
 
