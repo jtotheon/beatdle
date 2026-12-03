@@ -627,6 +627,15 @@ function lockIn(){
   $("nextbtn").textContent=hasMore?"Next round":"See final scores";
   show("reveal");
 }
+const MAX_SONG_LABEL_LEN=18;
+function shortSongTitle(title){
+  const s=String(title||"").trim();
+  if(!s)return"";
+  return s.length>MAX_SONG_LABEL_LEN?s.slice(0,MAX_SONG_LABEL_LEN-1).trimEnd()+"…":s;
+}
+function escapeHtml(str){
+  return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
 function finish(){
   const normPts=roundPts.map(p=>p==="skipped"?0:p);
   const normDirs=roundDir.slice();
@@ -637,7 +646,7 @@ function finish(){
   const fmt=(p,d)=>p==="skipped"?"skipped":p+" "+scoreIcon(p)+(d?" ("+d+")":"");
   $("winner").textContent="Game #"+gameNo+(isFirst?" complete":" replayed");
   if(isFirst){
-    $("ftable").innerHTML="<tr><th>Round</th><th>Score</th></tr>"+roundPts.map((p,i)=>"<tr><td>Round "+(i+1)+"</td><td>"+fmt(p,roundDir[i])+"</td></tr>").join("")+'<tr class="me"><td>Your total</td><td>'+total+"</td></tr>";
+    $("ftable").innerHTML="<tr><th>Round</th><th>Score</th></tr>"+roundPts.map((p,i)=>"<tr><td>"+escapeHtml(shortSongTitle(order&&order[i]?order[i][0]:"Round "+(i+1)))+"</td><td>"+fmt(p,roundDir[i])+"</td></tr>").join("")+'<tr class="me"><td>Your total</td><td>'+total+"</td></tr>";
     $("replaynote").hidden=true;
     $("replaynote").textContent="";
   }else{
@@ -645,7 +654,8 @@ function finish(){
     const firstDirs=Array.isArray(firstRec.dirs)&&firstRec.dirs.length===ROUNDS?firstRec.dirs:[];
     $("ftable").innerHTML="<tr><th>Round</th><th>Today’s Score</th><th>Replay Score</th></tr>"+roundPts.map((p,i)=>{
       const fp=firstPts[i];
-      return "<tr><td>Round "+(i+1)+"</td><td>"+fmt(fp,firstDirs[i])+"</td><td>"+fmt(p,roundDir[i])+"</td></tr>";
+      const label=escapeHtml(shortSongTitle(order&&order[i]?order[i][0]:"Round "+(i+1)));
+      return "<tr><td>"+label+"</td><td>"+fmt(fp,firstDirs[i])+"</td><td>"+fmt(p,roundDir[i])+"</td></tr>";
     }).join("")+'<tr class="me"><td>Your total</td><td>'+firstRec.score+"</td><td>"+total+"</td></tr>";
     $("replaynote").textContent="Replay Note: Your first attempt is what counts for stats and sharing. Replays are just for fun.";
     $("replaynote").hidden=false;
