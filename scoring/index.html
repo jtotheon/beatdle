@@ -84,13 +84,39 @@
       color: var(--muted);
       margin-top: 10px;
     }
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      background: var(--text);
+      color: var(--bg);
+    }
+    a.btn:hover {
+      text-decoration: none;
+      opacity: 0.92;
+    }
+    a.btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top-bar">
-      <a href="../">← Back to Beatdle</a>
-      <span>Scoring Rules</span>
+      <a href="../">Home</a>
     </div>
 
     <div class="card">
@@ -169,6 +195,11 @@
       <p class="caption">
         Actual song tempo is on the horizontal axis and tapped tempo is on the vertical axis.
       </p>
+    </div>
+
+    <div class="row">
+      <a class="btn" href="../">Home</a>
+      <a class="btn" href="../howtoplay/">How to play</a>
     </div>
   </div>
 </body>
