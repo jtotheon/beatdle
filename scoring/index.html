@@ -1,17 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Beatdle — Scoring Guide</title>
   <style>
     :root {
-      --bg: #0f1226;
-      --card: #181c38;
-      --text: #f4f6ff;
-      --muted: #b6bddb;
-      --border: rgba(255, 255, 255, 0.12);
-      --accent: #56b870;
+      --bg: #eef1ff;
+      --card: #ffffff;
+      --text: #14173a;
+      --muted: #5a638f;
+      --border: rgba(20, 23, 58, 0.14);
+      --accent: #0a8f7a;
+    }
+    :root[data-theme="dark"] {
+      --bg: #101a3d;
+      --card: #1a2552;
+      --text: #f5f7ff;
+      --muted: #9aa4d8;
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #3fe0c5;
+      color-scheme: dark;
     }
     body {
       margin: 0;
@@ -32,9 +41,9 @@
       margin-bottom: 20px;
     }
     a {
-      color: #8ce0a3;
+      color: var(--text);
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
     }
     a:hover {
       text-decoration: underline;
@@ -110,6 +119,13 @@
     a.btn:focus-visible {
       outline: 3px solid var(--accent);
       outline-offset: 3px;
+    }
+    .footer-meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+      margin: 36px 0 0;
+      line-height: 1.45;
     }
   </style>
 </head>
@@ -201,6 +217,23 @@
       <a class="btn" href="../">Home</a>
       <a class="btn" href="../howtoplay/">How to play</a>
     </div>
+
+    <p class="footer-meta">Developed by John Hymmen<br>Copyright 2026–2027</p>
   </div>
+  <script>
+    (function () {
+      try {
+        const r = localStorage.getItem("beatdle.v1");
+        if (r) {
+          const d = JSON.parse(r);
+          if (d && typeof d.darkMode === "boolean") {
+            document.documentElement.setAttribute("data-theme", d.darkMode ? "dark" : "light");
+            return;
+          }
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
 </body>
 </html>
