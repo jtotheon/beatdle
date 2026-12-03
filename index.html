@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Beatdle V3.5 -->
+<!-- Beatdle V3.6 -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -22,10 +22,10 @@ p{color:var(--mute);margin:0 0 16px;line-height:1.45}
 .meta{color:var(--mute);font-size:.95rem;margin-top:8px}
 .sublink{color:var(--mute);font-size:.92rem;font-weight:700;text-decoration:none}
 .sublink:hover,.sublink:focus-visible{color:var(--ink);text-decoration:underline}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 22px;font-weight:700;font-size:1.05rem;background:var(--ink);color:var(--bg)}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 22px;font-weight:700;font-size:1.05rem;background:var(--ink);color:var(--bg)}
 button.ghost{background:transparent;color:var(--mute);font-weight:500}
 button:disabled{opacity:.35;cursor:default}
-button:focus-visible,#pad:focus-visible,.sublink:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+button:focus-visible,a.btn:focus-visible,#pad:focus-visible,.sublink:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
 #pad{display:flex;align-items:center;justify-content:center;margin:22px auto;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;--fill:0%;background:conic-gradient(var(--pad) var(--fill),color-mix(in srgb,var(--pad) 22%,var(--card)) 0);border:3px solid color-mix(in srgb,var(--pad) 55%,transparent);color:var(--ink);font-size:1.6rem;font-weight:800;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,color .12s}
 #pad.filled{color:var(--padink)}
 #pad.hit{transform:scale(.94)}
@@ -97,8 +97,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .flyover-card li{margin-bottom:10px}
 .flyover-card li:last-child{margin-bottom:0}
 .flyover-card strong{color:var(--ink);font-weight:700}
-.flyover-actions{display:flex;flex-direction:column;align-items:center;gap:10px}
-.flyover-actions button{width:100%}
+.flyover-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -122,8 +121,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
         </button>
       </div>
     </div>
-    <p class="meta" style="margin-top:40px"><a class="sublink" href="/howtoplay/">How to play</a></p>
-    <p class="meta" style="margin-top:8px"><a class="sublink" href="/scoring/">How scoring works</a></p>
+    <div class="row" style="flex-wrap:wrap;margin-top:32px"><a class="btn" href="/howtoplay/">How to play</a><a class="btn" href="/scoring/">How scoring works</a></div>
   </section>
 
   <section id="play" hidden>
@@ -181,8 +179,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     </div>
     <div class="row" style="flex-wrap:wrap"><button id="finalhome">Home</button></div>
     <div id="statsbox"></div>
-    <p class="meta" style="margin-top:50px"><a class="sublink" href="/howtoplay/">How to play</a></p>
-    <p class="meta" style="margin-top:8px"><a class="sublink" href="/scoring/">How scoring works</a></p>
+    <div class="row" style="flex-wrap:wrap;margin-top:36px"><a class="btn" href="/howtoplay/">How to play</a><a class="btn" href="/scoring/">How scoring works</a></div>
   </section>
 <p class="meta" style="margin-top:36px">Developed by John Hymmen<br>Copyright 2026–2027</p>
 <div class="flyover-backdrop" id="howtoFlyover" role="dialog" aria-modal="true" aria-labelledby="flyoverTitle" hidden>
@@ -194,7 +191,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     </ul>
     <div class="flyover-actions">
       <button type="button" id="closeFlyover">Got it, let’s play</button>
-      <a class="sublink" href="/howtoplay/">Full instructions</a>
+      <a class="btn" href="/howtoplay/">Full instructions</a>
     </div>
   </div>
 </div>
