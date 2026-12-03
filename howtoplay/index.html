@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Beatdle How to Play V1.0 -->
+<!-- Beatdle How to Play V3.6 -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -27,7 +27,9 @@ strong{color:var(--ink);font-weight:700}
 .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
 .pill{display:inline-block;padding:5px 11px;border-radius:10px;background:color-mix(in srgb,var(--mute) 18%,var(--card));color:var(--ink);font-weight:700;font-size:.86rem}
 .pill.accent{background:var(--pad);color:var(--padink)}
-.btn{display:inline-block;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 24px;font-weight:700;font-size:1.05rem;background:var(--ink);color:var(--bg);text-decoration:none;margin-top:8px}
+.topnav{display:flex;justify-content:flex-start;margin:0 0 8px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 22px;font-weight:700;font-size:1.05rem;background:var(--ink);color:var(--bg);text-decoration:none}
 .btn:focus-visible,.sublink:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
 .meta{color:var(--mute);font-size:.95rem;margin-top:8px}
 .sublink{color:var(--mute);font-size:.92rem;font-weight:700;text-decoration:none}
@@ -36,6 +38,7 @@ strong{color:var(--ink);font-weight:700}
 </head>
 <body>
 <main>
+  <header class="topnav"><a class="sublink" href="/">← Home</a></header>
   <h1>How to Play Beatdle</h1>
   <p class="lead">Beatdle is a 5-round music tempo game where you guess the beats per minute (BPM) of each song by tapping along to the beat.</p>
 
@@ -80,9 +83,7 @@ strong{color:var(--ink);font-weight:700}
     </ul>
   </section>
 
-  <a class="btn" href="/">Back to Beatdle</a>
-
-  <p class="meta" style="margin-top:40px"><a class="sublink" href="/scoring/">How scoring works</a></p>
+  <div class="row"><a class="btn" href="/">Home</a><a class="btn" href="/scoring/">How scoring works</a></div>
   <p class="meta" style="margin-top:36px">Developed by John Hymmen<br>Copyright 2026–2027</p>
 </main>
 <script>
