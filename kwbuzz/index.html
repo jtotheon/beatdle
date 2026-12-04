@@ -17,10 +17,11 @@
   <style>
     /* ==========================================================================
        === THEME VARIABLES & DESIGN TOKENS ===
-       Adaptive tokens dynamically adjusted for both dark and light backdrops.
+       Supports both Dark Mode (default) and Light Mode, with a 12-color
+       backdrop palette tailored to each mode.
        ========================================================================== */
     :root {
-      --bg-page: #18181B;          /* Customizable via 12-Color Palette */
+      --bg-page: #18181B;          /* Customizable via active mode's 12-color palette */
       --bg-surface: #242429;       /* Card & Panel Surface */
       --bg-surface-alt: #2F2F36;   /* Secondary Surface / Inset */
       --bg-inset: #1E1E23;         /* Inputs, Notes, & Controls Inset */
@@ -36,6 +37,7 @@
       --border-hairline: rgba(255, 255, 255, 0.11);
       --border-strong: rgba(255, 255, 255, 0.20);
       --backdrop-scrim: rgba(0, 0, 0, 0.65);
+      --pin-border: #18181B;
 
       --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
       --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -48,6 +50,29 @@
       --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.24);
       --shadow-card-hover: 0 12px 26px rgba(0, 0, 0, 0.36);
       --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    body.light-mode {
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #E5E7EB;
+      --bg-inset: #F3F4F6;
+      --text-primary: #1F2937;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --accent-terracotta: #B85D3B;
+      --accent-terracotta-hover: #9E4B2C;
+      --accent-terracotta-soft: rgba(184, 93, 59, 0.12);
+      --accent-sage: #2E6F40;
+      --accent-sage-soft: rgba(46, 111, 64, 0.12);
+      --accent-sage-border: rgba(46, 111, 64, 0.32);
+      --border-hairline: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --backdrop-scrim: rgba(17, 24, 39, 0.52);
+      --pin-border: #FFFFFF;
+
+      --shadow-card: 0 1px 4px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-card-hover: 0 10px 24px rgba(17, 24, 39, 0.1);
+      --shadow-modal: 0 24px 60px rgba(17, 24, 39, 0.22);
     }
 
     /* ==========================================================================
@@ -238,7 +263,7 @@
     }
 
     /* ==========================================================================
-       === FILTER, SEARCH, VIEW, DESCRIPTION & COLLAPSIBLE PALETTE CONTROLS ===
+       === FILTER, SEARCH, VIEW, THEME & PALETTE CONTROLS ===
        ========================================================================== */
     .controls-bar {
       padding: 1.25rem 0;
@@ -379,12 +404,39 @@
       pointer-events: none;
     }
 
-    /* Row 2 Right: Collapsible 12-Color Background Palette */
-    .palette-widget {
+    /* Row 2 Right: Dark/Light Toggle + Collapsible 12-Color Palette */
+    .appearance-group {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 0.4rem;
+    }
+
+    .appearance-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.45rem;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.38rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: all 0.16s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--text-primary);
+      background: var(--bg-surface-alt);
     }
 
     .palette-trigger {
@@ -994,7 +1046,7 @@
     .visited-toggle.checked .toggle-indicator {
       background: var(--accent-sage);
       border-color: var(--accent-sage);
-      color: #0D1F12;
+      color: #FFFFFF;
     }
 
     .rating-grid {
@@ -1213,7 +1265,7 @@
   </header>
 
   <!-- ========================================================================
-       === SEARCH, FILTER, SORT, MAP, DESCRIPTION & PALETTE CONTROLS ===
+       === SEARCH, FILTER, SORT, MAP, DESCRIPTION, THEME & PALETTE CONTROLS ===
        ======================================================================== -->
   <section class="controls-bar container" aria-label="Filter and search cafes">
     <!-- Row 1: Filter Pills (Left) + Hide Descriptions & Show Map (Right) -->
@@ -1236,7 +1288,7 @@
       </div>
     </div>
 
-    <!-- Row 2: Guide Order + Compact Search (Left) & Collapsible 12-Color Palette (Right) -->
+    <!-- Row 2: Guide Order + Compact Search (Left) & Dark/Light Toggle + Collapsible 12-Color Palette (Right) -->
     <div class="controls-row">
       <div class="sort-search-left">
         <select id="sortSelect" class="sort-select" aria-label="Sort cafes">
@@ -1260,12 +1312,20 @@
         </div>
       </div>
 
-      <!-- Collapsed by default; expands to pick a color, then auto-collapses -->
-      <div class="palette-widget">
-        <button type="button" class="palette-trigger" id="paletteToggleBtn" aria-expanded="false" aria-controls="paletteDrawer">
-          <span class="palette-current-dot" id="paletteCurrentDot"></span>
-          <span>Backdrop Color</span>
-        </button>
+      <!-- Dark/Light Mode Toggle + Collapsed 12-Color Palette -->
+      <div class="appearance-group">
+        <div class="appearance-bar">
+          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-pressed="true">
+            <span id="themeIcon">&#9789;</span>
+            <span id="themeLabel">Dark Mode</span>
+          </button>
+
+          <button type="button" class="palette-trigger" id="paletteToggleBtn" aria-expanded="false" aria-controls="paletteDrawer">
+            <span class="palette-current-dot" id="paletteCurrentDot"></span>
+            <span>Backdrop Color</span>
+          </button>
+        </div>
+
         <div class="palette-drawer" id="paletteDrawer" role="group" aria-label="12 background colors"></div>
       </div>
     </div>
@@ -1275,8 +1335,8 @@
       <div class="map-panel-header">
         <span>Click any pin to view status, log a visit, or open Google Maps</span>
         <div class="map-legend">
-          <span><span class="legend-dot" style="background: #4ADE80;"></span>Visited</span>
-          <span><span class="legend-dot" style="background: #D97752;"></span>Not Visited</span>
+          <span><span class="legend-dot" style="background: var(--accent-sage);"></span>Visited</span>
+          <span><span class="legend-dot" style="background: var(--accent-terracotta);"></span>Not Visited</span>
         </div>
       </div>
       <div id="kwMap"></div>
@@ -1385,12 +1445,13 @@
       USE_EXTERNAL_CSV: true,
       CSV_PATH: './mapinfo.csv',      // Columns: Number, Name, Description, Google Map Link, Lat, Lng
       STORAGE_KEY: 'kw_cafe_passport_v1',
-      PREFS_KEY: 'kw_cafe_prefs_v1',
-      DEFAULT_BG: '#18181B'
+      PREFS_KEY: 'kw_cafe_prefs_v2',
+      DEFAULT_DARK_BG: '#18181B',
+      DEFAULT_LIGHT_BG: '#F3F4F6'
     };
 
-    // Rich dark & moody 12-color palette designed for dark-mode comfort
-    const BACKGROUND_PALETTE = [
+    // Separate 12-color palettes for Dark Mode and Light Mode
+    const DARK_PALETTE = [
       { name: 'Obsidian Charcoal', hex: '#18181B' },
       { name: 'Midnight Espresso', hex: '#1C1613' },
       { name: 'Deep Slate', hex: '#141C24' },
@@ -1403,6 +1464,21 @@
       { name: 'Wine Dusk', hex: '#221319' },
       { name: 'Graphite', hex: '#202124' },
       { name: 'Abyssal Navy', hex: '#0F1622' }
+    ];
+
+    const LIGHT_PALETTE = [
+      { name: 'Cool Light Gray', hex: '#F3F4F6' },
+      { name: 'Pure White', hex: '#FFFFFF' },
+      { name: 'Warm Alabaster', hex: '#FAF8F5' },
+      { name: 'Soft Sage', hex: '#EEF3F0' },
+      { name: 'Sky Mist', hex: '#EFF6FF' },
+      { name: 'Buttercream', hex: '#FDFBF4' },
+      { name: 'Blush Rose', hex: '#FDF2F4' },
+      { name: 'Lavender Haze', hex: '#F5F3FF' },
+      { name: 'Peach Sorbet', hex: '#FFF5EB' },
+      { name: 'Mint Frost', hex: '#ECFDF5' },
+      { name: 'Sandstone', hex: '#F5F2EB' },
+      { name: 'Slate Frost', hex: '#E2E8F0' }
     ];
 
     const BAKED_CAFES_DATA = [
@@ -1590,10 +1666,17 @@
         const parsed = raw ? JSON.parse(raw) : {};
         return {
           showDescriptions: parsed.showDescriptions !== false,
-          bgColor: parsed.bgColor || DATA_CONFIG.DEFAULT_BG
+          darkMode: parsed.darkMode !== false,
+          darkBg: parsed.darkBg || DATA_CONFIG.DEFAULT_DARK_BG,
+          lightBg: parsed.lightBg || DATA_CONFIG.DEFAULT_LIGHT_BG
         };
       } catch (err) {
-        return { showDescriptions: true, bgColor: DATA_CONFIG.DEFAULT_BG };
+        return {
+          showDescriptions: true,
+          darkMode: true,
+          darkBg: DATA_CONFIG.DEFAULT_DARK_BG,
+          lightBg: DATA_CONFIG.DEFAULT_LIGHT_BG
+        };
       }
     }
 
@@ -1639,6 +1722,9 @@
     const sortSelect = document.getElementById('sortSelect');
     const filterButtons = document.querySelectorAll('.pill-btn');
     const surpriseBtn = document.getElementById('surpriseBtn');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
     const paletteToggleBtn = document.getElementById('paletteToggleBtn');
     const paletteDrawer = document.getElementById('paletteDrawer');
     const paletteCurrentDot = document.getElementById('paletteCurrentDot');
@@ -1673,8 +1759,19 @@
     const toastEl = document.getElementById('toast');
 
     /* ==========================================================================
-       === COLLAPSIBLE 12-COLOR DARK PALETTE ===
+       === DARK/LIGHT MODE & COLLAPSIBLE 12-COLOR PALETTES ===
        ========================================================================== */
+    function getActivePalette() {
+      return prefs.darkMode ? DARK_PALETTE : LIGHT_PALETTE;
+    }
+
+    function getActiveBgColor() {
+      const palette = getActivePalette();
+      const stored = prefs.darkMode ? prefs.darkBg : prefs.lightBg;
+      const matched = palette.find(c => c.hex.toLowerCase() === (stored || '').toLowerCase());
+      return matched ? matched.hex : palette[0].hex;
+    }
+
     function setPaletteOpen(open) {
       paletteOpen = open;
       paletteDrawer.classList.toggle('open', paletteOpen);
@@ -1682,13 +1779,18 @@
     }
 
     function applyBackgroundColor(hex) {
-      const validHex = BACKGROUND_PALETTE.some(c => c.hex.toLowerCase() === hex.toLowerCase())
-        ? hex
-        : DATA_CONFIG.DEFAULT_BG;
+      const palette = getActivePalette();
+      const matched = palette.find(c => c.hex.toLowerCase() === hex.toLowerCase());
+      const validHex = matched ? matched.hex : palette[0].hex;
 
       document.documentElement.style.setProperty('--bg-page', validHex);
       paletteCurrentDot.style.backgroundColor = validHex;
-      prefs.bgColor = validHex;
+
+      if (prefs.darkMode) {
+        prefs.darkBg = validHex;
+      } else {
+        prefs.lightBg = validHex;
+      }
       savePrefs(prefs);
 
       document.querySelectorAll('.swatch-btn').forEach(btn => {
@@ -1698,9 +1800,12 @@
       });
     }
 
-    function buildColorPalette() {
+    function renderPaletteSwatches() {
+      const palette = getActivePalette();
+      const activeHex = getActiveBgColor();
+
       paletteDrawer.innerHTML = '';
-      BACKGROUND_PALETTE.forEach(color => {
+      palette.forEach(color => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'swatch-btn';
@@ -1714,16 +1819,39 @@
         });
         paletteDrawer.appendChild(btn);
       });
-      applyBackgroundColor(prefs.bgColor);
-      setPaletteOpen(false);
+      applyBackgroundColor(activeHex);
     }
+
+    function applyThemeMode(isDark, persist = true) {
+      prefs.darkMode = Boolean(isDark);
+      document.body.classList.toggle('light-mode', !prefs.darkMode);
+
+      themeToggleBtn.setAttribute('aria-pressed', String(prefs.darkMode));
+      if (prefs.darkMode) {
+        themeIcon.innerHTML = '&#9789;';
+        themeLabel.textContent = 'Dark Mode';
+      } else {
+        themeIcon.innerHTML = '&#9788;';
+        themeLabel.textContent = 'Light Mode';
+      }
+
+      renderPaletteSwatches();
+      if (persist) savePrefs(prefs);
+      if (leafletMap) {
+        renderMapMarkers(getFilteredAndSortedCafes());
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      applyThemeMode(!prefs.darkMode, true);
+    });
 
     paletteToggleBtn.addEventListener('click', () => {
       setPaletteOpen(!paletteOpen);
     });
 
     document.addEventListener('click', (e) => {
-      if (paletteOpen && !e.target.closest('.palette-widget')) {
+      if (paletteOpen && !e.target.closest('.appearance-group')) {
         setPaletteOpen(false);
       }
     });
@@ -1905,16 +2033,19 @@
     }
 
     function createPinIcon(isVisited) {
-      const fill = isVisited ? '#4ADE80' : '#D97752';
+      const fill = isVisited
+        ? (prefs.darkMode ? '#4ADE80' : '#2E6F40')
+        : (prefs.darkMode ? '#D97752' : '#B85D3B');
+      const border = prefs.darkMode ? '#18181B' : '#FFFFFF';
       return L.divIcon({
         className: 'kw-custom-pin',
         html: `<div style="
           width: 24px;
           height: 24px;
           background: ${fill};
-          border: 3px solid #18181B;
+          border: 3px solid ${border};
           border-radius: 50%;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+          box-shadow: 0 2px 6px rgba(0,0,0,0.4);
         "></div>`,
         iconSize: [24, 24],
         iconAnchor: [12, 12],
@@ -2218,7 +2349,8 @@
        ========================================================================== */
     async function init() {
       buildRatingButtons();
-      buildColorPalette();
+      applyThemeMode(prefs.darkMode, false);
+      setPaletteOpen(false);
       syncDescriptionToggleUI();
 
       if (DATA_CONFIG.USE_EXTERNAL_CSV) {
