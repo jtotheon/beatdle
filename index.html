@@ -26,7 +26,11 @@ button,a.btn{display:inline-flex;align-items:center;justify-content:center;text-
 button.ghost{background:transparent;color:var(--mute);font-weight:500}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,a.btn:focus-visible,#pad:focus-visible,.sublink:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
-#pad{display:flex;align-items:center;justify-content:center;margin:22px auto;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;--fill:0%;background:conic-gradient(var(--pad) var(--fill),color-mix(in srgb,var(--pad) 22%,var(--card)) 0);border:3px solid color-mix(in srgb,var(--pad) 55%,transparent);color:var(--ink);font-size:1.6rem;font-weight:800;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,color .12s}
+.padwrap{position:relative;display:flex;align-items:center;justify-content:center;margin:22px auto;width:100%}
+#pad{display:flex;align-items:center;justify-content:center;margin:0 auto;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;--fill:0%;background:conic-gradient(var(--pad) var(--fill),color-mix(in srgb,var(--pad) 22%,var(--card)) 0);border:3px solid color-mix(in srgb,var(--pad) 55%,transparent);color:var(--ink);font-size:1.6rem;font-weight:800;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,color .12s}
+.nudgecol{position:absolute;right:-12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
+.nudgebtn{width:38px;height:52px;padding:0;border-radius:12px;background:var(--pad);color:var(--padink);border:2px solid color-mix(in srgb,var(--pad) 65%,var(--ink) 15%);font-weight:800;font-size:.98rem;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,opacity .12s}
+.nudgebtn:active{transform:scale(.93)}
 #pad.filled{color:var(--padink)}
 #pad.hit{transform:scale(.94)}
 #pad .big{display:block;font-size:4rem;line-height:1;letter-spacing:0}
@@ -128,7 +132,13 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     <div class="meta" id="rnd"></div>
     <h2 id="title"></h2>
     <div class="meta" id="artist"></div>
-    <button id="pad" aria-label="Tap the beat"><span id="padtxt"><span class="prompt">Tap your tempo guess here!</span></span></button>
+    <div class="padwrap">
+      <button id="pad" aria-label="Tap the beat"><span id="padtxt"><span class="prompt">Tap your tempo guess here!</span></span></button>
+      <div class="nudgecol" id="nudgeCol" hidden>
+        <button type="button" class="nudgebtn" id="bpmUp" aria-label="Increase tempo by 1 BPM">+1</button>
+        <button type="button" class="nudgebtn" id="bpmDown" aria-label="Decrease tempo by 1 BPM">-1</button>
+      </div>
+    </div>
     <div class="row" style="flex-wrap:wrap">
       <!-- V3.2: First-round Pass button -->
       <button id="skip">Pass</button>
@@ -338,7 +348,7 @@ async function loadSongsCsv(){
   }catch(e){}
 }
 const ROUNDS=5;
-let order,orderIdx,round,taps,cur,gameNo,roundPts,roundDir,skippedQueue,isRetryPass,activeRoundIdx,bonusUsed=false,total=0,isDaily=false;
+let order,orderIdx,round,taps,manualBpm=null,cur,gameNo,roundPts,roundDir,skippedQueue,isRetryPass,activeRoundIdx,bonusUsed=false,total=0,isDaily=false;
 const SITE_URL="https://beatdle.ca";
 const EPOCH=Date.UTC(2026,10,16);
 const $=id=>document.getElementById(id);
@@ -403,54 +413,82 @@ function nextRound(){
     $("skipGood").hidden=!bonusUsed;
     $("taphelp").textContent="You might as well try something!";
   }
-  cur=order[activeRoundIdx];taps=[];
+  cur=order[activeRoundIdx];taps=[];manualBpm=null;
   $("title").textContent=cur[0];$("artist").textContent=cur[1];
   updatePad();show("play");
 }
 function currentBpm(){
+  if(typeof manualBpm==="number"&&Number.isFinite(manualBpm))return manualBpm;
   if(taps.length<4)return null;
   const t=taps.slice(-8);
   return 60000/((t[t.length-1]-t[0])/(t.length-1));
 }
+let autoStartTimer=null,autoBeatTimer=null,autoBeatInterval=0,autoBeatStarted=false;
+function syncNudgeUi(){
+  const col=$("nudgeCol");
+  if(!col)return;
+  const showNudge=!$("play").hidden&&!!currentBpm()&&autoBeatStarted&&!!data.sfxEnabled;
+  col.hidden=!showNudge;
+}
 function updatePad(){
-  const b=currentBpm(),pad=$("pad"),pctFill=Math.min(100,taps.length*25);
+  const b=currentBpm(),pad=$("pad"),pctFill=b?100:Math.min(100,taps.length*25);
   pad.style.setProperty("--fill",pctFill+"%");
   pad.classList.toggle("filled",pctFill>=50);
   $("padtxt").innerHTML=b?'<span class="big">'+Math.round(b)+'</span>BPM':'<span class="prompt">Tap your tempo guess here!</span>';
   $("lock").disabled=!b;
+  syncNudgeUi();
 }
-let autoStartTimer=null,autoBeatTimer=null,autoBeatInterval=0;
 function stopAutoTempo(){
   if(autoStartTimer){clearTimeout(autoStartTimer);autoStartTimer=null}
   if(autoBeatTimer){clearInterval(autoBeatTimer);autoBeatTimer=null}
   autoBeatInterval=0;
+  autoBeatStarted=false;
+  syncNudgeUi();
 }
 function playAutoBeat(){
   if($("play").hidden||!currentBpm())return stopAutoTempo();
   if(data.sfxEnabled)playSfx(data.sfxInstrument||"Bass Drum");
 }
-function scheduleAutoTempo(){
+function scheduleAutoTempo(immediate){
   stopAutoTempo();
   const b=currentBpm();
   if(!b||$("play").hidden)return;
   const interval=60000/b;
   autoBeatInterval=interval;
+  if(immediate){
+    autoBeatStarted=true;
+    syncNudgeUi();
+    playAutoBeat();
+    autoBeatTimer=setInterval(playAutoBeat,interval);
+    return;
+  }
   autoStartTimer=setTimeout(()=>{
     autoStartTimer=null;
     if($("play").hidden||!currentBpm())return;
+    autoBeatStarted=true;
+    syncNudgeUi();
     playAutoBeat();
     autoBeatTimer=setInterval(playAutoBeat,interval);
   },interval*2);
 }
+function nudgeBpm(delta){
+  const b=currentBpm();
+  if(!b||$("play").hidden)return;
+  const next=Math.max(20,Math.min(300,Math.round(b)+delta));
+  manualBpm=next;
+  updatePad();
+  scheduleAutoTempo(true);
+}
 function tap(){
   stopAutoTempo();
+  manualBpm=null;
   const now=performance.now();
   if(taps.length&&now-taps[taps.length-1]>2500)taps=[];
   taps.push(now);
   if(data.sfxEnabled)playSfx(data.sfxInstrument||"Bass Drum");
   $("pad").classList.add("hit");setTimeout(()=>$("pad").classList.remove("hit"),80);
   updatePad();
-  if(currentBpm())scheduleAutoTempo();
+  if(currentBpm())scheduleAutoTempo(false);
 }
 let audioCtx=null;
 function getAudioCtx(){
@@ -797,7 +835,14 @@ $("sfxToggle").onclick=()=>{
   data.sfxEnabled=!data.sfxEnabled;
   if(data.sfxEnabled){
     getAudioCtx();
-    if(!$("play").hidden&&currentBpm()&&!autoStartTimer&&!autoBeatTimer)scheduleAutoTempo();
+    if(!$("play").hidden&&currentBpm()){
+      if(autoBeatTimer){
+        autoBeatStarted=true;
+        syncNudgeUi();
+      }else{
+        scheduleAutoTempo(true);
+      }
+    }
   }else{
     stopAutoTempo();
   }
@@ -810,7 +855,9 @@ $("sfxInstrument").onchange=()=>{
   save();
 };
 $("pad").addEventListener("pointerdown",e=>{e.preventDefault();tap()});
-$("reset").onclick=()=>{stopAutoTempo();taps=[];updatePad()};
+$("bpmUp").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();nudgeBpm(1)});
+$("bpmDown").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();nudgeBpm(-1)});
+$("reset").onclick=()=>{stopAutoTempo();taps=[];manualBpm=null;updatePad()};
 function skipSong(){
   stopAutoTempo();
   roundPts[activeRoundIdx]="skipped";
@@ -829,6 +876,7 @@ function useBonusSong(){
   order[activeRoundIdx]=SONGS[newIdx];
   cur=order[activeRoundIdx];
   taps=[];
+  manualBpm=null;
   $("title").textContent=cur[0];
   $("artist").textContent=cur[1];
   $("bonusBtn").hidden=true;
