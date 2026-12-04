@@ -974,6 +974,8 @@
       border-radius: var(--radius-lg);
       width: 100%;
       max-width: 490px;
+      max-height: 92vh;
+      overflow-y: auto;
       padding: 1.65rem;
       box-shadow: var(--shadow-modal);
       transform: translateY(10px);
@@ -1142,6 +1144,104 @@
     .note-textarea:focus {
       border-color: var(--accent-terracotta);
       background: var(--bg-surface);
+    }
+
+    /* Opt-In Polar Coffee Flavor Radar */
+    .flavor-toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.72rem 0.95rem;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .flavor-toggle-btn:hover {
+      border-color: var(--text-primary);
+    }
+
+    .flavor-toggle-btn.active {
+      background: var(--accent-terracotta-soft);
+      border-color: var(--accent-terracotta);
+    }
+
+    .flavor-toggle-btn.active .toggle-indicator {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #FFFFFF;
+    }
+
+    .flavor-wheel-box {
+      display: none;
+      margin-top: 0.65rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.75rem 0.8rem;
+      text-align: center;
+    }
+
+    .flavor-wheel-box.open {
+      display: block;
+    }
+
+    .flavor-wheel-hint {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .flavor-radar-svg {
+      width: 100%;
+      max-width: 288px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .radar-label-text {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: var(--text-secondary);
+      cursor: pointer;
+      transition: fill 0.14s ease;
+    }
+
+    .radar-label-text.has-val {
+      fill: var(--accent-terracotta);
+      font-weight: 700;
+    }
+
+    .radar-hit-node {
+      cursor: pointer;
+    }
+
+    .flavor-wheel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.45rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .flavor-summary-tags {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .modal-footer {
@@ -1467,6 +1567,26 @@
           <div class="rating-grid" id="ratingGrid" role="group" aria-label="Rate from 1 to 10"></div>
         </div>
 
+        <!-- Opt-In Polar Coffee Flavor Wheel -->
+        <div class="form-group">
+          <button type="button" class="flavor-toggle-btn" id="flavorToggleBtn" aria-expanded="false" aria-controls="flavorWheelBox">
+            <div>
+              <strong style="display: block; font-size: 0.88rem;">Plot Coffee Flavor Notes</strong>
+              <span style="font-size: 0.76rem; color: var(--text-secondary);">Optional polar flavor wheel for what you tasted</span>
+            </div>
+            <span class="toggle-indicator" id="flavorCheckIcon">&#10003;</span>
+          </button>
+
+          <div class="flavor-wheel-box" id="flavorWheelBox">
+            <div class="flavor-wheel-hint">Tap along any flavor spoke (1–4 intensity) or tap the label to cycle</div>
+            <svg id="flavorRadarSvg" class="flavor-radar-svg" viewBox="0 0 300 300" role="img" aria-label="Polar coffee flavor radar wheel"></svg>
+            <div class="flavor-wheel-footer">
+              <span class="flavor-summary-tags" id="flavorSummaryTags">No flavor notes plotted yet</span>
+              <button type="button" class="btn-clear-rating" id="clearFlavorsBtn">Clear wheel</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Personal Tasting Note -->
         <div class="form-group">
           <label class="form-label" for="noteInput">
@@ -1759,10 +1879,24 @@
     let markersLayer = null;
     let findingTimer = null;
 
+    // Polar Coffee Flavor Wheel Axes (8 coffee tasting note spokes, 0–4 intensity)
+    const FLAVOR_AXES = [
+      { key: 'chocolate', label: 'Chocolate' },
+      { key: 'caramel',   label: 'Caramel' },
+      { key: 'nutty',     label: 'Nutty' },
+      { key: 'fruity',    label: 'Fruity' },
+      { key: 'citrus',    label: 'Citrus' },
+      { key: 'floral',    label: 'Floral' },
+      { key: 'sweet',     label: 'Sweet' },
+      { key: 'roasty',    label: 'Roasty' }
+    ];
+
     // Modal editing state
     let editingCafe = null;
     let draftVisited = false;
     let draftRating = null;
+    let draftFlavorEnabled = false;
+    let draftFlavors = {};
 
     /* ==========================================================================
        === DOM REFERENCES ===
@@ -1802,6 +1936,11 @@
     const ratingGrid = document.getElementById('ratingGrid');
     const clearRatingBtn = document.getElementById('clearRatingBtn');
     const noteInput = document.getElementById('noteInput');
+    const flavorToggleBtn = document.getElementById('flavorToggleBtn');
+    const flavorWheelBox = document.getElementById('flavorWheelBox');
+    const flavorRadarSvg = document.getElementById('flavorRadarSvg');
+    const flavorSummaryTags = document.getElementById('flavorSummaryTags');
+    const clearFlavorsBtn = document.getElementById('clearFlavorsBtn');
     const logForm = document.getElementById('logForm');
     const closeModalBtn = document.getElementById('closeModalBtn');
     const cancelModalBtn = document.getElementById('cancelModalBtn');
@@ -2021,7 +2160,7 @@
       cafeGrid.innerHTML = visibleCafes.map(cafe => {
         const key = getCafeKey(cafe);
         const entry = passport[key] || { visited: false, rating: null, note: '' };
-        const hasAnyLog = entry.visited || entry.rating !== null || (entry.note && entry.note.trim() !== '');
+        const hasAnyLog = entry.visited || entry.rating !== null || (entry.note && entry.note.trim() !== '') || hasAnyFlavorPoints(entry.flavors);
 
         let stampHTML = '';
         if (entry.visited && typeof entry.rating === 'number') {
@@ -2205,12 +2344,168 @@
       }
     }
 
+    function createEmptyFlavors() {
+      const obj = {};
+      FLAVOR_AXES.forEach(a => { obj[a.key] = 0; });
+      return obj;
+    }
+
+    function hasAnyFlavorPoints(flavorsObj) {
+      if (!flavorsObj || typeof flavorsObj !== 'object') return false;
+      return FLAVOR_AXES.some(a => (Number(flavorsObj[a.key]) || 0) > 0);
+    }
+
+    function setFlavorPoint(axisKey, level) {
+      const current = Number(draftFlavors[axisKey]) || 0;
+      draftFlavors[axisKey] = current === level ? 0 : level;
+      if (draftFlavors[axisKey] > 0 && !draftVisited) {
+        draftVisited = true;
+      }
+      syncModalUI();
+    }
+
+    function renderFlavorRadar() {
+      const cx = 150;
+      const cy = 150;
+      const maxR = 96;
+      const levels = 4;
+      const count = FLAVOR_AXES.length;
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      flavorRadarSvg.innerHTML = '';
+
+      // Concentric polar rings (levels 1 to 4)
+      for (let lvl = 1; lvl <= levels; lvl++) {
+        const r = (maxR / levels) * lvl;
+        const circle = document.createElementNS(svgNS, 'circle');
+        circle.setAttribute('cx', cx);
+        circle.setAttribute('cy', cy);
+        circle.setAttribute('r', r.toFixed(1));
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', 'var(--border-strong)');
+        circle.setAttribute('stroke-width', lvl === levels ? '1.3' : '0.9');
+        if (lvl < levels) circle.setAttribute('stroke-dasharray', '3 3');
+        flavorRadarSvg.appendChild(circle);
+      }
+
+      // Compute polygon vertices & spoke lines
+      const polyPoints = [];
+      FLAVOR_AXES.forEach((axis, idx) => {
+        const angle = (-Math.PI / 2) + (idx * 2 * Math.PI / count);
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+
+        // Spoke line
+        const line = document.createElementNS(svgNS, 'line');
+        line.setAttribute('x1', cx);
+        line.setAttribute('y1', cy);
+        line.setAttribute('x2', (cx + maxR * cosA).toFixed(1));
+        line.setAttribute('y2', (cy + maxR * sinA).toFixed(1));
+        line.setAttribute('stroke', 'var(--border-strong)');
+        line.setAttribute('stroke-width', '1');
+        flavorRadarSvg.appendChild(line);
+
+        const val = Math.max(0, Math.min(levels, Number(draftFlavors[axis.key]) || 0));
+        const valR = (maxR / levels) * val;
+        polyPoints.push(`${(cx + valR * cosA).toFixed(1)},${(cy + valR * sinA).toFixed(1)}`);
+      });
+
+      // Shaded flavor polygon
+      if (hasAnyFlavorPoints(draftFlavors)) {
+        const poly = document.createElementNS(svgNS, 'polygon');
+        poly.setAttribute('points', polyPoints.join(' '));
+        poly.setAttribute('fill', 'var(--accent-terracotta)');
+        poly.setAttribute('fill-opacity', '0.28');
+        poly.setAttribute('stroke', 'var(--accent-terracotta)');
+        poly.setAttribute('stroke-width', '2.2');
+        poly.setAttribute('stroke-linejoin', 'round');
+        flavorRadarSvg.appendChild(poly);
+      }
+
+      // Interactive level nodes (1..4) and outer flavor labels
+      FLAVOR_AXES.forEach((axis, idx) => {
+        const angle = (-Math.PI / 2) + (idx * 2 * Math.PI / count);
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const val = Math.max(0, Math.min(levels, Number(draftFlavors[axis.key]) || 0));
+
+        for (let lvl = 1; lvl <= levels; lvl++) {
+          const r = (maxR / levels) * lvl;
+          const nx = cx + r * cosA;
+          const ny = cy + r * sinA;
+          const isSelected = val === lvl;
+          const isFilled = val >= lvl;
+
+          // Visible dot
+          const dot = document.createElementNS(svgNS, 'circle');
+          dot.setAttribute('cx', nx.toFixed(1));
+          dot.setAttribute('cy', ny.toFixed(1));
+          dot.setAttribute('r', isSelected ? '5.5' : (isFilled ? '3.5' : '2.8'));
+          dot.setAttribute('fill', isFilled ? 'var(--accent-terracotta)' : 'var(--bg-surface)');
+          dot.setAttribute('stroke', isFilled ? 'var(--accent-terracotta)' : 'var(--border-strong)');
+          dot.setAttribute('stroke-width', isSelected ? '2' : '1.2');
+          dot.style.pointerEvents = 'none';
+          flavorRadarSvg.appendChild(dot);
+
+          // Larger invisible tap target for easy clicking/tapping
+          const hit = document.createElementNS(svgNS, 'circle');
+          hit.setAttribute('cx', nx.toFixed(1));
+          hit.setAttribute('cy', ny.toFixed(1));
+          hit.setAttribute('r', '11');
+          hit.setAttribute('fill', 'transparent');
+          hit.setAttribute('class', 'radar-hit-node');
+          hit.addEventListener('click', () => setFlavorPoint(axis.key, lvl));
+          flavorRadarSvg.appendChild(hit);
+        }
+
+        // Outer label (clicking cycles 0 -> 1 -> 2 -> 3 -> 4 -> 0)
+        const labelR = maxR + 22;
+        const lx = cx + labelR * cosA;
+        const ly = cy + labelR * sinA;
+        const text = document.createElementNS(svgNS, 'text');
+        text.setAttribute('x', lx.toFixed(1));
+        text.setAttribute('y', ly.toFixed(1));
+        text.setAttribute('dominant-baseline', 'middle');
+        if (Math.abs(cosA) < 0.25) {
+          text.setAttribute('text-anchor', 'middle');
+        } else if (cosA > 0) {
+          text.setAttribute('text-anchor', 'start');
+        } else {
+          text.setAttribute('text-anchor', 'end');
+        }
+        text.setAttribute('class', `radar-label-text ${val > 0 ? 'has-val' : ''}`);
+        text.textContent = val > 0 ? `${axis.label} (${val})` : axis.label;
+        text.addEventListener('click', () => {
+          const next = (val + 1) % (levels + 1);
+          draftFlavors[axis.key] = next;
+          if (next > 0 && !draftVisited) draftVisited = true;
+          syncModalUI();
+        });
+        flavorRadarSvg.appendChild(text);
+      });
+
+      // Summary readout
+      const activeLabels = FLAVOR_AXES
+        .filter(a => (Number(draftFlavors[a.key]) || 0) > 0)
+        .map(a => `${a.label} (${draftFlavors[a.key]}/4)`);
+      flavorSummaryTags.textContent = activeLabels.length > 0
+        ? activeLabels.join(' • ')
+        : 'No flavor notes plotted yet';
+    }
+
     function syncModalUI() {
       visitedToggleBtn.classList.toggle('checked', draftVisited);
       document.querySelectorAll('.rate-btn').forEach(btn => {
         const score = parseInt(btn.dataset.score, 10);
         btn.classList.toggle('selected', draftRating === score);
       });
+
+      flavorToggleBtn.classList.toggle('active', draftFlavorEnabled);
+      flavorToggleBtn.setAttribute('aria-expanded', String(draftFlavorEnabled));
+      flavorWheelBox.classList.toggle('open', draftFlavorEnabled);
+      if (draftFlavorEnabled) {
+        renderFlavorRadar();
+      }
     }
 
     function openLogModal(cafeKey) {
@@ -2222,6 +2517,15 @@
 
       draftVisited = Boolean(existing.visited);
       draftRating = typeof existing.rating === 'number' ? existing.rating : null;
+
+      draftFlavors = createEmptyFlavors();
+      if (existing.flavors && typeof existing.flavors === 'object') {
+        FLAVOR_AXES.forEach(a => {
+          const v = Number(existing.flavors[a.key]);
+          draftFlavors[a.key] = Number.isFinite(v) ? Math.max(0, Math.min(4, Math.round(v))) : 0;
+        });
+      }
+      draftFlavorEnabled = hasAnyFlavorPoints(draftFlavors);
 
       modalCafeTitle.textContent = cafe.name;
       noteInput.value = existing.note || '';
@@ -2246,22 +2550,37 @@
       syncModalUI();
     });
 
+    flavorToggleBtn.addEventListener('click', () => {
+      draftFlavorEnabled = !draftFlavorEnabled;
+      syncModalUI();
+    });
+
+    clearFlavorsBtn.addEventListener('click', () => {
+      draftFlavors = createEmptyFlavors();
+      syncModalUI();
+    });
+
     logForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!editingCafe) return;
 
       const key = getCafeKey(editingCafe);
       const trimmedNote = noteInput.value.trim();
+      const saveFlavors = draftFlavorEnabled && hasAnyFlavorPoints(draftFlavors);
 
-      if (!draftVisited && draftRating === null && trimmedNote === '') {
+      if (!draftVisited && draftRating === null && trimmedNote === '' && !saveFlavors) {
         delete passport[key];
       } else {
-        passport[key] = {
+        const record = {
           visited: draftVisited,
           rating: draftRating,
           note: trimmedNote,
           updatedAt: new Date().toISOString()
         };
+        if (saveFlavors) {
+          record.flavors = { ...draftFlavors };
+        }
+        passport[key] = record;
       }
 
       savePassport(passport);
