@@ -17,10 +17,10 @@
   <style>
     /* ==========================================================================
        === THEME VARIABLES & DESIGN TOKENS ===
-       Cool Light Gray (#F3F4F6) background with crisp White (#FFFFFF) cards.
+       Cool Light Gray (#F3F4F6) default background with crisp White (#FFFFFF) cards.
        ========================================================================== */
     :root {
-      --bg-page: #F3F4F6;          /* Cool Light Gray */
+      --bg-page: #F3F4F6;          /* Customizable via 12-Color Palette */
       --bg-surface: #FFFFFF;       /* Pure White Cards */
       --bg-surface-alt: #E5E7EB;   /* Subtle Neutral Gray */
       --text-primary: #1F2937;     /* Deep Slate Charcoal */
@@ -69,6 +69,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.25s ease;
     }
 
     button, input, select, textarea {
@@ -96,7 +97,7 @@
     .masthead {
       padding: 2rem 0 1.6rem;
       border-bottom: 1px solid var(--border-strong);
-      background: var(--bg-page);
+      background: transparent;
     }
 
     .masthead-kicker {
@@ -234,14 +235,14 @@
     }
 
     /* ==========================================================================
-       === FILTER, SEARCH, VIEW & DESCRIPTION CONTROLS ===
+       === FILTER, SEARCH, VIEW, DESCRIPTION & BACKGROUND PALETTE CONTROLS ===
        ========================================================================== */
     .controls-bar {
       padding: 1.25rem 0;
       border-bottom: 1px solid var(--border-strong);
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.9rem;
     }
 
     .controls-row {
@@ -312,44 +313,12 @@
       color: #FFFFFF;
     }
 
-    .search-sort-group {
+    /* Row 2 Left: Guide Order + Compact Search */
+    .sort-search-left {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
-      flex: 1 1 auto;
-      justify-content: flex-end;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1 1 220px;
-      max-width: 340px;
-    }
-
-    .search-input {
-      width: 100%;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-pill);
-      padding: 0.43rem 0.95rem 0.43rem 2.2rem;
-      font-size: 0.85rem;
-      outline: none;
-      transition: border-color 0.16s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent-terracotta);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 0.8rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 15px;
-      height: 15px;
-      color: var(--text-muted);
-      pointer-events: none;
+      align-items: center;
+      gap: 0.55rem;
     }
 
     .sort-select {
@@ -367,12 +336,93 @@
       border-color: var(--accent-terracotta);
     }
 
+    .search-wrap {
+      position: relative;
+      width: 235px;
+      max-width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.43rem 0.9rem 0.43rem 2.1rem;
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-terracotta);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.78rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Row 2 Right: 12-Color Background Palette Selector */
+    .palette-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.35rem 0.75rem;
+    }
+
+    .palette-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-right: 0.1rem;
+    }
+
+    .palette-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.32rem;
+    }
+
+    .swatch-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(31, 41, 55, 0.25);
+      padding: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      position: relative;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.18);
+      border-color: var(--text-primary);
+    }
+
+    .swatch-btn.active {
+      border: 2px solid var(--text-primary);
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px var(--accent-terracotta);
+      transform: scale(1.12);
+    }
+
     /* ==========================================================================
        === COLLAPSIBLE INTERACTIVE MAP ===
        ========================================================================== */
     .map-panel {
       display: none;
-      margin-top: 1.35rem;
+      margin-top: 0.65rem;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
@@ -489,7 +539,7 @@
       }
     }
 
-    /* Condensed mode: tighter spacing and single/compact card layout */
+    /* Condensed mode: tighter spacing and compact card layout */
     .cafe-grid.is-condensed {
       gap: 0.75rem;
     }
@@ -584,7 +634,7 @@
     }
 
     .status-stamp.unvisited {
-      background: var(--bg-page);
+      background: #F3F4F6;
       color: var(--text-secondary);
       border-color: var(--border-strong);
     }
@@ -613,7 +663,7 @@
 
     /* Personal Note Preview Strip */
     .note-preview {
-      background: var(--bg-page);
+      background: #F3F4F6;
       border-left: 2px solid var(--accent-terracotta);
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
       padding: 0.65rem 0.85rem;
@@ -672,7 +722,7 @@
     }
 
     .btn-log.has-entry {
-      background: var(--bg-page);
+      background: #F3F4F6;
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
     }
@@ -699,7 +749,7 @@
 
     .btn-maps:hover {
       border-color: var(--text-primary);
-      background: var(--bg-page);
+      background: #F3F4F6;
     }
 
     .cafe-grid.is-condensed .btn-log,
@@ -714,6 +764,71 @@
       background: var(--bg-surface);
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       === "FINDING A SPOT..." 2-SECOND POPUP OVERLAY ===
+       ========================================================================== */
+    .finding-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.48);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .finding-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .finding-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2.4rem;
+      text-align: center;
+      box-shadow: var(--shadow-modal);
+      max-width: 340px;
+      width: 100%;
+      transform: scale(0.95);
+      transition: transform 0.2s ease;
+    }
+
+    .finding-backdrop.open .finding-card {
+      transform: scale(1);
+    }
+
+    .finding-cup {
+      font-size: 2.3rem;
+      display: inline-block;
+      margin-bottom: 0.55rem;
+      animation: pulseCup 0.85s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseCup {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-4px) scale(1.08); }
+    }
+
+    .finding-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .finding-sub {
+      font-size: 0.85rem;
       color: var(--text-secondary);
     }
 
@@ -782,7 +897,7 @@
     }
 
     .btn-close {
-      background: var(--bg-page);
+      background: #F3F4F6;
       border: 1px solid var(--border-strong);
       width: 32px;
       height: 32px;
@@ -819,7 +934,7 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      background: var(--bg-page);
+      background: #F3F4F6;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
       padding: 0.85rem 1rem;
@@ -866,7 +981,7 @@
     }
 
     .rate-btn {
-      background: var(--bg-page);
+      background: #F3F4F6;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       padding: 0.55rem 0;
@@ -903,7 +1018,7 @@
     .note-textarea {
       width: 100%;
       min-height: 92px;
-      background: var(--bg-page);
+      background: #F3F4F6;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
       padding: 0.75rem 0.9rem;
@@ -961,7 +1076,7 @@
     .site-footer {
       border-top: 1px solid var(--border-strong);
       padding: 1.65rem 0 2.35rem;
-      background: #E5E7EB;
+      background: rgba(229, 231, 235, 0.75);
       font-size: 0.84rem;
       color: var(--text-secondary);
     }
@@ -1067,9 +1182,10 @@
   </header>
 
   <!-- ========================================================================
-       === SEARCH, FILTER, SORT, MAP & DESCRIPTION TOGGLES ===
+       === SEARCH, FILTER, SORT, MAP, DESCRIPTION & BACKGROUND COLOR CONTROLS ===
        ======================================================================== -->
   <section class="controls-bar container" aria-label="Filter and search cafes">
+    <!-- Row 1: Filter Pills (Left) + Hide Descriptions & Show Map (Right) -->
     <div class="controls-row">
       <div class="filter-pills" role="group" aria-label="Filter by visit status">
         <button type="button" class="pill-btn active" data-filter="all">All Spots</button>
@@ -1079,36 +1195,45 @@
       </div>
 
       <div class="view-toggles">
+        <button type="button" class="toggle-chip" id="toggleDescBtn" aria-pressed="true">
+          <span id="toggleDescLabel">Hide Descriptions</span>
+        </button>
         <button type="button" class="toggle-chip" id="toggleMapBtn" aria-expanded="false">
           <span>&#128205;</span>
           <span id="toggleMapLabel">Show Map</span>
         </button>
-        <button type="button" class="toggle-chip" id="toggleDescBtn" aria-pressed="true">
-          <span id="toggleDescLabel">Hide Descriptions</span>
-        </button>
       </div>
     </div>
 
+    <!-- Row 2: Guide Order + Compact Search (Left) & 12-Color Background Selector (Right) -->
     <div class="controls-row">
-      <div class="search-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input
-          type="search"
-          id="searchInput"
-          class="search-input"
-          placeholder="Search cafes, pastries, notes..."
-          aria-label="Search cafes"
-        />
+      <div class="sort-search-left">
+        <select id="sortSelect" class="sort-select" aria-label="Sort cafes">
+          <option value="number">Guide Order</option>
+          <option value="rating">My Rating (High to Low)</option>
+          <option value="alpha">Alphabetical (A–Z)</option>
+        </select>
+
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search cafes, notes..."
+            aria-label="Search cafes"
+          />
+        </div>
       </div>
 
-      <select id="sortSelect" class="sort-select" aria-label="Sort cafes">
-        <option value="number">Guide Order</option>
-        <option value="rating">My Rating (High to Low)</option>
-        <option value="alpha">Alphabetical (A–Z)</option>
-      </select>
+      <!-- 12-Color Background Palette -->
+      <div class="palette-picker" role="group" aria-label="Page background color">
+        <span class="palette-label">Backdrop</span>
+        <div class="palette-swatches" id="paletteSwatches"></div>
+      </div>
     </div>
 
     <!-- Collapsible Map View -->
@@ -1147,6 +1272,17 @@
       </div>
     </div>
   </footer>
+
+  <!-- ========================================================================
+       === "FINDING A SPOT..." 2-SECOND POPUP OVERLAY ===
+       ======================================================================== -->
+  <div class="finding-backdrop" id="findingOverlay" role="status" aria-live="polite" aria-hidden="true">
+    <div class="finding-card">
+      <div class="finding-cup">&#9749;</div>
+      <div class="finding-title">Finding a spot...</div>
+      <div class="finding-sub" id="findingSubtext">Checking your unvisited cafes</div>
+    </div>
+  </div>
 
   <!-- ========================================================================
        === TASTING LOG MODAL ===
@@ -1215,8 +1351,24 @@
       USE_EXTERNAL_CSV: true,
       CSV_PATH: './mapinfo.csv',      // Columns: Number, Name, Description, Google Map Link, Lat, Lng
       STORAGE_KEY: 'kw_cafe_passport_v1',
-      PREFS_KEY: 'kw_cafe_prefs_v1'
+      PREFS_KEY: 'kw_cafe_prefs_v1',
+      DEFAULT_BG: '#F3F4F6'
     };
+
+    const BACKGROUND_PALETTE = [
+      { name: 'Cool Light Gray', hex: '#F3F4F6' },
+      { name: 'Pure White', hex: '#FFFFFF' },
+      { name: 'Warm Alabaster', hex: '#FAF8F5' },
+      { name: 'Soft Sage', hex: '#EEF3F0' },
+      { name: 'Sky Mist', hex: '#EFF6FF' },
+      { name: 'Buttercream', hex: '#FDFBF4' },
+      { name: 'Blush Rose', hex: '#FDF2F4' },
+      { name: 'Lavender Haze', hex: '#F5F3FF' },
+      { name: 'Peach Sorbet', hex: '#FFF5EB' },
+      { name: 'Mint Frost', hex: '#ECFDF5' },
+      { name: 'Sandstone', hex: '#F5F2EB' },
+      { name: 'Slate Frost', hex: '#E2E8F0' }
+    ];
 
     const BAKED_CAFES_DATA = [
       {
@@ -1402,9 +1554,13 @@
     function loadPrefs() {
       try {
         const raw = localStorage.getItem(DATA_CONFIG.PREFS_KEY);
-        return raw ? JSON.parse(raw) : { showDescriptions: true };
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          showDescriptions: parsed.showDescriptions !== false,
+          bgColor: parsed.bgColor || DATA_CONFIG.DEFAULT_BG
+        };
       } catch (err) {
-        return { showDescriptions: true };
+        return { showDescriptions: true, bgColor: DATA_CONFIG.DEFAULT_BG };
       }
     }
 
@@ -1429,6 +1585,7 @@
     let mapOpen = false;
     let leafletMap = null;
     let markersLayer = null;
+    let findingTimer = null;
 
     // Modal editing state
     let editingCafe = null;
@@ -1448,6 +1605,7 @@
     const sortSelect = document.getElementById('sortSelect');
     const filterButtons = document.querySelectorAll('.pill-btn');
     const surpriseBtn = document.getElementById('surpriseBtn');
+    const paletteSwatches = document.getElementById('paletteSwatches');
 
     // View Toggles DOM
     const toggleDescBtn = document.getElementById('toggleDescBtn');
@@ -1455,6 +1613,10 @@
     const toggleMapBtn = document.getElementById('toggleMapBtn');
     const toggleMapLabel = document.getElementById('toggleMapLabel');
     const mapPanel = document.getElementById('mapPanel');
+
+    // Finding Overlay DOM
+    const findingOverlay = document.getElementById('findingOverlay');
+    const findingSubtext = document.getElementById('findingSubtext');
 
     // Modal DOM
     const logModal = document.getElementById('logModal');
@@ -1473,6 +1635,43 @@
     const importBtn = document.getElementById('importBtn');
     const importFileInput = document.getElementById('importFileInput');
     const toastEl = document.getElementById('toast');
+
+    /* ==========================================================================
+       === 12-COLOR BACKGROUND PALETTE ===
+       ========================================================================== */
+    function applyBackgroundColor(hex) {
+      const validHex = BACKGROUND_PALETTE.some(c => c.hex.toLowerCase() === hex.toLowerCase())
+        ? hex
+        : DATA_CONFIG.DEFAULT_BG;
+
+      document.documentElement.style.setProperty('--bg-page', validHex);
+      prefs.bgColor = validHex;
+      savePrefs(prefs);
+
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        const isSelected = btn.dataset.hex.toLowerCase() === validHex.toLowerCase();
+        btn.classList.toggle('active', isSelected);
+        btn.setAttribute('aria-pressed', String(isSelected));
+      });
+    }
+
+    function buildColorPalette() {
+      paletteSwatches.innerHTML = '';
+      BACKGROUND_PALETTE.forEach(color => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch-btn';
+        btn.style.backgroundColor = color.hex;
+        btn.dataset.hex = color.hex;
+        btn.title = color.name;
+        btn.setAttribute('aria-label', `Background color: ${color.name}`);
+        btn.addEventListener('click', () => {
+          applyBackgroundColor(color.hex);
+        });
+        paletteSwatches.appendChild(btn);
+      });
+      applyBackgroundColor(prefs.bgColor);
+    }
 
     /* ==========================================================================
        === RENDERING & UI UPDATES ===
@@ -1636,14 +1835,14 @@
     }
 
     /* ==========================================================================
-       === LEAFLET MAP LOGIC ===
+       === LEAFLET MAP LOGIC (OPENSTREETMAP — NO API KEY REQUIRED) ===
        ========================================================================== */
     function initMapIfNeeded() {
       if (leafletMap || typeof L === 'undefined') return;
 
       leafletMap = L.map('kwMap').setView([43.455, -80.492], 13);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19
       }).addTo(leafletMap);
 
@@ -1866,30 +2065,48 @@
       renderDirectory();
     });
 
-    // "Where Next?" Random Cafe Picker
+    // "Where Next?" Random Cafe Picker with 2-Second "Finding a spot..." Popup
     surpriseBtn.addEventListener('click', () => {
+      if (cafes.length === 0) return;
+
       const unvisited = cafes.filter(c => !passport[getCafeKey(c)]?.visited);
-      const pool = unvisited.length > 0 ? unvisited : cafes;
+      const hasUnvisited = unvisited.length > 0;
+      const pool = hasUnvisited ? unvisited : cafes;
       const pick = pool[Math.floor(Math.random() * pool.length)];
 
-      // Reset filters so the chosen spot is visible
-      activeFilter = 'all';
-      searchQuery = '';
-      searchInput.value = '';
-      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      findingSubtext.textContent = hasUnvisited
+        ? `Picking from ${unvisited.length} unvisited spot${unvisited.length === 1 ? '' : 's'}`
+        : 'You’ve visited them all — picking a revisit spot';
 
-      highlightedKey = getCafeKey(pick);
-      renderDirectory();
+      findingOverlay.classList.add('open');
+      findingOverlay.setAttribute('aria-hidden', 'false');
+      surpriseBtn.disabled = true;
 
-      const cardEl = document.getElementById(`card-${highlightedKey}`);
-      if (cardEl) {
-        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      showToast(
-        unvisited.length > 0
-          ? `Next stop suggestion: ${pick.name}`
-          : `Revisit pick: ${pick.name}`
-      );
+      clearTimeout(findingTimer);
+      findingTimer = setTimeout(() => {
+        findingOverlay.classList.remove('open');
+        findingOverlay.setAttribute('aria-hidden', 'true');
+        surpriseBtn.disabled = false;
+
+        // Reset filters so the chosen spot is visible
+        activeFilter = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+
+        highlightedKey = getCafeKey(pick);
+        renderDirectory();
+
+        const cardEl = document.getElementById(`card-${highlightedKey}`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showToast(
+          hasUnvisited
+            ? `Next stop suggestion: ${pick.name}`
+            : `Revisit pick: ${pick.name}`
+        );
+      }, 2000);
     });
 
     // Export JSON Backup
@@ -1946,6 +2163,7 @@
        ========================================================================== */
     async function init() {
       buildRatingButtons();
+      buildColorPalette();
       syncDescriptionToggleUI();
 
       if (DATA_CONFIG.USE_EXTERNAL_CSV) {
