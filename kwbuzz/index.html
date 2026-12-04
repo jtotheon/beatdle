@@ -675,22 +675,6 @@
       align-items: center;
     }
 
-    .entry-number {
-      font-family: var(--font-serif);
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent-terracotta);
-      letter-spacing: 0.06em;
-      display: block;
-      margin-bottom: 0.1rem;
-    }
-
-    .cafe-grid.is-condensed .entry-number {
-      display: inline-block;
-      margin-right: 0.45rem;
-      margin-bottom: 0;
-    }
-
     .cafe-name {
       font-family: var(--font-serif);
       font-size: 1.38rem;
@@ -890,16 +874,62 @@
       transform: scale(1);
     }
 
-    .finding-cup {
-      font-size: 2.3rem;
-      display: inline-block;
-      margin-bottom: 0.55rem;
-      animation: pulseCup 0.85s ease-in-out infinite alternate;
+    .finding-cup-wrap {
+      width: 76px;
+      height: 82px;
+      margin: 0 auto 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    @keyframes pulseCup {
-      from { transform: translateY(0) scale(1); }
-      to { transform: translateY(-4px) scale(1.08); }
+    .finding-cup-svg {
+      width: 76px;
+      height: 82px;
+      overflow: visible;
+    }
+
+    .cup-fill-rect {
+      transform: translateY(38px);
+    }
+
+    .finding-backdrop.open .cup-fill-rect {
+      animation: fillCoffeeCup 3s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+    }
+
+    @keyframes fillCoffeeCup {
+      0% { transform: translateY(38px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .cup-steam {
+      opacity: 0;
+    }
+
+    .finding-backdrop.open .cup-steam-1 {
+      animation: riseSteam 1.6s ease-in-out 0.35s infinite;
+    }
+
+    .finding-backdrop.open .cup-steam-2 {
+      animation: riseSteam 1.6s ease-in-out 0.75s infinite;
+    }
+
+    .finding-backdrop.open .cup-steam-3 {
+      animation: riseSteam 1.6s ease-in-out 1.15s infinite;
+    }
+
+    @keyframes riseSteam {
+      0% {
+        opacity: 0;
+        transform: translateY(3px);
+      }
+      45% {
+        opacity: 0.85;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-7px);
+      }
     }
 
     .finding-title {
@@ -1292,9 +1322,9 @@
     <div class="controls-row">
       <div class="sort-search-left">
         <select id="sortSelect" class="sort-select" aria-label="Sort cafes">
-          <option value="number">Guide Order</option>
+          <option value="alpha" selected>Alphabetical (A–Z)</option>
+          <option value="visited">When Visited</option>
           <option value="rating">My Rating (High to Low)</option>
-          <option value="alpha">Alphabetical (A–Z)</option>
         </select>
 
         <div class="search-wrap">
@@ -1368,11 +1398,37 @@
   </footer>
 
   <!-- ========================================================================
-       === "FINDING A SPOT..." 2-SECOND POPUP OVERLAY ===
+       === "FINDING A SPOT..." 3-SECOND POPUP OVERLAY ===
        ======================================================================== -->
   <div class="finding-backdrop" id="findingOverlay" role="status" aria-live="polite" aria-hidden="true">
     <div class="finding-card">
-      <div class="finding-cup">&#9749;</div>
+      <div class="finding-cup-wrap" aria-hidden="true">
+        <svg class="finding-cup-svg" viewBox="0 0 80 86" fill="none">
+          <defs>
+            <clipPath id="coffeeCupClip">
+              <path d="M18 32 H54 V53 C54 63.5 46 71 36 71 C26 71 18 63.5 18 53 Z" />
+            </clipPath>
+          </defs>
+          <!-- Rising Steam -->
+          <path class="cup-steam cup-steam-1" d="M27 24 C25 20, 29 16, 27 12" stroke="var(--accent-terracotta)" stroke-width="2.4" stroke-linecap="round" />
+          <path class="cup-steam cup-steam-2" d="M36 22 C34 18, 38 14, 36 10" stroke="var(--accent-terracotta)" stroke-width="2.4" stroke-linecap="round" />
+          <path class="cup-steam cup-steam-3" d="M45 24 C43 20, 47 16, 45 12" stroke="var(--accent-terracotta)" stroke-width="2.4" stroke-linecap="round" />
+          <!-- Cup Interior & Animated Coffee Fill -->
+          <g clip-path="url(#coffeeCupClip)">
+            <rect x="16" y="31" width="40" height="42" fill="var(--bg-inset)" />
+            <g class="cup-fill-rect">
+              <rect x="16" y="33" width="40" height="42" fill="var(--accent-terracotta)" />
+              <ellipse cx="36" cy="33" rx="19" ry="2.6" fill="#E89A78" opacity="0.65" />
+            </g>
+          </g>
+          <!-- Cup Handle -->
+          <path d="M54 37 H59.5 C64.2 37 67.5 40.3 67.5 45 C67.5 49.7 64.2 53 59.5 53 H54" stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round" />
+          <!-- Cup Outline -->
+          <path d="M18 32 H54 V53 C54 63.5 46 71 36 71 C26 71 18 63.5 18 53 Z" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round" />
+          <!-- Saucer -->
+          <path d="M13 76 H59" stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      </div>
       <div class="finding-title">Finding a spot...</div>
       <div class="finding-sub" id="findingSubtext">Checking your unvisited cafes</div>
     </div>
@@ -1385,7 +1441,6 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="modal-kicker" id="modalEntryNumber">Entry #01</span>
           <h2 class="modal-title" id="modalCafeTitle">Cafe Name</h2>
         </div>
         <button type="button" class="btn-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
@@ -1696,7 +1751,7 @@
     let prefs = loadPrefs();
     let activeFilter = 'all';
     let searchQuery = '';
-    let sortBy = 'number';
+    let sortBy = 'alpha';
     let highlightedKey = null;
     let mapOpen = false;
     let paletteOpen = false;
@@ -1742,7 +1797,6 @@
 
     // Modal DOM
     const logModal = document.getElementById('logModal');
-    const modalEntryNumber = document.getElementById('modalEntryNumber');
     const modalCafeTitle = document.getElementById('modalCafeTitle');
     const visitedToggleBtn = document.getElementById('visitedToggleBtn');
     const ratingGrid = document.getElementById('ratingGrid');
@@ -1920,16 +1974,26 @@
       });
 
       return filtered.sort((a, b) => {
-        if (sortBy === 'alpha') {
-          return a.name.localeCompare(b.name);
-        }
         if (sortBy === 'rating') {
           const rA = passport[getCafeKey(a)]?.rating ?? -1;
           const rB = passport[getCafeKey(b)]?.rating ?? -1;
           if (rB !== rA) return rB - rA;
-          return a.number - b.number;
+          return a.name.localeCompare(b.name);
         }
-        return a.number - b.number;
+        if (sortBy === 'visited') {
+          const entryA = passport[getCafeKey(a)];
+          const entryB = passport[getCafeKey(b)];
+          const visA = Boolean(entryA?.visited);
+          const visB = Boolean(entryB?.visited);
+          if (visA !== visB) return visA ? -1 : 1;
+          if (visA && visB) {
+            const tA = entryA?.updatedAt ? Date.parse(entryA.updatedAt) : 0;
+            const tB = entryB?.updatedAt ? Date.parse(entryB.updatedAt) : 0;
+            if (tB !== tA) return tB - tA;
+          }
+          return a.name.localeCompare(b.name);
+        }
+        return a.name.localeCompare(b.name);
       });
     }
 
@@ -1958,7 +2022,6 @@
         const key = getCafeKey(cafe);
         const entry = passport[key] || { visited: false, rating: null, note: '' };
         const hasAnyLog = entry.visited || entry.rating !== null || (entry.note && entry.note.trim() !== '');
-        const paddedNum = String(cafe.number).padStart(2, '0');
 
         let stampHTML = '';
         if (entry.visited && typeof entry.rating === 'number') {
@@ -1985,7 +2048,6 @@
             <div>
               <div class="card-header">
                 <div>
-                  <span class="entry-number">No. ${paddedNum}</span>
                   <h2 class="cafe-name">${escapeHTML(cafe.name)}</h2>
                 </div>
                 ${stampHTML}
@@ -2161,7 +2223,6 @@
       draftVisited = Boolean(existing.visited);
       draftRating = typeof existing.rating === 'number' ? existing.rating : null;
 
-      modalEntryNumber.textContent = `Entry #${String(cafe.number).padStart(2, '0')}`;
       modalCafeTitle.textContent = cafe.name;
       noteInput.value = existing.note || '';
 
@@ -2252,7 +2313,7 @@
       renderDirectory();
     });
 
-    // "Where Next?" Random Cafe Picker with 2-Second "Finding a spot..." Popup
+    // "Where Next?" Random Cafe Picker with 3-Second Filling Coffee Cup Popup
     surpriseBtn.addEventListener('click', () => {
       if (cafes.length === 0) return;
 
@@ -2265,6 +2326,9 @@
         ? `Picking from ${unvisited.length} unvisited spot${unvisited.length === 1 ? '' : 's'}`
         : 'You’ve visited them all — picking a revisit spot';
 
+      // Restart CSS fill & steam animations cleanly on each click
+      findingOverlay.classList.remove('open');
+      void findingOverlay.offsetWidth;
       findingOverlay.classList.add('open');
       findingOverlay.setAttribute('aria-hidden', 'false');
       surpriseBtn.disabled = true;
@@ -2292,7 +2356,7 @@
             ? `Next stop suggestion: ${pick.name}`
             : `Revisit pick: ${pick.name}`
         );
-      }, 2000);
+      }, 3000);
     });
 
     // Export JSON Backup
