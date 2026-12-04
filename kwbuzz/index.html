@@ -1,1 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KW Coffee Guide — Independent Cafe Directory</title>
 
+  <!-- Google Fonts: Editorial Serif (Fraunces) + Clean Sans-Serif (Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       === THEME VARIABLES & DESIGN TOKENS ===
+       Tweak colors, fonts, and spacing right here to customize the vibe.
+       ========================================================================== */
+    :root {
+      --bg-page: #F7F3EB;          /* Warm oat-milk parchment */
+      --bg-surface: #FFFDF9;       /* Crisp warm paper card */
+      --bg-surface-alt: #EFE9DD;   /* Subtle recessed surface */
+      --text-primary: #241B15;     /* Deep espresso ink */
+      --text-secondary: #6B5A4E;   /* Muted roasted bean */
+      --text-muted: #968578;       /* Light roast caption */
+      --accent-terracotta: #B85D3B;/* Warm terracotta / burnt sienna */
+      --accent-terracotta-hover: #9E4B2C;
+      --accent-terracotta-soft: rgba(184, 93, 59, 0.11);
+      --accent-sage: #3F6B4E;      /* Matcha / sage green for Visited */
+      --accent-sage-soft: rgba(63, 107, 78, 0.12);
+      --border-hairline: #E5DDD0;  /* Warm editorial rule line */
+      --border-strong: #D3C7B4;
+
+      --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 2px 10px rgba(36, 27, 21, 0.04);
+      --shadow-card-hover: 0 10px 26px rgba(36, 27, 21, 0.08);
+      --shadow-modal: 0 24px 60px rgba(36, 27, 21, 0.22);
+    }
+
+    /* ==========================================================================
+       === RESET & BASE STYLES ===
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       === LAYOUT CONTAINER ===
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       === EDITORIAL MASTHEAD & PASSPORT SUMMARY ===
+       ========================================================================== */
+    .masthead {
+      padding: 2.25rem 0 1.75rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .masthead-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-terracotta);
+      margin-bottom: 0.75rem;
+    }
+
+    .masthead-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .masthead-main {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .masthead-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .masthead-subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+    }
+
+    /* Passport Summary Card */
+    .passport-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow-card);
+      min-width: 280px;
+    }
+
+    .passport-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .passport-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .passport-stats {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .stat-visited {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-avg {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-terracotta);
+      background: var(--accent-terracotta-soft);
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-surface-alt);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 0.85rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-sage);
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    .btn-surprise {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-surprise:hover {
+      background: var(--accent-terracotta);
+    }
+
+    .btn-surprise:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       === FILTER, SEARCH & SORT CONTROLS ===
+       ========================================================================== */
+    .controls-bar {
+      padding: 1.35rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 820px) {
+      .controls-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 0.42rem 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-surface);
+    }
+
+    .search-sort-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 210px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.45rem 0.95rem 0.45rem 2.2rem;
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-terracotta);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .sort-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.45rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      border-color: var(--accent-terracotta);
+    }
+
+    /* ==========================================================================
+       === CAFE DIRECTORY GRID & EDITORIAL CARDS ===
+       ========================================================================== */
+    .directory-section {
+      padding: 2rem 0 3.5rem;
+      flex: 1;
+    }
+
+    .results-meta {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.1rem;
+    }
+
+    .cafe-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+
+    @media (min-width: 720px) {
+      .cafe-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .cafe-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .cafe-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .cafe-card.is-visited {
+      border-left: 4px solid var(--accent-sage);
+    }
+
+    .cafe-card.is-highlighted {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px var(--accent-terracotta-soft), var(--shadow-card-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .entry-number {
+      font-family: var(--font-serif);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-terracotta);
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .cafe-name {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 600;
+      line-height: 1.22;
+      color: var(--text-primary);
+    }
+
+    /* Status / Rating Stamp */
+    .status-stamp {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .status-stamp.unvisited {
+      background: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    .status-stamp.unvisited:hover {
+      border-color: var(--text-secondary);
+      color: var(--text-primary);
+    }
+
+    .status-stamp.visited {
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage);
+      border-color: rgba(63, 107, 78, 0.28);
+    }
+
+    .cafe-description {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 1.15rem;
+    }
+
+    /* Personal Note Preview Strip */
+    .note-preview {
+      background: var(--bg-page);
+      border-left: 2px solid var(--accent-terracotta);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+    }
+
+    .note-preview-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .btn-log {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--accent-terracotta);
+      color: #FFFDF9;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.16s ease;
+    }
+
+    .btn-log:hover {
+      background: var(--accent-terracotta-hover);
+    }
+
+    .btn-log.has-entry {
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-log.has-entry:hover {
+      background: #E5DDD0;
+    }
+
+    .btn-maps {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
+    .btn-maps:hover {
+      border-color: var(--text-primary);
+      background: var(--bg-page);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       === TASTING LOG MODAL ===
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 27, 21, 0.52);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 490px;
+      padding: 1.65rem;
+      box-shadow: var(--shadow-modal);
+      transform: translateY(10px);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .modal-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-terracotta);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .btn-close {
+      background: var(--bg-surface-alt);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-close:hover {
+      color: var(--text-primary);
+      background: var(--border-hairline);
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Visited Toggle */
+    .visited-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .visited-toggle.checked {
+      background: var(--accent-sage-soft);
+      border-color: var(--accent-sage);
+    }
+
+    .toggle-indicator {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface);
+      color: transparent;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .visited-toggle.checked .toggle-indicator {
+      background: var(--accent-sage);
+      border-color: var(--accent-sage);
+      color: #FFFDF9;
+    }
+
+    /* 1–10 Rating Grid */
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 440px) {
+      .rating-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    .rate-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+
+    .rate-btn:hover {
+      border-color: var(--accent-terracotta);
+      color: var(--text-primary);
+    }
+
+    .rate-btn.selected {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #FFFDF9;
+    }
+
+    .btn-clear-rating {
+      background: none;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: underline;
+    }
+
+    .btn-clear-rating:hover {
+      color: var(--text-primary);
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 92px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .note-textarea:focus {
+      border-color: var(--accent-terracotta);
+      background: var(--bg-surface);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1.35rem;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 1.25rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--bg-surface);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-terracotta);
+    }
+
+    /* ==========================================================================
+       === FOOTER & BACKUP UTILITIES ===
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 1.75rem 0 2.5rem;
+      background: var(--bg-surface-alt);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    @media (min-width: 720px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .btn-utility {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .btn-utility:hover {
+      border-color: var(--text-primary);
+    }
+
+    /* Subtle Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 0.7rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-modal);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       === EDITORIAL HEADER & PERSONAL COFFEE PASSPORT ===
+       ======================================================================== -->
+  <header class="masthead">
+    <div class="container">
+      <div class="masthead-kicker">
+        <span>Kitchener, Ontario &bull; Independent Cafe Directory</span>
+        <span>Issue No. 01</span>
+      </div>
+
+      <div class="masthead-main">
+        <div>
+          <h1 class="masthead-title">KW Coffee Guide</h1>
+          <p class="masthead-subtitle">
+            A curated field guide to Kitchener’s standout independent coffee roasters, neighborhood bakeries, and cozy espresso bars. Track your visits, rate each cup out of 10, and keep your own tasting notes.
+          </p>
+        </div>
+
+        <!-- Personal Coffee Passport Summary -->
+        <aside class="passport-box" aria-label="Your Coffee Passport">
+          <div class="passport-top">
+            <span class="passport-label">Your Coffee Passport</span>
+          </div>
+          <div class="passport-stats">
+            <span class="stat-visited" id="visitedCountText">0 of 8 Visited</span>
+            <span class="stat-avg" id="avgRatingText" style="display: none;">Avg —/10</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="passportProgressBar">
+            <div class="progress-fill" id="passportProgressFill"></div>
+          </div>
+          <button type="button" class="btn-surprise" id="surpriseBtn">
+            <span>&#9749;</span>
+            <span>Where Next? Pick a Spot</span>
+          </button>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       === SEARCH, FILTER & SORT BAR ===
+       ======================================================================== -->
+  <section class="controls-bar container" aria-label="Filter and search cafes">
+    <div class="filter-pills" role="group" aria-label="Filter by visit status">
+      <button type="button" class="pill-btn active" data-filter="all">All Spots</button>
+      <button type="button" class="pill-btn" data-filter="unvisited">Unvisited</button>
+      <button type="button" class="pill-btn" data-filter="visited">Visited</button>
+      <button type="button" class="pill-btn" data-filter="top">Top Rated (8+)</button>
+    </div>
+
+    <div class="search-sort-group">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search cafes, pastries, notes..."
+          aria-label="Search cafes"
+        />
+      </div>
+
+      <select id="sortSelect" class="sort-select" aria-label="Sort cafes">
+        <option value="number">Guide Order (#1–8)</option>
+        <option value="rating">My Rating (High to Low)</option>
+        <option value="alpha">Alphabetical (A–Z)</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       === MAIN CAFE DIRECTORY LISTING ===
+       ======================================================================== -->
+  <main class="directory-section container">
+    <div class="results-meta" id="resultsMeta">Showing 8 cafes in Kitchener</div>
+    <div class="cafe-grid" id="cafeGrid"></div>
+  </main>
+
+  <!-- ========================================================================
+       === FOOTER & LOCAL JSON BACKUP CONTROLS ===
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>100% Local &amp; Cookie-Free:</strong> Your visits, ratings, and tasting notes are stored directly in your browser’s local storage on this device.
+      </div>
+      <div class="backup-actions">
+        <button type="button" class="btn-utility" id="exportBtn">Export Backup (.json)</button>
+        <button type="button" class="btn-utility" id="importBtn">Import Backup</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       === TASTING LOG MODAL ===
+       ======================================================================== -->
+  <div class="modal-backdrop" id="logModal" role="dialog" aria-modal="true" aria-labelledby="modalCafeTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="modalEntryNumber">Entry #01</span>
+          <h2 class="modal-title" id="modalCafeTitle">Cafe Name</h2>
+        </div>
+        <button type="button" class="btn-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="logForm">
+        <!-- Visited Toggle -->
+        <div class="form-group">
+          <button type="button" class="visited-toggle" id="visitedToggleBtn">
+            <div>
+              <strong style="display: block; font-size: 0.92rem;">I’ve been here</strong>
+              <span style="font-size: 0.78rem; color: var(--text-secondary);">Stamp this cafe in your KW passport</span>
+            </div>
+            <span class="toggle-indicator" id="visitedCheckIcon">&#10003;</span>
+          </button>
+        </div>
+
+        <!-- 1–10 Rating Selector -->
+        <div class="form-group">
+          <div class="form-label">
+            <span>Your Rating (Out of 10)</span>
+            <button type="button" class="btn-clear-rating" id="clearRatingBtn">Clear rating</button>
+          </div>
+          <div class="rating-grid" id="ratingGrid" role="group" aria-label="Rate from 1 to 10"></div>
+        </div>
+
+        <!-- Personal Tasting Note -->
+        <div class="form-group">
+          <label class="form-label" for="noteInput">
+            <span>Tasting Notes &amp; Favorites</span>
+          </label>
+          <textarea
+            id="noteInput"
+            class="note-textarea"
+            placeholder="What did you order? Favorite pastry, espresso pull, seating vibe..."
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save to Passport</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       === DATA CONFIGURATION & BAKED-IN CSV DATA ===
+       When you're ready to pull dynamically from `mapinfo.csv` in your GitHub
+       repo folder, set `USE_EXTERNAL_CSV: true` below!
+       ========================================================================== */
+    const DATA_CONFIG = {
+      USE_EXTERNAL_CSV: false,        // Flip to `true` once `mapinfo.csv` is in the same folder
+      CSV_PATH: './mapinfo.csv',      // Expected columns: Number, Name, Description, Google Map Link
+      STORAGE_KEY: 'kw_cafe_passport_v1'
+    };
+
+    const BAKED_CAFES_DATA = [
+      {
+        number: 1,
+        name: "Matter of Taste Coffee",
+        description: "Matter of Taste Coffee Roaster is downtown Kitchener's original independent roaster, crafting specialty coffee since 2004. This lively storefront space serves up exceptional, sustainably sourced house-roasted beans, benchmark espresso drinks, fresh pastries, and gelato in a relaxed, character-filled room perfect for community catch-ups or a focused work session.",
+        mapLink: "https://maps.app.goo.gl/JEkTLDEFcva9iifp9"
+      },
+      {
+        number: 2,
+        name: "Lucero Canteen",
+        description: "Tucked away on a side street, Lucero Canteen is a minimalist, Japanese-inspired coffee shop built for local purists. It features a rotating multi-roaster lineup alongside an exceptional in-house baking program famous for fresh brioche donuts and pastries. The cozy vibe encourages present connections over devices with a strict laptop-free policy.",
+        mapLink: "https://maps.app.goo.gl/rYYDgoCyFE1FaX7HA"
+      },
+      {
+        number: 3,
+        name: "Smile Tiger",
+        description: "Smile Tiger Coffee Roasters is a vibrant specialty hub located in a spacious, industrial building near the Kitchener train station. Known for transparently sourced, direct-trade coffees roasted on-site in small batches, this hip cafe pairs a high-energy roastery with a cozy, sunlit workspace perfect for locals.",
+        mapLink: "https://maps.app.goo.gl/PfZGhG57Wg1P7NSDA"
+      },
+      {
+        number: 4,
+        name: "Caffe O",
+        description: "Café O Roaster & Bakery is a cozy, family-owned Kitchener staple crafting small-batch, single-origin roasted coffees and specialty drinks. The funky, intimate spot pairs its house-roasted beans with custom breakfast dishes, paninis, and artisan baked goods, making it a beloved neighbourhood hub for locals since 2010.",
+        mapLink: "https://maps.app.goo.gl/fgjRfFy2pqiRDcZs6"
+      },
+      {
+        number: 5,
+        name: "Grove Cafe",
+        description: "The Grove Cafe is a cozy, community-first neighborhood hub spotlighting specialty coffee from top Canadian roasters like Hatch. Known for its exceptionally warm, friendly staff, the bright and welcoming space features local artwork, comfortable seating, seasonal drinks, and delicious vegan-friendly baked goods.",
+        mapLink: "https://maps.app.goo.gl/NXwCPCj4YmRDprFZ9"
+      },
+      {
+        number: 6,
+        name: "Crushed Almond Bakery Cafe",
+        description: "A cozy, downtown-adjacent neighborhood spot, Crushed Almond Bakery Cafe delivers an authentic taste of Turkey. Locals flock here for traditional Turkish coffee, rich San Sebastian cheesecake, and daily-baked Ferah's baklava. It is the perfect welcoming escape for a distinct morning brew or a full breakfast spread.",
+        mapLink: "https://maps.app.goo.gl/w6SJen66Nh6xm3MXA"
+      },
+      {
+        number: 7,
+        name: "Holly's",
+        description: "Nestled in a beautifully converted heritage home in Kitchener's Civic District, Holly’s Neighbourhood Cafe & Bar seamlessly transitions from a cozy morning coffee spot to a lively evening destination. This family-owned art café pairs elevated classic drinks with daily treats, a gallery space, and occasional live music.",
+        mapLink: "https://maps.app.goo.gl/kFyKE3mcK5bTj8PHA"
+      },
+      {
+        number: 8,
+        name: "Mickey's Cafe & Lounge",
+        description: "Mickey's Cafe & Lounge is a welcoming downtown spot serving specialty coffee, handcrafted drinks, and fresh pastries from morning to evening. Brought to you by the team behind Drayton Chop House, its gorgeous, spacious interior offers the perfect local hangout to relax or catch up with friends.",
+        mapLink: "https://maps.app.goo.gl/tLuAyqbR2EzvhbqaA"
+      }
+    ];
+
+    /* ==========================================================================
+       === FUTURE CSV LOADER (READY FOR GITHUB PAGES WORKFLOW) ===
+       Handles quoted commas inside descriptions cleanly.
+       ========================================================================== */
+    async function loadFromCSV(csvUrl) {
+      const response = await fetch(csvUrl);
+      if (!response.ok) throw new Error(`Failed to fetch CSV: ${response.status}`);
+      const text = await response.text();
+      return parseCSV(text);
+    }
+
+    function parseCSV(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = '';
+      let insideQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
+        if (char === '"') {
+          if (insideQuotes && nextChar === '"') {
+            currentCell += '"';
+            i++;
+          } else {
+            insideQuotes = !insideQuotes;
+          }
+        } else if (char === ',' && !insideQuotes) {
+          currentRow.push(currentCell.trim());
+          currentCell = '';
+        } else if ((char === '\n' || (char === '\r' && nextChar === '\n')) && !insideQuotes) {
+          if (char === '\r') i++;
+          currentRow.push(currentCell.trim());
+          if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+          currentRow = [];
+          currentCell = '';
+        } else {
+          currentCell += char;
+        }
+      }
+      if (currentCell !== '' || currentRow.length > 0) {
+        currentRow.push(currentCell.trim());
+        if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+      }
+
+      // Skip header row (Number, Name, Description, Google Map Link)
+      return rows.slice(1).map((cols, idx) => ({
+        number: parseInt(cols[0], 10) || idx + 1,
+        name: cols[1] || `Cafe #${idx + 1}`,
+        description: cols[2] || '',
+        mapLink: cols[3] || '#'
+      }));
+    }
+
+    /* ==========================================================================
+       === LOCAL STORAGE MANAGEMENT (COOKIE-FREE) ===
+       Keyed by normalized cafe name so adding/reordering CSV rows keeps logs safe.
+       ========================================================================== */
+    function getCafeKey(cafe) {
+      return cafe.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    function loadPassport() {
+      try {
+        const raw = localStorage.getItem(DATA_CONFIG.STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        console.error('Could not read localStorage:', err);
+        return {};
+      }
+    }
+
+    function savePassport(passportData) {
+      try {
+        localStorage.setItem(DATA_CONFIG.STORAGE_KEY, JSON.stringify(passportData));
+      } catch (err) {
+        console.error('Could not write to localStorage:', err);
+        showToast('Could not save locally — check browser storage settings.');
+      }
+    }
+
+    /* ==========================================================================
+       === APPLICATION STATE ===
+       ========================================================================== */
+    let cafes = [...BAKED_CAFES_DATA];
+    let passport = loadPassport();
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let sortBy = 'number';
+    let highlightedKey = null;
+
+    // Modal editing state
+    let editingCafe = null;
+    let draftVisited = false;
+    let draftRating = null;
+
+    /* ==========================================================================
+       === DOM REFERENCES ===
+       ========================================================================== */
+    const cafeGrid = document.getElementById('cafeGrid');
+    const resultsMeta = document.getElementById('resultsMeta');
+    const visitedCountText = document.getElementById('visitedCountText');
+    const avgRatingText = document.getElementById('avgRatingText');
+    const passportProgressFill = document.getElementById('passportProgressFill');
+    const passportProgressBar = document.getElementById('passportProgressBar');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const filterButtons = document.querySelectorAll('.pill-btn');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+
+    // Modal DOM
+    const logModal = document.getElementById('logModal');
+    const modalEntryNumber = document.getElementById('modalEntryNumber');
+    const modalCafeTitle = document.getElementById('modalCafeTitle');
+    const visitedToggleBtn = document.getElementById('visitedToggleBtn');
+    const ratingGrid = document.getElementById('ratingGrid');
+    const clearRatingBtn = document.getElementById('clearRatingBtn');
+    const noteInput = document.getElementById('noteInput');
+    const logForm = document.getElementById('logForm');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+    // Backup DOM
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFileInput = document.getElementById('importFileInput');
+    const toastEl = document.getElementById('toast');
+
+    /* ==========================================================================
+       === RENDERING & UI UPDATES ===
+       ========================================================================== */
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function updatePassportSummary() {
+      const total = cafes.length;
+      let visitedCount = 0;
+      const ratings = [];
+
+      cafes.forEach(cafe => {
+        const entry = passport[getCafeKey(cafe)];
+        if (entry) {
+          if (entry.visited) visitedCount++;
+          if (typeof entry.rating === 'number') ratings.push(entry.rating);
+        }
+      });
+
+      visitedCountText.textContent = `${visitedCount} of ${total} Visited`;
+      const pct = total > 0 ? Math.round((visitedCount / total) * 100) : 0;
+      passportProgressFill.style.width = `${pct}%`;
+      passportProgressBar.setAttribute('aria-valuenow', pct);
+
+      if (ratings.length > 0) {
+        const avg = (ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1);
+        avgRatingText.textContent = `Avg ${avg}/10`;
+        avgRatingText.style.display = 'inline-block';
+      } else {
+        avgRatingText.style.display = 'none';
+      }
+    }
+
+    function getFilteredAndSortedCafes() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = cafes.filter(cafe => {
+        const key = getCafeKey(cafe);
+        const entry = passport[key] || { visited: false, rating: null, note: '' };
+
+        if (activeFilter === 'visited' && !entry.visited) return false;
+        if (activeFilter === 'unvisited' && entry.visited) return false;
+        if (activeFilter === 'top' && (typeof entry.rating !== 'number' || entry.rating < 8)) return false;
+
+        if (q) {
+          const haystack = `${cafe.name} ${cafe.description} ${entry.note || ''}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      });
+
+      return filtered.sort((a, b) => {
+        if (sortBy === 'alpha') {
+          return a.name.localeCompare(b.name);
+        }
+        if (sortBy === 'rating') {
+          const rA = passport[getCafeKey(a)]?.rating ?? -1;
+          const rB = passport[getCafeKey(b)]?.rating ?? -1;
+          if (rB !== rA) return rB - rA;
+          return a.number - b.number;
+        }
+        return a.number - b.number;
+      });
+    }
+
+    function renderDirectory() {
+      updatePassportSummary();
+      const visibleCafes = getFilteredAndSortedCafes();
+
+      resultsMeta.textContent = `Showing ${visibleCafes.length} of ${cafes.length} cafes in Kitchener`;
+
+      if (visibleCafes.length === 0) {
+        cafeGrid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="font-family: var(--font-serif); font-size: 1.2rem; color: var(--text-primary); margin-bottom: 0.4rem;">
+              No cafes match this filter yet
+            </p>
+            <p style="font-size: 0.9rem;">
+              Try clearing your search or switching back to <strong>All Spots</strong>.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      cafeGrid.innerHTML = visibleCafes.map(cafe => {
+        const key = getCafeKey(cafe);
+        const entry = passport[key] || { visited: false, rating: null, note: '' };
+        const hasAnyLog = entry.visited || entry.rating !== null || (entry.note && entry.note.trim() !== '');
+        const paddedNum = String(cafe.number).padStart(2, '0');
+
+        let stampHTML = '';
+        if (entry.visited && typeof entry.rating === 'number') {
+          stampHTML = `<button type="button" class="status-stamp visited" data-open-log="${key}">&#10003; Visited &bull; ${entry.rating}/10</button>`;
+        } else if (entry.visited) {
+          stampHTML = `<button type="button" class="status-stamp visited" data-open-log="${key}">&#10003; Visited</button>`;
+        } else if (typeof entry.rating === 'number') {
+          stampHTML = `<button type="button" class="status-stamp visited" data-open-log="${key}">Rated ${entry.rating}/10</button>`;
+        } else {
+          stampHTML = `<button type="button" class="status-stamp unvisited" data-open-log="${key}">Not visited yet</button>`;
+        }
+
+        const noteHTML = entry.note && entry.note.trim() !== ''
+          ? `
+            <div class="note-preview">
+              <span class="note-preview-label">Your Tasting Note</span>
+              ${escapeHTML(entry.note)}
+            </div>
+          `
+          : '';
+
+        return `
+          <article class="cafe-card ${entry.visited ? 'is-visited' : ''} ${highlightedKey === key ? 'is-highlighted' : ''}" id="card-${key}">
+            <div>
+              <div class="card-header">
+                <div>
+                  <span class="entry-number">No. ${paddedNum}</span>
+                  <h2 class="cafe-name">${escapeHTML(cafe.name)}</h2>
+                </div>
+                ${stampHTML}
+              </div>
+
+              <p class="cafe-description">${escapeHTML(cafe.description)}</p>
+              ${noteHTML}
+            </div>
+
+            <div class="card-actions">
+              <button type="button" class="btn-log ${hasAnyLog ? 'has-entry' : ''}" data-open-log="${key}">
+                ${hasAnyLog ? 'Edit Visit &amp; Note' : 'Log Visit / Rate'}
+              </button>
+              <a
+                href="${escapeHTML(cafe.mapLink)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-maps"
+                aria-label="Open ${escapeHTML(cafe.name)} in Google Maps"
+              >
+                <span>Open in Maps</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       === MODAL LOGIC ===
+       ========================================================================== */
+    function buildRatingButtons() {
+      ratingGrid.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rate-btn';
+        btn.textContent = i;
+        btn.dataset.score = i;
+        btn.addEventListener('click', () => {
+          draftRating = i;
+          // Automatically mark visited when giving a score
+          if (!draftVisited) draftVisited = true;
+          syncModalUI();
+        });
+        ratingGrid.appendChild(btn);
+      }
+    }
+
+    function syncModalUI() {
+      visitedToggleBtn.classList.toggle('checked', draftVisited);
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        const score = parseInt(btn.dataset.score, 10);
+        btn.classList.toggle('selected', draftRating === score);
+      });
+    }
+
+    function openLogModal(cafeKey) {
+      const cafe = cafes.find(c => getCafeKey(c) === cafeKey);
+      if (!cafe) return;
+
+      editingCafe = cafe;
+      const existing = passport[cafeKey] || { visited: false, rating: null, note: '' };
+
+      draftVisited = Boolean(existing.visited);
+      draftRating = typeof existing.rating === 'number' ? existing.rating : null;
+
+      modalEntryNumber.textContent = `Entry #${String(cafe.number).padStart(2, '0')}`;
+      modalCafeTitle.textContent = cafe.name;
+      noteInput.value = existing.note || '';
+
+      syncModalUI();
+      logModal.classList.add('open');
+    }
+
+    function closeLogModal() {
+      logModal.classList.remove('open');
+      editingCafe = null;
+    }
+
+    visitedToggleBtn.addEventListener('click', () => {
+      draftVisited = !draftVisited;
+      syncModalUI();
+    });
+
+    clearRatingBtn.addEventListener('click', () => {
+      draftRating = null;
+      syncModalUI();
+    });
+
+    logForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!editingCafe) return;
+
+      const key = getCafeKey(editingCafe);
+      const trimmedNote = noteInput.value.trim();
+
+      if (!draftVisited && draftRating === null && trimmedNote === '') {
+        delete passport[key];
+      } else {
+        passport[key] = {
+          visited: draftVisited,
+          rating: draftRating,
+          note: trimmedNote,
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      savePassport(passport);
+      renderDirectory();
+      showToast(`Saved ${editingCafe.name} to your passport`);
+      closeLogModal();
+    });
+
+    closeModalBtn.addEventListener('click', closeLogModal);
+    cancelModalBtn.addEventListener('click', closeLogModal);
+    logModal.addEventListener('click', (e) => {
+      if (e.target === logModal) closeLogModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && logModal.classList.contains('open')) {
+        closeLogModal();
+      }
+    });
+
+    /* ==========================================================================
+       === INTERACTIONS: FILTERS, SEARCH, SURPRISE PICKER & BACKUPS ===
+       ========================================================================== */
+    cafeGrid.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-open-log]');
+      if (trigger) {
+        openLogModal(trigger.dataset.openLog);
+      }
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        highlightedKey = null;
+        renderDirectory();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      highlightedKey = null;
+      renderDirectory();
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      sortBy = e.target.value;
+      renderDirectory();
+    });
+
+    // "Where Next?" Random Cafe Picker
+    surpriseBtn.addEventListener('click', () => {
+      const unvisited = cafes.filter(c => !passport[getCafeKey(c)]?.visited);
+      const pool = unvisited.length > 0 ? unvisited : cafes;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+
+      // Reset filters so the chosen spot is visible
+      activeFilter = 'all';
+      searchQuery = '';
+      searchInput.value = '';
+      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+
+      highlightedKey = getCafeKey(pick);
+      renderDirectory();
+
+      const cardEl = document.getElementById(`card-${highlightedKey}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      showToast(
+        unvisited.length > 0
+          ? `Next stop suggestion: ${pick.name}`
+          : `Revisit pick: ${pick.name}`
+      );
+    });
+
+    // Export JSON Backup
+    exportBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(passport, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kw-coffee-passport-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported your KW Coffee Passport backup');
+    });
+
+    // Import JSON Backup
+    importBtn.addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (typeof imported !== 'object' || imported === null || Array.isArray(imported)) {
+            throw new Error('Invalid backup format');
+          }
+          passport = imported;
+          savePassport(passport);
+          renderDirectory();
+          showToast('Passport backup restored!');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = '';
+    });
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2800);
+    }
+
+    /* ==========================================================================
+       === INITIALIZE APP ===
+       ========================================================================== */
+    async function init() {
+      buildRatingButtons();
+
+      if (DATA_CONFIG.USE_EXTERNAL_CSV) {
+        try {
+          const csvCafes = await loadFromCSV(DATA_CONFIG.CSV_PATH);
+          if (csvCafes.length > 0) {
+            cafes = csvCafes;
+          }
+        } catch (err) {
+          console.warn('Falling back to baked-in cafe data:', err);
+        }
+      }
+
+      renderDirectory();
+    }
+
+    init();
+  </script>
+</body>
+</html>
