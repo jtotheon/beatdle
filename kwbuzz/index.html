@@ -1,309 +1,388 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KWBuzz : Coffee Guide</title>
+
+  <!-- Google Fonts: Editorial Serif (Fraunces) + Clean Sans-Serif (Plus Jakarta Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS & JS for OpenStreetMap -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
   <style>
+    /* ==========================================================================
+       === THEME VARIABLES & DESIGN TOKENS ===
+       Supports both Dark Mode (default) and Light Mode, with a 12-color
+       backdrop palette tailored to each mode.
+       ========================================================================== */
     :root {
-      --bg-page: #18181B;
-      --bg-card: #242429;
-      --bg-card-hover: #2A2A30;
-      --bg-surface: #2E2E35;
-      --bg-input: #202025;
-      --text-primary: #F4F4F5;
-      --text-secondary: #A1A1AA;
-      --text-muted: #71717A;
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --accent: #D97757;
-      --accent-hover: #E58667;
-      --accent-soft: rgba(217, 119, 87, 0.16);
-      --sage: #34D399;
-      --sage-soft: rgba(52, 211, 153, 0.15);
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
-      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
-      --radius-lg: 16px;
+      --bg-page: #18181B;          /* Customizable via active mode's 12-color palette */
+      --bg-surface: #242429;       /* Card & Panel Surface */
+      --bg-surface-alt: #2F2F36;   /* Secondary Surface / Inset */
+      --bg-inset: #1E1E23;         /* Inputs, Notes, & Controls Inset */
+      --text-primary: #F4F4F5;     /* Main Heading & Body Text */
+      --text-secondary: #B8B8C2;   /* Descriptions & Subtitles */
+      --text-muted: #8E8E9A;       /* Labels & Captions */
+      --accent-terracotta: #D97752;/* Terracotta Accent */
+      --accent-terracotta-hover: #C4633E;
+      --accent-terracotta-soft: rgba(217, 119, 82, 0.18);
+      --accent-sage: #4ADE80;      /* Visited Badge Accent */
+      --accent-sage-soft: rgba(74, 222, 128, 0.14);
+      --accent-sage-border: rgba(74, 222, 128, 0.35);
+      --border-hairline: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --backdrop-scrim: rgba(0, 0, 0, 0.65);
+      --pin-border: #18181B;
+
+      --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --radius-sm: 6px;
       --radius-md: 12px;
+      --radius-lg: 16px;
       --radius-pill: 999px;
+
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.24);
+      --shadow-card-hover: 0 12px 26px rgba(0, 0, 0, 0.36);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    html[data-theme="light"] {
-      --bg-page: #F3F4F6;
-      --bg-card: #FFFFFF;
-      --bg-card-hover: #FAFAFA;
-      --bg-surface: #F9FAFB;
-      --bg-input: #FFFFFF;
-      --text-primary: #18181B;
-      --text-secondary: #52525B;
-      --text-muted: #71717A;
-      --border-subtle: rgba(24, 24, 27, 0.09);
-      --border-strong: rgba(24, 24, 27, 0.18);
-      --accent: #C2593F;
-      --accent-hover: #AE4C33;
-      --accent-soft: rgba(194, 89, 63, 0.11);
-      --sage: #15803D;
-      --sage-soft: rgba(21, 128, 61, 0.11);
-      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
-      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.16);
+    body.light-mode {
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #E5E7EB;
+      --bg-inset: #F3F4F6;
+      --text-primary: #1F2937;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --accent-terracotta: #B85D3B;
+      --accent-terracotta-hover: #9E4B2C;
+      --accent-terracotta-soft: rgba(184, 93, 59, 0.12);
+      --accent-sage: #2E6F40;
+      --accent-sage-soft: rgba(46, 111, 64, 0.12);
+      --accent-sage-border: rgba(46, 111, 64, 0.32);
+      --border-hairline: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --backdrop-scrim: rgba(17, 24, 39, 0.52);
+      --pin-border: #FFFFFF;
+
+      --shadow-card: 0 1px 4px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-card-hover: 0 10px 24px rgba(17, 24, 39, 0.1);
+      --shadow-modal: 0 24px 60px rgba(17, 24, 39, 0.22);
     }
 
-    * {
+    /* ==========================================================================
+       === RESET & BASE STYLES ===
+       ========================================================================== */
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-primary);
-      line-height: 1.55;
-      min-height: 100vh;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      font-family: var(--font-sans);
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.2s ease;
     }
 
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       === LAYOUT CONTAINER ===
+       ========================================================================== */
     .container {
-      max-width: 1040px;
+      width: 100%;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 0 1.25rem;
     }
 
-    /* Header */
-    header {
+    /* ==========================================================================
+       === EDITORIAL MASTHEAD & PASSPORT SUMMARY ===
+       ========================================================================== */
+    .masthead {
+      padding: 2rem 0 1.6rem;
+      border-bottom: 1px solid var(--border-strong);
+      background: transparent;
+    }
+
+    .masthead-kicker {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .brand-eyebrow {
+      gap: 0.5rem;
       font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    h1 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: clamp(1.75rem, 3.5vw, 2.35rem);
       font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-terracotta);
+      margin-bottom: 0.65rem;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .progress-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 0.85rem;
-      font-weight: 600;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .progress-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--sage);
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--accent);
-      color: #FFFFFF;
-      border: none;
-      padding: 10px 18px;
-      border-radius: var(--radius-pill);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary:active {
-      transform: translateY(0);
-    }
-
-    /* Toolbar Rows */
-    .controls-wrapper {
+    .masthead-main {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 1.4rem;
     }
 
-    .controls-row-1 {
+    @media (min-width: 768px) {
+      .masthead-main {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .masthead-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.45rem;
+    }
+
+    .masthead-subtitle {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+    }
+
+    /* Passport Summary Card */
+    .passport-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow-card);
+      min-width: 280px;
+    }
+
+    .passport-top {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 1rem;
+      margin-bottom: 0.55rem;
     }
 
-    .filter-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-tab {
-      background: var(--bg-card);
+    .passport-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
     }
 
-    .filter-tab:hover {
-      border-color: var(--border-strong);
+    .passport-stats {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .stat-visited {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
       color: var(--text-primary);
     }
 
-    .filter-tab.active {
-      background: var(--text-primary);
-      color: var(--bg-page);
+    .stat-avg {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-terracotta);
+      background: var(--accent-terracotta-soft);
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-surface-alt);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 0.8rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-sage);
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    .btn-surprise {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--accent-terracotta);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-surprise:hover {
+      background: var(--accent-terracotta-hover);
+    }
+
+    .btn-surprise:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       === FILTER, SEARCH, VIEW, THEME & PALETTE CONTROLS ===
+       ========================================================================== */
+    .controls-bar {
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .controls-row--centered {
+      align-items: center;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .pill-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 0.4rem 0.85rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover {
       border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #FFFFFF;
     }
 
     .view-toggles {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 0.45rem;
     }
 
-    .btn-toggle {
+    .toggle-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
+      gap: 0.35rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      padding: 7px 13px;
       border-radius: var(--radius-pill);
-      font-family: inherit;
+      padding: 0.4rem 0.85rem;
       font-size: 0.83rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
 
-    .btn-toggle:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-card-hover);
+    .toggle-chip:hover {
+      border-color: var(--text-primary);
+      background: var(--bg-surface-alt);
     }
 
-    .btn-toggle.active-state {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+    .toggle-chip.is-active {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #FFFFFF;
     }
 
-    .controls-row-2 {
+    /* Row 2 Left: Guide Order + Compact Search */
+    .sort-search-left {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: relative;
+      gap: 0.55rem;
     }
 
-    .sort-search-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    select.sort-select {
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 32px 8px 12px;
-      border-radius: var(--radius-md);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-    }
-
-    select.sort-select:focus {
+    .sort-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.43rem 0.95rem;
+      font-size: 0.84rem;
+      font-weight: 500;
       outline: none;
-      border-color: var(--accent);
+      cursor: pointer;
     }
 
-    .search-box {
+    .sort-select:focus {
+      border-color: var(--accent-terracotta);
+    }
+
+    .search-wrap {
       position: relative;
-      width: 215px;
+      width: 235px;
       max-width: 100%;
-    }
-
-    .search-box svg {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
     }
 
     .search-input {
       width: 100%;
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 12px 8px 33px;
-      border-radius: var(--radius-md);
-      font-family: inherit;
-      font-size: 0.85rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.43rem 0.9rem 0.43rem 2.1rem;
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.16s ease;
     }
 
     .search-input::placeholder {
@@ -311,742 +390,1038 @@
     }
 
     .search-input:focus {
-      outline: none;
-      border-color: var(--accent);
+      border-color: var(--accent-terracotta);
     }
 
-    /* Theme & Backdrop Controls on Right */
-    .appearance-controls {
+    .search-icon {
+      position: absolute;
+      left: 0.78rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Row 2 Right: Dark/Light Toggle + Collapsible 12-Color Palette */
+    .appearance-group {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
     }
 
-    .swatch-dot-preview {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
+    .appearance-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.45rem;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      display: inline-block;
+      border-radius: var(--radius-pill);
+      padding: 0.38rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: all 0.16s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--text-primary);
+      background: var(--bg-surface-alt);
+    }
+
+    .palette-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.38rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: all 0.16s ease;
+    }
+
+    .palette-trigger:hover {
+      border-color: var(--text-primary);
+      background: var(--bg-surface-alt);
+    }
+
+    .palette-current-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-primary);
       flex-shrink: 0;
     }
 
-    .palette-popover {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 8px);
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      box-shadow: var(--shadow-lg);
-      z-index: 500;
-      width: 248px;
+    .palette-drawer {
       display: none;
-    }
-
-    .palette-popover.open {
-      display: block;
-      animation: fadeScale 0.14s ease-out;
-    }
-
-    .palette-header {
-      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-secondary);
+      justify-content: flex-end;
+      gap: 0.35rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.35rem 0.65rem;
+      box-shadow: var(--shadow-card);
     }
 
-    .palette-reset {
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .palette-reset:hover {
-      text-decoration: underline;
-    }
-
-    .swatch-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
+    .palette-drawer.open {
+      display: flex;
     }
 
     .swatch-btn {
-      width: 28px;
-      height: 28px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      border: 2px solid var(--border-strong);
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-      position: relative;
+      border: 1.5px solid rgba(128, 128, 128, 0.45);
+      padding: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
     .swatch-btn:hover {
+      transform: scale(1.18);
+      border-color: var(--text-primary);
+    }
+
+    .swatch-btn.active {
+      border: 2px solid var(--text-primary);
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 3.5px var(--accent-terracotta);
       transform: scale(1.12);
     }
 
-    .swatch-btn.selected {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--accent);
-    }
-
-    /* Map Panel */
+    /* ==========================================================================
+       === COLLAPSIBLE INTERACTIVE MAP ===
+       ========================================================================== */
     .map-panel {
       display: none;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      margin-top: 0.55rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-card);
     }
 
     .map-panel.open {
       display: block;
     }
 
-    #cafe-map {
-      width: 100%;
-      height: 360px;
-      z-index: 1;
+    .map-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.75rem 1.1rem;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-inset);
+      font-size: 0.83rem;
+      color: var(--text-secondary);
     }
 
     .map-legend {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 16px;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-subtle);
-      font-size: 0.8rem;
-      color: var(--text-secondary);
+      gap: 0.9rem;
+      font-weight: 600;
+      font-size: 0.78rem;
     }
 
-    .legend-items {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-pin {
+    .legend-dot {
+      display: inline-block;
       width: 10px;
       height: 10px;
       border-radius: 50%;
+      margin-right: 0.3rem;
     }
 
-    /* Cafe Grid & Cards */
+    #kwMap {
+      width: 100%;
+      height: 380px;
+      z-index: 1;
+    }
+
+    /* Custom Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      font-family: var(--font-sans);
+    }
+
+    .map-popup-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #1F2937;
+      margin-bottom: 0.25rem;
+    }
+
+    .map-popup-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.55rem;
+    }
+
+    .map-popup-actions {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .map-popup-btn {
+      display: inline-block;
+      padding: 0.3rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid #D1D5DB;
+      background: #FFFFFF;
+      color: #1F2937;
+    }
+
+    .map-popup-btn.primary {
+      background: #B85D3B;
+      border-color: #B85D3B;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       === CAFE DIRECTORY GRID & CARDS (FULL + CONDENSED MODES) ===
+       ========================================================================== */
+    .directory-section {
+      padding: 1.65rem 0 3.5rem;
+      flex: 1;
+    }
+
+    .results-meta {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
     .cafe-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
-      gap: 16px;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
     }
 
-    .cafe-grid.compact-mode {
-      grid-template-columns: 1fr;
-      gap: 10px;
+    @media (min-width: 720px) {
+      .cafe-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .cafe-grid.is-condensed {
+      gap: 0.75rem;
     }
 
     .cafe-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 1.45rem;
+      box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.25s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .cafe-grid.is-condensed .cafe-card {
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
     }
 
     .cafe-card:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-card-hover);
       border-color: var(--border-strong);
     }
 
-    .cafe-card.highlighted-spot {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-lg);
-      animation: pulseHighlight 1.6s ease-in-out 2;
+    .cafe-card.is-visited {
+      border-left: 4px solid var(--accent-sage);
     }
 
-    @keyframes pulseHighlight {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.015); }
+    .cafe-card.is-highlighted {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px var(--accent-terracotta-soft), var(--shadow-card-hover);
     }
 
-    .card-top {
+    .card-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .cafe-grid.is-condensed .card-header {
+      margin-bottom: 0.5rem;
+      align-items: center;
+    }
+
+    .entry-number {
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-terracotta);
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 0.1rem;
+    }
+
+    .cafe-grid.is-condensed .entry-number {
+      display: inline-block;
+      margin-right: 0.45rem;
+      margin-bottom: 0;
     }
 
     .cafe-name {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.22rem;
-      font-weight: 700;
-      line-height: 1.25;
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 600;
+      line-height: 1.22;
       color: var(--text-primary);
     }
 
-    .status-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+    .cafe-grid.is-condensed .cafe-name {
+      display: inline;
+      font-size: 1.15rem;
     }
 
-    .badge-visited {
+    .status-stamp {
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: var(--sage-soft);
-      color: var(--sage);
-      padding: 4px 10px;
+      gap: 0.35rem;
+      padding: 0.3rem 0.7rem;
       border-radius: var(--radius-pill);
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 700;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
     }
 
-    .badge-rating {
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 4px 9px;
-      border-radius: var(--radius-pill);
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-
-    .cafe-desc {
-      font-size: 0.9rem;
+    .status-stamp.unvisited {
+      background: var(--bg-inset);
       color: var(--text-secondary);
-      line-height: 1.58;
+      border-color: var(--border-strong);
     }
 
-    .cafe-grid.compact-mode .cafe-card {
-      flex-direction: row;
-      align-items: center;
-      padding: 13px 18px;
-      gap: 16px;
+    .status-stamp.unvisited:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
     }
 
-    .cafe-grid.compact-mode .cafe-desc,
-    .cafe-grid.compact-mode .personal-note-preview {
+    .status-stamp.visited {
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage);
+      border-color: var(--accent-sage-border);
+    }
+
+    .cafe-description {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 1.15rem;
+    }
+
+    .cafe-grid.is-condensed .cafe-description {
       display: none;
     }
 
-    .cafe-grid.compact-mode .card-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex: 1;
-      gap: 12px;
-      flex-wrap: wrap;
+    .note-preview {
+      background: var(--bg-inset);
+      border-left: 2px solid var(--accent-terracotta);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 1.1rem;
+      font-size: 0.86rem;
+      color: var(--text-primary);
     }
 
-    .personal-note-preview {
+    .cafe-grid.is-condensed .note-preview {
+      padding: 0.45rem 0.7rem;
+      margin-bottom: 0.65rem;
       font-size: 0.82rem;
-      color: var(--text-secondary);
-      background: var(--bg-surface);
-      padding: 9px 12px;
-      border-radius: var(--radius-md);
-      border-left: 3px solid var(--sage);
-      font-style: italic;
+    }
+
+    .note-preview-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
     }
 
     .card-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
+      gap: 0.6rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--border-hairline);
     }
 
-    .cafe-grid.compact-mode .card-actions {
-      padding-top: 0;
-      border-top: none;
-      flex-shrink: 0;
+    .cafe-grid.is-condensed .card-actions {
+      padding-top: 0.65rem;
     }
 
     .btn-log {
+      flex: 1 1 auto;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      padding: 7px 13px;
-      border-radius: var(--radius-pill);
-      font-family: inherit;
-      font-size: 0.82rem;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--accent-terracotta);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.16s ease;
     }
 
     .btn-log:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+      background: var(--accent-terracotta-hover);
     }
 
-    .btn-log.is-visited {
-      background: var(--sage-soft);
-      color: var(--sage);
-      border-color: transparent;
+    .btn-log.has-entry {
+      background: var(--bg-inset);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
     }
 
-    .map-link {
+    .btn-log.has-entry:hover {
+      background: var(--bg-surface-alt);
+    }
+
+    .btn-maps {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 0.82rem;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.52rem 0.85rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      padding: 6px 10px;
-      border-radius: var(--radius-pill);
-      transition: color 0.15s ease, background-color 0.15s ease;
+      text-decoration: none;
+      transition: all 0.16s ease;
     }
 
-    .map-link:hover {
-      color: var(--accent);
-      background: var(--accent-soft);
+    .btn-maps:hover {
+      border-color: var(--text-primary);
+      background: var(--bg-inset);
+    }
+
+    .cafe-grid.is-condensed .btn-log,
+    .cafe-grid.is-condensed .btn-maps {
+      padding: 0.42rem 0.75rem;
+      font-size: 0.81rem;
     }
 
     .empty-state {
-      grid-column: 1 / -1;
       text-align: center;
-      padding: 48px 20px;
-      background: var(--bg-card);
+      padding: 3.5rem 1.5rem;
+      background: var(--bg-surface);
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-lg);
       color: var(--text-secondary);
     }
 
-    /* Modals & Overlays */
-    .overlay-backdrop {
+    /* ==========================================================================
+       === "FINDING A SPOT..." 2-SECOND POPUP OVERLAY ===
+       ========================================================================== */
+    .finding-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-      display: none;
+      background: var(--backdrop-scrim);
+      backdrop-filter: blur(3px);
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 1000;
+      padding: 1rem;
+      z-index: 1500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
 
-    .overlay-backdrop.open {
+    .finding-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .finding-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2.4rem;
+      text-align: center;
+      box-shadow: var(--shadow-modal);
+      max-width: 340px;
+      width: 100%;
+      transform: scale(0.95);
+      transition: transform 0.2s ease;
+    }
+
+    .finding-backdrop.open .finding-card {
+      transform: scale(1);
+    }
+
+    .finding-cup {
+      font-size: 2.3rem;
+      display: inline-block;
+      margin-bottom: 0.55rem;
+      animation: pulseCup 0.85s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseCup {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-4px) scale(1.08); }
+    }
+
+    .finding-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .finding-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       === TASTING LOG MODAL ===
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop-scrim);
+      backdrop-filter: blur(2px);
       display: flex;
-      animation: fadeIn 0.16s ease-out;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes fadeScale {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .modal-card {
-      background: var(--bg-card);
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 440px;
-      padding: 24px;
-      box-shadow: var(--shadow-lg);
-      animation: fadeScale 0.18s ease-out;
+      max-width: 490px;
+      padding: 1.65rem;
+      box-shadow: var(--shadow-modal);
+      transform: translateY(10px);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0);
     }
 
     .modal-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .modal-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-terracotta);
     }
 
     .modal-title {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.4rem;
-      font-weight: 700;
-      line-height: 1.25;
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text-primary);
     }
 
     .btn-close {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
       width: 32px;
       height: 32px;
-      border-radius: 50%;
+      border-radius: var(--radius-pill);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
       font-size: 1.1rem;
+      color: var(--text-secondary);
     }
 
     .btn-close:hover {
       color: var(--text-primary);
+      background: var(--bg-surface-alt);
     }
 
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 1.25rem;
     }
 
     .form-label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--text-primary);
-    }
-
-    .visited-toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--bg-surface);
-      padding: 12px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .visited-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      cursor: pointer;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      transition: all 0.16s ease;
     }
 
-    .visited-toggle-row input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--sage);
-      cursor: pointer;
+    .visited-toggle.checked {
+      background: var(--accent-sage-soft);
+      border-color: var(--accent-sage);
     }
 
-    .rating-pills {
+    .toggle-indicator {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface);
+      color: transparent;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .visited-toggle.checked .toggle-indicator {
+      background: var(--accent-sage);
+      border-color: var(--accent-sage);
+      color: #FFFFFF;
+    }
+
+    .rating-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      gap: 0.45rem;
     }
 
-    .rating-pill {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      padding: 8px 0;
-      border-radius: var(--radius-md);
-      font-family: inherit;
-      font-size: 0.88rem;
+    @media (min-width: 440px) {
+      .rating-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    .rate-btn {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0;
+      font-size: 0.9rem;
       font-weight: 700;
-      cursor: pointer;
-      transition: all 0.12s ease;
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
     }
 
-    .rating-pill:hover {
-      border-color: var(--accent);
+    .rate-btn:hover {
+      border-color: var(--accent-terracotta);
+      color: var(--text-primary);
     }
 
-    .rating-pill.selected {
-      background: var(--accent);
+    .rate-btn.selected {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
       color: #FFFFFF;
-      border-color: var(--accent);
     }
 
-    textarea.notes-input {
+    .btn-clear-rating {
+      background: none;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: underline;
+    }
+
+    .btn-clear-rating:hover {
+      color: var(--text-primary);
+    }
+
+    .note-textarea {
       width: 100%;
       min-height: 92px;
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.88rem;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
       resize: vertical;
+      outline: none;
     }
 
-    textarea.notes-input:focus {
-      outline: none;
-      border-color: var(--accent);
+    .note-textarea:focus {
+      border-color: var(--accent-terracotta);
+      background: var(--bg-surface);
     }
 
     .modal-footer {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 10px;
-      margin-top: 20px;
+      gap: 0.65rem;
+      margin-top: 1.35rem;
     }
 
     .btn-secondary {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Finding a Spot 3-Second Coffee Cup Loader Popup */
-    .finder-card {
-      background: var(--bg-card);
+      background: transparent;
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 30px 28px;
-      text-align: center;
-      width: 100%;
-      max-width: 330px;
-      box-shadow: var(--shadow-lg);
-      animation: fadeScale 0.18s ease-out;
-    }
-
-    .cup-loader-wrap {
-      width: 104px;
-      height: 112px;
-      margin: 0 auto 14px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .steam-line {
-      opacity: 0;
-      stroke: var(--text-secondary);
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      fill: none;
-    }
-
-    .overlay-backdrop.open .steam-line-1 {
-      animation: steamRise 1.6s ease-in-out infinite 0.1s;
-    }
-    .overlay-backdrop.open .steam-line-2 {
-      animation: steamRise 1.6s ease-in-out infinite 0.5s;
-    }
-    .overlay-backdrop.open .steam-line-3 {
-      animation: steamRise 1.6s ease-in-out infinite 0.9s;
-    }
-
-    @keyframes steamRise {
-      0% { opacity: 0; transform: translateY(4px); }
-      45% { opacity: 0.75; }
-      100% { opacity: 0; transform: translateY(-8px); }
-    }
-
-    .coffee-fill-rect {
-      transform-origin: 50% 92px;
-      transform: scaleY(0);
-    }
-
-    .overlay-backdrop.open .coffee-fill-rect {
-      animation: fillCupProgress 3s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
-    }
-
-    @keyframes fillCupProgress {
-      0% { transform: scaleY(0); }
-      100% { transform: scaleY(1); }
-    }
-
-    .finder-title {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .finder-subtitle {
-      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--text-secondary);
-      min-height: 1.3em;
-      margin-bottom: 14px;
     }
 
-    .finder-progress-track {
-      width: 100%;
-      height: 6px;
+    .btn-secondary:hover {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .btn-primary {
+      background: var(--accent-terracotta);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 1.25rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-terracotta-hover);
+    }
+
+    /* ==========================================================================
+       === FOOTER & BACKUP UTILITIES ===
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-strong);
+      padding: 1.65rem 0 2.35rem;
       background: var(--bg-surface);
-      border-radius: var(--radius-pill);
-      overflow: hidden;
-      border: 1px solid var(--border-subtle);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
     }
 
-    .finder-progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), #E9967A);
-      border-radius: var(--radius-pill);
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
     }
 
-    .overlay-backdrop.open .finder-progress-bar {
-      animation: linearBarFill 3s linear forwards;
+    @media (min-width: 720px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
     }
 
-    @keyframes linearBarFill {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
-
-    footer {
-      margin-top: 44px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border-subtle);
+    .backup-actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      gap: 0.55rem;
     }
 
-    @media (max-width: 640px) {
-      .controls-row-1, .controls-row-2 {
-        align-items: stretch;
-      }
-      .view-toggles, .appearance-controls {
-        justify-content: flex-start;
-      }
-      .palette-popover {
-        left: 0;
-        right: auto;
-      }
-      .search-box {
-        width: 185px;
-      }
+    .btn-utility {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .btn-utility:hover {
+      border-color: var(--text-primary);
+      background: var(--bg-surface-alt);
+    }
+
+    /* Subtle Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 0.7rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-modal);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <span class="brand-eyebrow">Kitchener-Waterloo &bull; Independent Cafe Directory</span>
-        <h1>KWBuzz : Coffee Guide</h1>
-      </div>
-      <div class="header-actions">
-        <div class="progress-pill" id="progressPill">
-          <span class="progress-dot"></span>
-          <span id="progressText">0 / 14 Visited</span>
-        </div>
-        <button class="btn-primary" id="whereNextBtn" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-          Where Next? Pick a Spot
-        </button>
-      </div>
-    </header>
 
-    <section class="controls-wrapper" aria-label="Directory controls">
-      <div class="controls-row-1">
-        <div class="filter-tabs" role="tablist">
-          <button class="filter-tab active" data-filter="all" type="button">All Spots</button>
-          <button class="filter-tab" data-filter="unvisited" type="button">Unvisited</button>
-          <button class="filter-tab" data-filter="visited" type="button">Visited</button>
-          <button class="filter-tab" data-filter="top" type="button">Top Rated (8+)</button>
-        </div>
-        <div class="view-toggles">
-          <button class="btn-toggle" id="toggleDescBtn" type="button">Hide Descriptions</button>
-          <button class="btn-toggle" id="toggleMapBtn" type="button">Show Map</button>
-        </div>
+  <!-- ========================================================================
+       === EDITORIAL HEADER & PERSONAL COFFEE PASSPORT ===
+       ======================================================================== -->
+  <header class="masthead">
+    <div class="container">
+      <div class="masthead-kicker">
+        <span>Kitchener-Waterloo &bull; Independent Cafe Directory</span>
+        <span>Issue No. 01</span>
       </div>
 
-      <div class="controls-row-2">
-        <div class="sort-search-group">
-          <select class="sort-select" id="sortSelect" aria-label="Sort cafes">
-            <option value="alpha" selected>Alphabetical (A&ndash;Z)</option>
-            <option value="visited_recent">When Visited (Recent First)</option>
-            <option value="rating">My Rating (High to Low)</option>
-          </select>
-          <div class="search-box">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" class="search-input" id="searchInput" placeholder="Search cafes..." aria-label="Search cafes" />
+      <div class="masthead-main">
+        <div>
+          <h1 class="masthead-title">KWBuzz : Coffee Guide</h1>
+          <p class="masthead-subtitle">
+            A curated field guide to Kitchener-Waterloo’s standout independent coffee roasters, neighborhood bakeries, and cozy espresso bars. Track your visits, rate each cup out of 10, and keep your own tasting notes.
+          </p>
+        </div>
+
+        <!-- Personal Coffee Passport Summary -->
+        <aside class="passport-box" aria-label="Your Coffee Passport">
+          <div class="passport-top">
+            <span class="passport-label">Your Coffee Passport</span>
           </div>
-        </div>
-
-        <div class="appearance-controls">
-          <button class="btn-toggle" id="themeToggleBtn" type="button" aria-label="Toggle color mode">Light Mode</button>
-          <button class="btn-toggle" id="backdropBtn" type="button" aria-expanded="false">
-            <span class="swatch-dot-preview" id="activeSwatchDot"></span>
-            Backdrop Color
+          <div class="passport-stats">
+            <span class="stat-visited" id="visitedCountText">0 of 9 Visited</span>
+            <span class="stat-avg" id="avgRatingText" style="display: none;">Avg —/10</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="passportProgressBar">
+            <div class="progress-fill" id="passportProgressFill"></div>
+          </div>
+          <button type="button" class="btn-surprise" id="surpriseBtn">
+            <span>&#9749;</span>
+            <span>Where Next? Pick a Spot</span>
           </button>
-          <div class="palette-popover" id="palettePopover" role="dialog" aria-label="Choose backdrop color">
-            <div class="palette-header">
-              <span id="paletteLabel">Dark Backdrops</span>
-              <button type="button" class="palette-reset" id="resetColorBtn">Reset</button>
-            </div>
-            <div class="swatch-grid" id="swatchGrid"></div>
-          </div>
-        </div>
+        </aside>
       </div>
-    </section>
+    </div>
+  </header>
 
-    <div class="map-panel" id="mapPanel">
-      <div id="cafe-map"></div>
-      <div class="map-legend">
-        <div class="legend-items">
-          <span class="legend-item"><span class="legend-pin" style="background:#D97757;"></span> Unvisited</span>
-          <span class="legend-item"><span class="legend-pin" style="background:#10B981;"></span> Visited</span>
-        </div>
-        <span>Click any pin to view details or log a visit</span>
+  <!-- ========================================================================
+       === SEARCH, FILTER, SORT, MAP, DESCRIPTION, THEME & PALETTE CONTROLS ===
+       ======================================================================== -->
+  <section class="controls-bar container" aria-label="Filter and search cafes">
+    <!-- Row 1: Filter Pills (Left) + Hide Descriptions & Show Map (Right) -->
+    <div class="controls-row controls-row--centered">
+      <div class="filter-pills" role="group" aria-label="Filter by visit status">
+        <button type="button" class="pill-btn active" data-filter="all">All Spots</button>
+        <button type="button" class="pill-btn" data-filter="unvisited">Unvisited</button>
+        <button type="button" class="pill-btn" data-filter="visited">Visited</button>
+        <button type="button" class="pill-btn" data-filter="top">Top Rated (8+)</button>
+      </div>
+
+      <div class="view-toggles">
+        <button type="button" class="toggle-chip" id="toggleDescBtn" aria-pressed="true">
+          <span id="toggleDescLabel">Hide Descriptions</span>
+        </button>
+        <button type="button" class="toggle-chip" id="toggleMapBtn" aria-expanded="false">
+          <span>&#128205;</span>
+          <span id="toggleMapLabel">Show Map</span>
+        </button>
       </div>
     </div>
 
-    <main class="cafe-grid" id="cafeGrid"></main>
+    <!-- Row 2: Guide Order + Compact Search (Left) & Dark/Light Toggle + Collapsible 12-Color Palette (Right) -->
+    <div class="controls-row">
+      <div class="sort-search-left">
+        <select id="sortSelect" class="sort-select" aria-label="Sort cafes">
+          <option value="number">Guide Order</option>
+          <option value="rating">My Rating (High to Low)</option>
+          <option value="alpha">Alphabetical (A–Z)</option>
+        </select>
 
-    <footer>
-      <span>Your passport progress, ratings &amp; notes stay saved locally in this browser.</span>
-      <span id="dataSourceStatus">Loaded directory</span>
-    </footer>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search cafes, notes..."
+            aria-label="Search cafes"
+          />
+        </div>
+      </div>
+
+      <!-- Dark/Light Mode Toggle + Collapsed 12-Color Palette -->
+      <div class="appearance-group">
+        <div class="appearance-bar">
+          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-pressed="true">
+            <span id="themeIcon">&#9789;</span>
+            <span id="themeLabel">Dark Mode</span>
+          </button>
+
+          <button type="button" class="palette-trigger" id="paletteToggleBtn" aria-expanded="false" aria-controls="paletteDrawer">
+            <span class="palette-current-dot" id="paletteCurrentDot"></span>
+            <span>Backdrop Color</span>
+          </button>
+        </div>
+
+        <div class="palette-drawer" id="paletteDrawer" role="group" aria-label="12 background colors"></div>
+      </div>
+    </div>
+
+    <!-- Collapsible Map View -->
+    <div class="map-panel" id="mapPanel">
+      <div class="map-panel-header">
+        <span>Click any pin to view status, log a visit, or open Google Maps</span>
+        <div class="map-legend">
+          <span><span class="legend-dot" style="background: var(--accent-sage);"></span>Visited</span>
+          <span><span class="legend-dot" style="background: var(--accent-terracotta);"></span>Not Visited</span>
+        </div>
+      </div>
+      <div id="kwMap"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       === MAIN CAFE DIRECTORY LISTING ===
+       ======================================================================== -->
+  <main class="directory-section container">
+    <div class="results-meta" id="resultsMeta">Showing 9 cafes in Kitchener-Waterloo</div>
+    <div class="cafe-grid" id="cafeGrid"></div>
+  </main>
+
+  <!-- ========================================================================
+       === FOOTER & LOCAL JSON BACKUP CONTROLS ===
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>100% Local &amp; Cookie-Free:</strong> Your visits, ratings, and tasting notes are stored directly in your browser’s local storage on this device.
+      </div>
+      <div class="backup-actions">
+        <button type="button" class="btn-utility" id="exportBtn">Export Backup (.json)</button>
+        <button type="button" class="btn-utility" id="importBtn">Import Backup</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       === "FINDING A SPOT..." 2-SECOND POPUP OVERLAY ===
+       ======================================================================== -->
+  <div class="finding-backdrop" id="findingOverlay" role="status" aria-live="polite" aria-hidden="true">
+    <div class="finding-card">
+      <div class="finding-cup">&#9749;</div>
+      <div class="finding-title">Finding a spot...</div>
+      <div class="finding-sub" id="findingSubtext">Checking your unvisited cafes</div>
+    </div>
   </div>
 
-  <!-- Visit / Rating Log Modal -->
-  <div class="overlay-backdrop" id="logModal" role="dialog" aria-modal="true" aria-labelledby="modalCafeTitle">
+  <!-- ========================================================================
+       === TASTING LOG MODAL ===
+       ======================================================================== -->
+  <div class="modal-backdrop" id="logModal" role="dialog" aria-modal="true" aria-labelledby="modalCafeTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 class="modal-title" id="modalCafeTitle">Cafe Name</h2>
+        <div>
+          <span class="modal-kicker" id="modalEntryNumber">Entry #01</span>
+          <h2 class="modal-title" id="modalCafeTitle">Cafe Name</h2>
+        </div>
         <button type="button" class="btn-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
       </div>
+
       <form id="logForm">
+        <!-- Visited Toggle -->
         <div class="form-group">
-          <label class="visited-toggle-row" for="visitedCheckbox">
-            <span style="font-weight:600;font-size:0.9rem;">I have visited this spot</span>
-            <input type="checkbox" id="visitedCheckbox" />
+          <button type="button" class="visited-toggle" id="visitedToggleBtn">
+            <div>
+              <strong style="display: block; font-size: 0.92rem;">I’ve been here</strong>
+              <span style="font-size: 0.78rem; color: var(--text-secondary);">Stamp this cafe in your KW passport</span>
+            </div>
+            <span class="toggle-indicator" id="visitedCheckIcon">&#10003;</span>
+          </button>
+        </div>
+
+        <!-- 1–10 Rating Selector -->
+        <div class="form-group">
+          <div class="form-label">
+            <span>Your Rating (Out of 10)</span>
+            <button type="button" class="btn-clear-rating" id="clearRatingBtn">Clear rating</button>
+          </div>
+          <div class="rating-grid" id="ratingGrid" role="group" aria-label="Rate from 1 to 10"></div>
+        </div>
+
+        <!-- Personal Tasting Note -->
+        <div class="form-group">
+          <label class="form-label" for="noteInput">
+            <span>Tasting Notes &amp; Favorites</span>
           </label>
-        </div>
-
-        <div class="form-group">
-          <span class="form-label">Personal Rating (1&ndash;10, optional)</span>
-          <div class="rating-pills" id="ratingPills"></div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="notesTextarea">Tasting Notes &amp; Favorites</label>
-          <textarea class="notes-input" id="notesTextarea" placeholder="Favorite drink, pastry, patio vibe, seating..."></textarea>
+          <textarea
+            id="noteInput"
+            class="note-textarea"
+            placeholder="What did you order? Favorite pastry, espresso pull, seating vibe..."
+          ></textarea>
         </div>
 
         <div class="modal-footer">
@@ -1057,78 +1432,41 @@
     </div>
   </div>
 
-  <!-- 3-Second Coffee Cup Filling Popup -->
-  <div class="overlay-backdrop" id="finderOverlay" role="status" aria-live="polite">
-    <div class="finder-card">
-      <div class="cup-loader-wrap">
-        <svg width="96" height="104" viewBox="0 0 96 104" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Steam Lines -->
-          <path class="steam-line steam-line-1" d="M32 24 C29 18, 35 13, 32 7" />
-          <path class="steam-line steam-line-2" d="M44 22 C41 16, 47 11, 44 5" />
-          <path class="steam-line steam-line-3" d="M56 24 C53 18, 59 13, 56 7" />
-
-          <defs>
-            <clipPath id="coffeeCupClip">
-              <path d="M20 34 H68 V66 C68 80.3594 56.3594 92 42 92 H46 C31.6406 92 20 80.3594 20 66 V34 Z" />
-            </clipPath>
-            <linearGradient id="brewGradient" x1="0" y1="34" x2="0" y2="92" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#E58667" />
-              <stop offset="35%" stop-color="#C2593F" />
-              <stop offset="100%" stop-color="#5C2B1D" />
-            </linearGradient>
-          </defs>
-
-          <!-- Inner Cup Background -->
-          <path d="M20 34 H68 V66 C68 80.3594 56.3594 92 42 92 H46 C31.6406 92 20 80.3594 20 66 V34 Z" fill="rgba(130, 130, 140, 0.14)" />
-
-          <!-- Rising Coffee Liquid -->
-          <g clip-path="url(#coffeeCupClip)">
-            <rect class="coffee-fill-rect" x="18" y="34" width="52" height="58" fill="url(#brewGradient)" />
-          </g>
-
-          <!-- Cup Handle -->
-          <path d="M68 42 H76 C82.6274 42 88 47.3726 88 54 V58 C88 64.6274 82.6274 70 76 70 H68" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
-
-          <!-- Cup Body Outline -->
-          <path d="M20 34 H68 V66 C68 80.3594 56.3594 92 42 92 H46 C31.6406 92 20 80.3594 20 66 V34 Z" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" />
-
-          <!-- Saucer -->
-          <line x1="14" y1="98" x2="74" y2="98" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
-        </svg>
-      </div>
-      <div class="finder-title">Finding a spot...</div>
-      <div class="finder-subtitle" id="finderStatusText">Brewing up a recommendation...</div>
-      <div class="finder-progress-track">
-        <div class="finder-progress-bar"></div>
-      </div>
-    </div>
-  </div>
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEYS = {
-      PASSPORT: 'kw_cafe_passport_v1',
-      HIDE_DESC: 'kw_hide_descriptions_v1',
-      THEME: 'kw_theme_mode_v1',
-      DARK_BG: 'kw_backdrop_dark_v1',
-      LIGHT_BG: 'kw_backdrop_light_v1'
+    /* ==========================================================================
+       === DATA CONFIGURATION & FALLBACK CSV DATA ===
+       Fetches `./mapinfo.csv` at runtime with cache-busting; falls back to
+       BAKED_CAFES_DATA if offline or opened locally via file://.
+       ========================================================================== */
+    const DATA_CONFIG = {
+      USE_EXTERNAL_CSV: true,
+      CSV_PATH: './mapinfo.csv',      // Columns: Number, Name, Description, Google Map Link, Lat, Lng
+      STORAGE_KEY: 'kw_cafe_passport_v1',
+      PREFS_KEY: 'kw_cafe_prefs_v2',
+      DEFAULT_DARK_BG: '#18181B',
+      DEFAULT_LIGHT_BG: '#F3F4F6'
     };
 
-    const DARK_SWATCHES = [
+    // Separate 12-color palettes for Dark Mode and Light Mode
+    const DARK_PALETTE = [
       { name: 'Obsidian Charcoal', hex: '#18181B' },
-      { name: 'Midnight Espresso', hex: '#1C1614' },
-      { name: 'Deep Slate', hex: '#0F172A' },
-      { name: 'Pine Shadow', hex: '#121C18' },
-      { name: 'Velvet Plum', hex: '#1D1522' },
-      { name: 'Smoked Mahogany', hex: '#231615' },
-      { name: 'Indigo Noir', hex: '#141726' },
-      { name: 'Charcoal Teal', hex: '#111E21' },
-      { name: 'Roasted Umber', hex: '#1F1B16' },
-      { name: 'Graphite Ash', hex: '#1F2024' },
-      { name: 'Abyssal Navy', hex: '#0D131F' },
-      { name: 'Iron Ore', hex: '#222126' }
+      { name: 'Midnight Espresso', hex: '#1C1613' },
+      { name: 'Deep Slate', hex: '#141C24' },
+      { name: 'Pine Shadow', hex: '#121E18' },
+      { name: 'Velvet Plum', hex: '#1C1524' },
+      { name: 'Smoked Mahogany', hex: '#231512' },
+      { name: 'Indigo Noir', hex: '#131726' },
+      { name: 'Olive Umber', hex: '#1B1C14' },
+      { name: 'Charcoal Teal', hex: '#121E20' },
+      { name: 'Wine Dusk', hex: '#221319' },
+      { name: 'Graphite', hex: '#202124' },
+      { name: 'Abyssal Navy', hex: '#0F1622' }
     ];
 
-    const LIGHT_SWATCHES = [
+    const LIGHT_PALETTE = [
       { name: 'Cool Light Gray', hex: '#F3F4F6' },
       { name: 'Pure White', hex: '#FFFFFF' },
       { name: 'Warm Alabaster', hex: '#FAF8F5' },
@@ -1145,6 +1483,7 @@
 
     const BAKED_CAFES_DATA = [
       {
+        number: 1,
         name: "Matter of Taste Coffee",
         description: "Matter of Taste Coffee Roaster is downtown Kitchener's original independent roaster, crafting specialty coffee since 2004. This lively storefront space serves up exceptional, sustainably sourced house-roasted beans, benchmark espresso drinks, fresh pastries, and gelato in a relaxed, character-filled room perfect for community catch-ups or a focused work session.",
         mapLink: "https://maps.app.goo.gl/JEkTLDEFcva9iifp9",
@@ -1152,6 +1491,7 @@
         lng: -80.4912
       },
       {
+        number: 2,
         name: "Seven Shores",
         description: "Seven Shores is a community-owned cooperative cafe in Uptown Waterloo, celebrated for its welcoming atmosphere and exceptional coffee. Committed to ethical practices, they serve a delicious menu of locally and responsibly sourced breakfast and lunch options, making it the perfect neighborhood hub to connect, work, or relax.",
         mapLink: "https://maps.app.goo.gl/8MTSwGWMbud3ySDz5",
@@ -1159,6 +1499,7 @@
         lng: -80.5212
       },
       {
+        number: 3,
         name: "Lucero Canteen",
         description: "Tucked away on a side street, Lucero Canteen is a minimalist, Japanese-inspired coffee shop built for local purists. It features a rotating multi-roaster lineup alongside an exceptional in-house baking program famous for fresh brioche donuts and pastries. The cozy vibe encourages present connections over devices with a strict laptop-free policy.",
         mapLink: "https://maps.app.goo.gl/rYYDgoCyFE1FaX7HA",
@@ -1166,20 +1507,23 @@
         lng: -80.4879
       },
       {
-        name: "Smile Tiger Coffee Roasters",
+        number: 4,
+        name: "Smile Tiger",
         description: "Smile Tiger Coffee Roasters is a vibrant specialty hub located in a spacious, industrial building near the Kitchener train station. Known for transparently sourced, direct-trade coffees roasted on-site in small batches, this hip cafe pairs a high-energy roastery with a cozy, sunlit workspace perfect for locals.",
         mapLink: "https://maps.app.goo.gl/PfZGhG57Wg1P7NSDA",
         lat: 43.4558,
         lng: -80.4939
       },
       {
-        name: "Cafe O",
+        number: 5,
+        name: "Caffe O",
         description: "Café O Roaster & Bakery is a cozy, family-owned Kitchener staple crafting small-batch, single-origin roasted coffees and specialty drinks. The funky, intimate spot pairs its house-roasted beans with custom breakfast dishes, paninis, and artisan baked goods, making it a beloved neighbourhood hub for locals since 2010.",
         mapLink: "https://maps.app.goo.gl/fgjRfFy2pqiRDcZs6",
         lat: 43.4667,
         lng: -80.4573
       },
       {
+        number: 6,
         name: "Grove Cafe",
         description: "The Grove Cafe is a cozy, community-first neighborhood hub spotlighting specialty coffee from top Canadian roasters like Hatch. Known for its exceptionally warm, friendly staff, the bright and welcoming space features local artwork, comfortable seating, seasonal drinks, and delicious vegan-friendly baked goods.",
         mapLink: "https://maps.app.goo.gl/NXwCPCj4YmRDprFZ9",
@@ -1187,6 +1531,7 @@
         lng: -80.4841
       },
       {
+        number: 7,
         name: "Crushed Almond Bakery Cafe",
         description: "A cozy, downtown-adjacent neighborhood spot, Crushed Almond Bakery Cafe delivers an authentic taste of Turkey. Locals flock here for traditional Turkish coffee, rich San Sebastian cheesecake, and daily-baked Ferah's baklava. It is the perfect welcoming escape for a distinct morning brew or a full breakfast spread.",
         mapLink: "https://maps.app.goo.gl/w6SJen66Nh6xm3MXA",
@@ -1194,625 +1539,835 @@
         lng: -80.4785
       },
       {
-        name: "Holly's Neighbourhood Cafe & Bar",
+        number: 8,
+        name: "Holly's",
         description: "Nestled in a beautifully converted heritage home in Kitchener's Civic District, Holly’s Neighbourhood Cafe & Bar seamlessly transitions from a cozy morning coffee spot to a lively evening destination. This family-owned art café pairs elevated classic drinks with daily treats, a gallery space, and occasional live music.",
         mapLink: "https://maps.app.goo.gl/kFyKE3mcK5bTj8PHA",
         lat: 43.4519,
         lng: -80.4849
       },
       {
+        number: 9,
         name: "Mickey's Cafe & Lounge",
         description: "Mickey's Cafe & Lounge is a welcoming downtown spot serving specialty coffee, handcrafted drinks, and fresh pastries from morning to evening. Brought to you by the team behind Drayton Chop House, its gorgeous, spacious interior offers the perfect local hangout to relax or catch up with friends.",
         mapLink: "https://maps.app.goo.gl/tLuAyqbR2EzvhbqaA",
         lat: 43.4468,
         lng: -80.4805
-      },
-      {
-        name: "Queen Street Commons Cafe",
-        description: "Located in downtown Kitchener, Queen Street Commons Cafe is a vibrant, volunteer-driven community hub. Open to all, this welcoming space serves fresh, super affordable homestyle vegetarian and vegan meals. It is the perfect cozy spot to enjoy great coffee, work, or connect with neighbors.",
-        mapLink: "https://maps.app.goo.gl/RRYHLBp4FFCX5pzT6",
-        lat: 43.4493,
-        lng: -80.4896
-      },
-      {
-        name: "LenJo Bakes",
-        description: "Located in Midtown Kitchener, LenJo Bakes is a women-owned boutique bakery specializing in beautiful, bespoke celebration cakes. The retail shop pairs premium, locally sourced treats like French macarons, cinnamon rolls, and breakfast pies with a signature, Kiwi-inspired double-shot coffee menu.",
-        mapLink: "https://maps.app.goo.gl/PBdCVq2Mmixm6PDu6",
-        lat: 43.4573,
-        lng: -80.4917
-      },
-      {
-        name: "BackRoads Brews + Shoes",
-        description: "Seamlessly blending a specialty running store with a relaxed taproom, BackRoads Brews + Shoes is Downtown Kitchener's premier active hub. Expert staff help you find premium footwear and gear, while the cozy café serves Ontario craft beer, specialty coffee, and kombucha. It is an ideal space to shop, connect, or join social group runs.",
-        mapLink: "https://maps.app.goo.gl/E8qwMvXUaLkxpS3a6",
-        lat: 43.4535,
-        lng: -80.4962
-      },
-      {
-        name: "Cafe Pyrus- King",
-        description: "Considered Kitchener's community living room, Cafe Pyrus delivers a vibrant, sustainable dining experience in the heart of downtown. The lively spot features an entirely plant-based, allergy-friendly menu crafted by hand from fresh, organic components. Stop by for thoughtfully sourced espresso, local crafts, and celebrated vegan treats.",
-        mapLink: "https://maps.app.goo.gl/waKfQXbKs2ZVYAfk7",
-        lat: 43.4517,
-        lng: -80.4951
-      },
-      {
-        name: "Cafe Pyrus- Outpost",
-        description: "Operating as the dedicated production bakery for the brand, Cafe Pyrus Outpost on Roger Street supplies the downtown flagship with its signature treats. This charming neighborhood spot highlights artisanal plant-based baking, offering fresh organic bread, fresher scratch-made desserts, and exceptional espresso in a cozy, community-focused setting.",
-        mapLink: "https://maps.app.goo.gl/T6gq6jdSXKJWeMZA7",
-        lat: 43.4628,
-        lng: -80.5113
       }
     ];
 
-    let cafes = [...BAKED_CAFES_DATA];
-    let passport = loadPassport();
-    let currentFilter = 'all';
-    let currentSort = 'alpha';
-    let searchQuery = '';
-    let hideDescriptions = localStorage.getItem(STORAGE_KEYS.HIDE_DESC) === 'true';
-    let themeMode = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
-    let darkBackdrop = localStorage.getItem(STORAGE_KEYS.DARK_BG) || DARK_SWATCHES[0].hex;
-    let lightBackdrop = localStorage.getItem(STORAGE_KEYS.LIGHT_BG) || LIGHT_SWATCHES[0].hex;
-    let activeModalCafeName = null;
-    let selectedModalRating = null;
-    let highlightedCafeName = null;
-    let mapInstance = null;
-    let mapMarkersLayer = null;
-    let isMapOpen = false;
-    let isFindingSpot = false;
+    /* ==========================================================================
+       === CSV LOADER (WITH CACHE-BUSTING) ===
+       ========================================================================== */
+    async function loadFromCSV(csvUrl) {
+      const bustUrl = `${csvUrl}?t=${Date.now()}`;
+      const response = await fetch(bustUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Failed to fetch CSV: ${response.status}`);
+      const text = await response.text();
+      return parseCSV(text);
+    }
+
+    function parseCSV(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = '';
+      let insideQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
+        if (char === '"') {
+          if (insideQuotes && nextChar === '"') {
+            currentCell += '"';
+            i++;
+          } else {
+            insideQuotes = !insideQuotes;
+          }
+        } else if (char === ',' && !insideQuotes) {
+          currentRow.push(currentCell.trim());
+          currentCell = '';
+        } else if ((char === '\n' || (char === '\r' && nextChar === '\n')) && !insideQuotes) {
+          if (char === '\r') i++;
+          currentRow.push(currentCell.trim());
+          if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+          currentRow = [];
+          currentCell = '';
+        } else {
+          currentCell += char;
+        }
+      }
+      if (currentCell !== '' || currentRow.length > 0) {
+        currentRow.push(currentCell.trim());
+        if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+      }
+
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map(h => h.toLowerCase().trim());
+      const numIdx = headers.findIndex(h => h === 'number' || h === '#');
+      const nameIdx = headers.findIndex(h => h === 'name');
+      const descIdx = headers.findIndex(h => h === 'description');
+      const linkIdx = headers.findIndex(h => h.includes('map') || h.includes('link'));
+      const latIdx = headers.findIndex(h => h === 'lat' || h === 'latitude');
+      const lngIdx = headers.findIndex(h => h === 'lng' || h === 'lon' || h === 'longitude');
+
+      return rows.slice(1).map((cols, idx) => {
+        const rawNum = cols[numIdx >= 0 ? numIdx : 0];
+        const rawName = cols[nameIdx >= 0 ? nameIdx : 1];
+        const rawDesc = cols[descIdx >= 0 ? descIdx : 2];
+        const rawLink = cols[linkIdx >= 0 ? linkIdx : 3];
+        const rawLat = cols[latIdx >= 0 ? latIdx : 4];
+        const rawLng = cols[lngIdx >= 0 ? lngIdx : 5];
+
+        const parsedLat = parseFloat(rawLat);
+        const parsedLng = parseFloat(rawLng);
+
+        return {
+          number: parseInt(rawNum, 10) || idx + 1,
+          name: (rawName || `Cafe #${idx + 1}`).trim(),
+          description: rawDesc || '',
+          mapLink: rawLink || '#',
+          lat: Number.isFinite(parsedLat) ? parsedLat : null,
+          lng: Number.isFinite(parsedLng) ? parsedLng : null
+        };
+      });
+    }
+
+    /* ==========================================================================
+       === LOCAL STORAGE MANAGEMENT (COOKIE-FREE) ===
+       ========================================================================== */
+    function getCafeKey(cafe) {
+      return cafe.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
 
     function loadPassport() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.PASSPORT)) || {};
-      } catch (e) {
+        const raw = localStorage.getItem(DATA_CONFIG.STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        console.error('Could not read localStorage:', err);
         return {};
       }
     }
 
-    function savePassport() {
-      localStorage.setItem(STORAGE_KEYS.PASSPORT, JSON.stringify(passport));
-    }
-
-    function slugify(name) {
-      return 'cafe-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    }
-
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str == null ? '' : String(str);
-      return div.innerHTML;
-    }
-
-    // CSV Parser supporting quoted commas
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let current = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
-        if (ch === '"' && inQuotes && next === '"') {
-          current += '"';
-          i++;
-        } else if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          row.push(current.trim());
-          current = '';
-        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
-          if (ch === '\r') i++;
-          row.push(current.trim());
-          if (row.some(cell => cell !== '')) rows.push(row);
-          row = [];
-          current = '';
-        } else {
-          current += ch;
-        }
-      }
-      if (current.length > 0 || row.length > 0) {
-        row.push(current.trim());
-        if (row.some(cell => cell !== '')) rows.push(row);
-      }
-      return rows;
-    }
-
-    async function loadFromCSV() {
-      const statusEl = document.getElementById('dataSourceStatus');
+    function savePassport(passportData) {
       try {
-        const res = await fetch(`./mapinfo.csv?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('CSV not found');
-        const text = await res.text();
-        const rows = parseCSV(text);
-        if (rows.length < 2) throw new Error('CSV empty');
-
-        const headers = rows[0].map(h => h.toLowerCase());
-        const nameIdx = headers.findIndex(h => h === 'name');
-        const descIdx = headers.findIndex(h => h === 'description');
-        const linkIdx = headers.findIndex(h => h.includes('map'));
-        const latIdx = headers.findIndex(h => h === 'lat' || h === 'latitude');
-        const lngIdx = headers.findIndex(h => h === 'lng' || h === 'lon' || h === 'longitude');
-
-        if (nameIdx === -1) throw new Error('Missing Name column');
-
-        const parsed = [];
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const name = (r[nameIdx] || '').trim();
-          if (!name) continue;
-          const lat = latIdx !== -1 ? parseFloat(r[latIdx]) : NaN;
-          const lng = lngIdx !== -1 ? parseFloat(r[lngIdx]) : NaN;
-          parsed.push({
-            name,
-            description: descIdx !== -1 ? (r[descIdx] || '') : '',
-            mapLink: linkIdx !== -1 ? (r[linkIdx] || '') : '',
-            lat: Number.isFinite(lat) ? lat : null,
-            lng: Number.isFinite(lng) ? lng : null
-          });
-        }
-
-        if (parsed.length > 0) {
-          cafes = parsed;
-          statusEl.textContent = `Synced ${cafes.length} spots from mapinfo.csv`;
-        }
+        localStorage.setItem(DATA_CONFIG.STORAGE_KEY, JSON.stringify(passportData));
       } catch (err) {
-        statusEl.textContent = `Showing ${cafes.length} local spots`;
+        console.error('Could not write to localStorage:', err);
+        showToast('Could not save locally — check browser storage settings.');
       }
-      renderAll();
     }
 
-    function applyThemeAndBackdrop() {
-      document.documentElement.setAttribute('data-theme', themeMode);
-      const activeHex = themeMode === 'dark' ? darkBackdrop : lightBackdrop;
-      document.documentElement.style.setProperty('--bg-page', activeHex);
-      document.getElementById('activeSwatchDot').style.backgroundColor = activeHex;
-      document.getElementById('themeToggleBtn').textContent = themeMode === 'dark' ? 'Light Mode' : 'Dark Mode';
-      document.getElementById('paletteLabel').textContent = themeMode === 'dark' ? 'Dark Backdrops' : 'Light Backdrops';
-      renderSwatches();
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(DATA_CONFIG.PREFS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          showDescriptions: parsed.showDescriptions !== false,
+          darkMode: parsed.darkMode !== false,
+          darkBg: parsed.darkBg || DATA_CONFIG.DEFAULT_DARK_BG,
+          lightBg: parsed.lightBg || DATA_CONFIG.DEFAULT_LIGHT_BG
+        };
+      } catch (err) {
+        return {
+          showDescriptions: true,
+          darkMode: true,
+          darkBg: DATA_CONFIG.DEFAULT_DARK_BG,
+          lightBg: DATA_CONFIG.DEFAULT_LIGHT_BG
+        };
+      }
     }
 
-    function renderSwatches() {
-      const grid = document.getElementById('swatchGrid');
-      const list = themeMode === 'dark' ? DARK_SWATCHES : LIGHT_SWATCHES;
-      const activeHex = (themeMode === 'dark' ? darkBackdrop : lightBackdrop).toLowerCase();
+    function savePrefs(prefsData) {
+      try {
+        localStorage.setItem(DATA_CONFIG.PREFS_KEY, JSON.stringify(prefsData));
+      } catch (err) {
+        // Ignore storage preference errors
+      }
+    }
 
-      grid.innerHTML = list.map(s => {
-        const isSelected = s.hex.toLowerCase() === activeHex;
-        return `<button type="button" class="swatch-btn ${isSelected ? 'selected' : ''}" style="background-color:${s.hex};" title="${escapeHtml(s.name)}" aria-label="${escapeHtml(s.name)}" data-hex="${s.hex}"></button>`;
-      }).join('');
+    /* ==========================================================================
+       === APPLICATION STATE ===
+       ========================================================================== */
+    let cafes = [...BAKED_CAFES_DATA];
+    let passport = loadPassport();
+    let prefs = loadPrefs();
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let sortBy = 'number';
+    let highlightedKey = null;
+    let mapOpen = false;
+    let paletteOpen = false;
+    let leafletMap = null;
+    let markersLayer = null;
+    let findingTimer = null;
 
-      grid.querySelectorAll('.swatch-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const hex = btn.getAttribute('data-hex');
-          if (themeMode === 'dark') {
-            darkBackdrop = hex;
-            localStorage.setItem(STORAGE_KEYS.DARK_BG, hex);
-          } else {
-            lightBackdrop = hex;
-            localStorage.setItem(STORAGE_KEYS.LIGHT_BG, hex);
-          }
-          applyThemeAndBackdrop();
-          closePalettePopover();
-        });
+    // Modal editing state
+    let editingCafe = null;
+    let draftVisited = false;
+    let draftRating = null;
+
+    /* ==========================================================================
+       === DOM REFERENCES ===
+       ========================================================================== */
+    const cafeGrid = document.getElementById('cafeGrid');
+    const resultsMeta = document.getElementById('resultsMeta');
+    const visitedCountText = document.getElementById('visitedCountText');
+    const avgRatingText = document.getElementById('avgRatingText');
+    const passportProgressFill = document.getElementById('passportProgressFill');
+    const passportProgressBar = document.getElementById('passportProgressBar');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const filterButtons = document.querySelectorAll('.pill-btn');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+    const paletteToggleBtn = document.getElementById('paletteToggleBtn');
+    const paletteDrawer = document.getElementById('paletteDrawer');
+    const paletteCurrentDot = document.getElementById('paletteCurrentDot');
+
+    // View Toggles DOM
+    const toggleDescBtn = document.getElementById('toggleDescBtn');
+    const toggleDescLabel = document.getElementById('toggleDescLabel');
+    const toggleMapBtn = document.getElementById('toggleMapBtn');
+    const toggleMapLabel = document.getElementById('toggleMapLabel');
+    const mapPanel = document.getElementById('mapPanel');
+
+    // Finding Overlay DOM
+    const findingOverlay = document.getElementById('findingOverlay');
+    const findingSubtext = document.getElementById('findingSubtext');
+
+    // Modal DOM
+    const logModal = document.getElementById('logModal');
+    const modalEntryNumber = document.getElementById('modalEntryNumber');
+    const modalCafeTitle = document.getElementById('modalCafeTitle');
+    const visitedToggleBtn = document.getElementById('visitedToggleBtn');
+    const ratingGrid = document.getElementById('ratingGrid');
+    const clearRatingBtn = document.getElementById('clearRatingBtn');
+    const noteInput = document.getElementById('noteInput');
+    const logForm = document.getElementById('logForm');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+    // Backup DOM
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFileInput = document.getElementById('importFileInput');
+    const toastEl = document.getElementById('toast');
+
+    /* ==========================================================================
+       === DARK/LIGHT MODE & COLLAPSIBLE 12-COLOR PALETTES ===
+       ========================================================================== */
+    function getActivePalette() {
+      return prefs.darkMode ? DARK_PALETTE : LIGHT_PALETTE;
+    }
+
+    function getActiveBgColor() {
+      const palette = getActivePalette();
+      const stored = prefs.darkMode ? prefs.darkBg : prefs.lightBg;
+      const matched = palette.find(c => c.hex.toLowerCase() === (stored || '').toLowerCase());
+      return matched ? matched.hex : palette[0].hex;
+    }
+
+    function setPaletteOpen(open) {
+      paletteOpen = open;
+      paletteDrawer.classList.toggle('open', paletteOpen);
+      paletteToggleBtn.setAttribute('aria-expanded', String(paletteOpen));
+    }
+
+    function applyBackgroundColor(hex) {
+      const palette = getActivePalette();
+      const matched = palette.find(c => c.hex.toLowerCase() === hex.toLowerCase());
+      const validHex = matched ? matched.hex : palette[0].hex;
+
+      document.documentElement.style.setProperty('--bg-page', validHex);
+      paletteCurrentDot.style.backgroundColor = validHex;
+
+      if (prefs.darkMode) {
+        prefs.darkBg = validHex;
+      } else {
+        prefs.lightBg = validHex;
+      }
+      savePrefs(prefs);
+
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        const isSelected = btn.dataset.hex.toLowerCase() === validHex.toLowerCase();
+        btn.classList.toggle('active', isSelected);
+        btn.setAttribute('aria-pressed', String(isSelected));
       });
     }
 
-    function closePalettePopover() {
-      const popover = document.getElementById('palettePopover');
-      const btn = document.getElementById('backdropBtn');
-      popover.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
+    function renderPaletteSwatches() {
+      const palette = getActivePalette();
+      const activeHex = getActiveBgColor();
+
+      paletteDrawer.innerHTML = '';
+      palette.forEach(color => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch-btn';
+        btn.style.backgroundColor = color.hex;
+        btn.dataset.hex = color.hex;
+        btn.title = color.name;
+        btn.setAttribute('aria-label', `Background color: ${color.name}`);
+        btn.addEventListener('click', () => {
+          applyBackgroundColor(color.hex);
+          setPaletteOpen(false);
+        });
+        paletteDrawer.appendChild(btn);
+      });
+      applyBackgroundColor(activeHex);
+    }
+
+    function applyThemeMode(isDark, persist = true) {
+      prefs.darkMode = Boolean(isDark);
+      document.body.classList.toggle('light-mode', !prefs.darkMode);
+
+      themeToggleBtn.setAttribute('aria-pressed', String(prefs.darkMode));
+      if (prefs.darkMode) {
+        themeIcon.innerHTML = '&#9789;';
+        themeLabel.textContent = 'Dark Mode';
+      } else {
+        themeIcon.innerHTML = '&#9788;';
+        themeLabel.textContent = 'Light Mode';
+      }
+
+      renderPaletteSwatches();
+      if (persist) savePrefs(prefs);
+      if (leafletMap) {
+        renderMapMarkers(getFilteredAndSortedCafes());
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      applyThemeMode(!prefs.darkMode, true);
+    });
+
+    paletteToggleBtn.addEventListener('click', () => {
+      setPaletteOpen(!paletteOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (paletteOpen && !e.target.closest('.appearance-group')) {
+        setPaletteOpen(false);
+      }
+    });
+
+    /* ==========================================================================
+       === RENDERING & UI UPDATES ===
+       ========================================================================== */
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function syncDescriptionToggleUI() {
+      const show = prefs.showDescriptions !== false;
+      cafeGrid.classList.toggle('is-condensed', !show);
+      toggleDescBtn.setAttribute('aria-pressed', String(show));
+      toggleDescBtn.classList.toggle('is-active', !show);
+      toggleDescLabel.textContent = show ? 'Hide Descriptions' : 'Show Descriptions';
+    }
+
+    function updatePassportSummary() {
+      const total = cafes.length;
+      let visitedCount = 0;
+      const ratings = [];
+
+      cafes.forEach(cafe => {
+        const entry = passport[getCafeKey(cafe)];
+        if (entry) {
+          if (entry.visited) visitedCount++;
+          if (typeof entry.rating === 'number') ratings.push(entry.rating);
+        }
+      });
+
+      visitedCountText.textContent = `${visitedCount} of ${total} Visited`;
+      const pct = total > 0 ? Math.round((visitedCount / total) * 100) : 0;
+      passportProgressFill.style.width = `${pct}%`;
+      passportProgressBar.setAttribute('aria-valuenow', pct);
+
+      if (ratings.length > 0) {
+        const avg = (ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1);
+        avgRatingText.textContent = `Avg ${avg}/10`;
+        avgRatingText.style.display = 'inline-block';
+      } else {
+        avgRatingText.style.display = 'none';
+      }
     }
 
     function getFilteredAndSortedCafes() {
       const q = searchQuery.trim().toLowerCase();
 
       const filtered = cafes.filter(cafe => {
-        const log = passport[cafe.name] || {};
-        const isVisited = Boolean(log.visited);
-        const rating = Number(log.rating) || 0;
+        const key = getCafeKey(cafe);
+        const entry = passport[key] || { visited: false, rating: null, note: '' };
 
-        if (currentFilter === 'visited' && !isVisited) return false;
-        if (currentFilter === 'unvisited' && isVisited) return false;
-        if (currentFilter === 'top' && rating < 8) return false;
+        if (activeFilter === 'visited' && !entry.visited) return false;
+        if (activeFilter === 'unvisited' && entry.visited) return false;
+        if (activeFilter === 'top' && (typeof entry.rating !== 'number' || entry.rating < 8)) return false;
 
         if (q) {
-          const haystack = `${cafe.name} ${cafe.description} ${log.notes || ''}`.toLowerCase();
+          const haystack = `${cafe.name} ${cafe.description} ${entry.note || ''}`.toLowerCase();
           if (!haystack.includes(q)) return false;
         }
+
         return true;
       });
 
-      filtered.sort((a, b) => {
-        const logA = passport[a.name] || {};
-        const logB = passport[b.name] || {};
-
-        if (currentSort === 'visited_recent') {
-          const visA = Boolean(logA.visited);
-          const visB = Boolean(logB.visited);
-          if (visA !== visB) return visA ? -1 : 1;
-          if (visA && visB) {
-            const timeA = logA.visitedAt || logA.updatedAt || 0;
-            const timeB = logB.visitedAt || logB.updatedAt || 0;
-            if (timeB !== timeA) return timeB - timeA;
-          }
-          return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+      return filtered.sort((a, b) => {
+        if (sortBy === 'alpha') {
+          return a.name.localeCompare(b.name);
         }
-
-        if (currentSort === 'rating') {
-          const ratA = Number(logA.rating) || 0;
-          const ratB = Number(logB.rating) || 0;
-          if (ratB !== ratA) return ratB - ratA;
-          return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+        if (sortBy === 'rating') {
+          const rA = passport[getCafeKey(a)]?.rating ?? -1;
+          const rB = passport[getCafeKey(b)]?.rating ?? -1;
+          if (rB !== rA) return rB - rA;
+          return a.number - b.number;
         }
-
-        // Default: Alphabetical (A–Z)
-        return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+        return a.number - b.number;
       });
-
-      return filtered;
     }
 
-    function formatVisitedDate(ts) {
-      if (!ts) return '';
-      try {
-        return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-      } catch (e) {
-        return '';
-      }
-    }
+    function renderDirectory() {
+      updatePassportSummary();
+      const visibleCafes = getFilteredAndSortedCafes();
 
-    function updateProgressPill() {
-      const visitedCount = cafes.filter(c => passport[c.name]?.visited).length;
-      document.getElementById('progressText').textContent = `${visitedCount} / ${cafes.length} Visited`;
-    }
+      resultsMeta.textContent = `Showing ${visibleCafes.length} of ${cafes.length} cafes in Kitchener-Waterloo`;
 
-    function renderGrid() {
-      const grid = document.getElementById('cafeGrid');
-      const descBtn = document.getElementById('toggleDescBtn');
-      descBtn.textContent = hideDescriptions ? 'Show Descriptions' : 'Hide Descriptions';
-      grid.classList.toggle('compact-mode', hideDescriptions);
-
-      const list = getFilteredAndSortedCafes();
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No cafes match your current filter or search. Try clearing your search or switching tabs.</div>`;
+      if (visibleCafes.length === 0) {
+        cafeGrid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="font-family: var(--font-serif); font-size: 1.2rem; color: var(--text-primary); margin-bottom: 0.4rem;">
+              No cafes match this filter yet
+            </p>
+            <p style="font-size: 0.9rem;">
+              Try clearing your search or switching back to <strong>All Spots</strong>.
+            </p>
+          </div>
+        `;
+        renderMapMarkers(visibleCafes);
         return;
       }
 
-      grid.innerHTML = list.map(cafe => {
-        const log = passport[cafe.name] || {};
-        const isVisited = Boolean(log.visited);
-        const rating = Number(log.rating) || 0;
-        const notes = (log.notes || '').trim();
-        const visitedTs = log.visitedAt || log.updatedAt;
-        const visitedDateStr = isVisited && visitedTs ? formatVisitedDate(visitedTs) : '';
-        const isHighlighted = highlightedCafeName === cafe.name;
+      cafeGrid.innerHTML = visibleCafes.map(cafe => {
+        const key = getCafeKey(cafe);
+        const entry = passport[key] || { visited: false, rating: null, note: '' };
+        const hasAnyLog = entry.visited || entry.rating !== null || (entry.note && entry.note.trim() !== '');
+        const paddedNum = String(cafe.number).padStart(2, '0');
+
+        let stampHTML = '';
+        if (entry.visited && typeof entry.rating === 'number') {
+          stampHTML = `<button type="button" class="status-stamp visited" data-open-log="${key}">&#10003; Visited &bull; ${entry.rating}/10</button>`;
+        } else if (entry.visited) {
+          stampHTML = `<button type="button" class="status-stamp visited" data-open-log="${key}">&#10003; Visited</button>`;
+        } else if (typeof entry.rating === 'number') {
+          stampHTML = `<button type="button" class="status-stamp visited" data-open-log="${key}">Rated ${entry.rating}/10</button>`;
+        } else {
+          stampHTML = `<button type="button" class="status-stamp unvisited" data-open-log="${key}">Not visited yet</button>`;
+        }
+
+        const noteHTML = entry.note && entry.note.trim() !== ''
+          ? `
+            <div class="note-preview">
+              <span class="note-preview-label">Your Tasting Note</span>
+              ${escapeHTML(entry.note)}
+            </div>
+          `
+          : '';
 
         return `
-          <article class="cafe-card ${isHighlighted ? 'highlighted-spot' : ''}" id="${slugify(cafe.name)}">
-            <div class="card-main">
-              <div class="card-top">
-                <h2 class="cafe-name">${escapeHtml(cafe.name)}</h2>
-                <div class="status-badges">
-                  ${isVisited ? `<span class="badge-visited" title="${visitedDateStr ? 'Visited ' + escapeHtml(visitedDateStr) : 'Visited'}">&#10003; Visited${visitedDateStr ? ' &bull; ' + escapeHtml(visitedDateStr) : ''}</span>` : ''}
-                  ${rating > 0 ? `<span class="badge-rating">${rating}/10</span>` : ''}
+          <article class="cafe-card ${entry.visited ? 'is-visited' : ''} ${highlightedKey === key ? 'is-highlighted' : ''}" id="card-${key}">
+            <div>
+              <div class="card-header">
+                <div>
+                  <span class="entry-number">No. ${paddedNum}</span>
+                  <h2 class="cafe-name">${escapeHTML(cafe.name)}</h2>
                 </div>
+                ${stampHTML}
               </div>
-              <p class="cafe-desc">${escapeHtml(cafe.description)}</p>
-              ${notes ? `<div class="personal-note-preview">&ldquo;${escapeHtml(notes)}&rdquo;</div>` : ''}
+
+              <p class="cafe-description">${escapeHTML(cafe.description)}</p>
+              ${noteHTML}
             </div>
+
             <div class="card-actions">
-              <button type="button" class="btn-log ${isVisited ? 'is-visited' : ''}" data-cafe="${escapeHtml(cafe.name)}">
-                ${isVisited ? 'Edit Log' : '+ Log Visit'}
+              <button type="button" class="btn-log ${hasAnyLog ? 'has-entry' : ''}" data-open-log="${key}">
+                ${hasAnyLog ? 'Edit Visit &amp; Note' : 'Log Visit / Rate'}
               </button>
-              ${cafe.mapLink ? `
-                <a class="map-link" href="${escapeHtml(cafe.mapLink)}" target="_blank" rel="noopener noreferrer">
-                  Google Maps &#8599;
-                </a>
-              ` : ''}
+              <a
+                href="${escapeHTML(cafe.mapLink)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-maps"
+                aria-label="Open ${escapeHTML(cafe.name)} in Google Maps"
+              >
+                <span>Open in Maps</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
             </div>
           </article>
         `;
       }).join('');
 
-      grid.querySelectorAll('.btn-log').forEach(btn => {
-        btn.addEventListener('click', () => openLogModal(btn.getAttribute('data-cafe')));
-      });
+      renderMapMarkers(visibleCafes);
     }
 
+    /* ==========================================================================
+       === LEAFLET MAP LOGIC (OPENSTREETMAP — NO API KEY REQUIRED) ===
+       ========================================================================== */
     function initMapIfNeeded() {
-      if (mapInstance) return;
-      mapInstance = L.map('cafe-map').setView([43.4555, -80.4930], 13);
+      if (leafletMap || typeof L === 'undefined') return;
+
+      leafletMap = L.map('kwMap').setView([43.455, -80.492], 13);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-      }).addTo(mapInstance);
-      mapMarkersLayer = L.layerGroup().addTo(mapInstance);
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(leafletMap);
+
+      markersLayer = L.layerGroup().addTo(leafletMap);
     }
 
     function createPinIcon(isVisited) {
-      const color = isVisited ? '#10B981' : '#D97757';
+      const fill = isVisited
+        ? (prefs.darkMode ? '#4ADE80' : '#2E6F40')
+        : (prefs.darkMode ? '#D97752' : '#B85D3B');
+      const border = prefs.darkMode ? '#18181B' : '#FFFFFF';
       return L.divIcon({
-        className: 'custom-cafe-pin',
-        html: `<div style="width:16px;height:16px;border-radius:50%;background:${color};border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.45);"></div>`,
-        iconSize: [16, 16],
-        iconAnchor: [8, 8],
-        popupAnchor: [0, -8]
+        className: 'kw-custom-pin',
+        html: `<div style="
+          width: 24px;
+          height: 24px;
+          background: ${fill};
+          border: 3px solid ${border};
+          border-radius: 50%;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        "></div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        popupAnchor: [0, -12]
       });
     }
 
-    function renderMapMarkers() {
-      if (!isMapOpen) return;
-      initMapIfNeeded();
-      mapMarkersLayer.clearLayers();
+    function renderMapMarkers(visibleCafes) {
+      if (!leafletMap || !markersLayer) return;
 
+      markersLayer.clearLayers();
       const bounds = [];
-      cafes.forEach(cafe => {
-        if (!Number.isFinite(cafe.lat) || !Number.isFinite(cafe.lng)) return;
-        const log = passport[cafe.name] || {};
-        const isVisited = Boolean(log.visited);
-        const marker = L.marker([cafe.lat, cafe.lng], { icon: createPinIcon(isVisited) });
 
-        const safeName = escapeHtml(cafe.name);
-        const ratingBadge = log.rating ? ` &bull; <strong>${log.rating}/10</strong>` : '';
-        const popupHtml = `
-          <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:170px;">
-            <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px;">${safeName}</div>
-            <div style="font-size:0.78rem;color:#52525B;margin-bottom:8px;">
-              ${isVisited ? '<span style="color:#15803D;font-weight:700;">&#10003; Visited</span>' : 'Unvisited'}${ratingBadge}
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button type="button" onclick="window.openLogModalFromMap(${JSON.stringify(cafe.name)})" style="background:#C2593F;color:#fff;border:none;padding:5px 10px;border-radius:999px;font-size:0.76rem;font-weight:600;cursor:pointer;">
-                ${isVisited ? 'Edit Log' : 'Log Visit'}
+      visibleCafes.forEach(cafe => {
+        if (typeof cafe.lat !== 'number' || typeof cafe.lng !== 'number') return;
+
+        const key = getCafeKey(cafe);
+        const entry = passport[key] || { visited: false, rating: null, note: '' };
+        const isVisited = Boolean(entry.visited);
+
+        let statusLine = isVisited ? '&#10003; Visited' : 'Not visited yet';
+        if (typeof entry.rating === 'number') {
+          statusLine += ` &bull; ${entry.rating}/10`;
+        }
+        const statusColor = isVisited ? '#15803D' : '#4B5563';
+
+        const popupHTML = `
+          <div style="min-width: 175px;">
+            <div class="map-popup-title">${escapeHTML(cafe.name)}</div>
+            <div class="map-popup-status" style="color: ${statusColor};">${statusLine}</div>
+            <div class="map-popup-actions">
+              <button type="button" class="map-popup-btn primary" onclick="openLogModal('${key}')">
+                ${isVisited || entry.rating !== null ? 'Edit Log' : 'Log Visit'}
               </button>
-              ${cafe.mapLink ? `<a href="${escapeHtml(cafe.mapLink)}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem;font-weight:600;color:#2563EB;text-decoration:none;">Directions &#8599;</a>` : ''}
+              <a href="${escapeHTML(cafe.mapLink)}" target="_blank" rel="noopener noreferrer" class="map-popup-btn">
+                Google Maps &#8599;
+              </a>
             </div>
           </div>
         `;
-        marker.bindPopup(popupHtml);
-        marker.addTo(mapMarkersLayer);
+
+        const marker = L.marker([cafe.lat, cafe.lng], { icon: createPinIcon(isVisited) })
+          .bindPopup(popupHTML);
+
+        markersLayer.addLayer(marker);
         bounds.push([cafe.lat, cafe.lng]);
       });
 
-      if (bounds.length > 0) {
-        mapInstance.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+      if (bounds.length > 0 && mapOpen) {
+        leafletMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
       }
-      setTimeout(() => mapInstance.invalidateSize(), 60);
     }
 
-    window.openLogModalFromMap = function(cafeName) {
-      openLogModal(cafeName);
-    };
+    toggleMapBtn.addEventListener('click', () => {
+      mapOpen = !mapOpen;
+      mapPanel.classList.toggle('open', mapOpen);
+      toggleMapBtn.classList.toggle('is-active', mapOpen);
+      toggleMapBtn.setAttribute('aria-expanded', String(mapOpen));
+      toggleMapLabel.textContent = mapOpen ? 'Hide Map' : 'Show Map';
 
-    function renderAll() {
-      updateProgressPill();
-      renderGrid();
-      if (isMapOpen) renderMapMarkers();
-    }
-
-    // Modal Logic
-    function buildRatingPills() {
-      const container = document.getElementById('ratingPills');
-      let html = '';
-      for (let i = 1; i <= 10; i++) {
-        html += `<button type="button" class="rating-pill" data-val="${i}">${i}</button>`;
-      }
-      container.innerHTML = html;
-      container.querySelectorAll('.rating-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const val = Number(btn.getAttribute('data-val'));
-          selectedModalRating = selectedModalRating === val ? null : val;
-          syncRatingPillsUI();
-          if (selectedModalRating !== null) {
-            document.getElementById('visitedCheckbox').checked = true;
+      if (mapOpen) {
+        initMapIfNeeded();
+        setTimeout(() => {
+          if (leafletMap) {
+            leafletMap.invalidateSize();
+            renderMapMarkers(getFilteredAndSortedCafes());
           }
+        }, 60);
+      }
+    });
+
+    toggleDescBtn.addEventListener('click', () => {
+      prefs.showDescriptions = !(prefs.showDescriptions !== false);
+      savePrefs(prefs);
+      syncDescriptionToggleUI();
+    });
+
+    /* ==========================================================================
+       === MODAL LOGIC ===
+       ========================================================================== */
+    function buildRatingButtons() {
+      ratingGrid.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rate-btn';
+        btn.textContent = i;
+        btn.dataset.score = i;
+        btn.addEventListener('click', () => {
+          draftRating = i;
+          if (!draftVisited) draftVisited = true;
+          syncModalUI();
         });
+        ratingGrid.appendChild(btn);
+      }
+    }
+
+    function syncModalUI() {
+      visitedToggleBtn.classList.toggle('checked', draftVisited);
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        const score = parseInt(btn.dataset.score, 10);
+        btn.classList.toggle('selected', draftRating === score);
       });
     }
 
-    function syncRatingPillsUI() {
-      document.querySelectorAll('.rating-pill').forEach(btn => {
-        const val = Number(btn.getAttribute('data-val'));
-        btn.classList.toggle('selected', val === selectedModalRating);
-      });
-    }
+    function openLogModal(cafeKey) {
+      const cafe = cafes.find(c => getCafeKey(c) === cafeKey);
+      if (!cafe) return;
 
-    function openLogModal(cafeName) {
-      activeModalCafeName = cafeName;
-      const log = passport[cafeName] || {};
-      document.getElementById('modalCafeTitle').textContent = cafeName;
-      document.getElementById('visitedCheckbox').checked = Boolean(log.visited);
-      selectedModalRating = log.rating ? Number(log.rating) : null;
-      syncRatingPillsUI();
-      document.getElementById('notesTextarea').value = log.notes || '';
-      document.getElementById('logModal').classList.add('open');
+      editingCafe = cafe;
+      const existing = passport[cafeKey] || { visited: false, rating: null, note: '' };
+
+      draftVisited = Boolean(existing.visited);
+      draftRating = typeof existing.rating === 'number' ? existing.rating : null;
+
+      modalEntryNumber.textContent = `Entry #${String(cafe.number).padStart(2, '0')}`;
+      modalCafeTitle.textContent = cafe.name;
+      noteInput.value = existing.note || '';
+
+      syncModalUI();
+      logModal.classList.add('open');
     }
+    window.openLogModal = openLogModal;
 
     function closeLogModal() {
-      document.getElementById('logModal').classList.remove('open');
-      activeModalCafeName = null;
+      logModal.classList.remove('open');
+      editingCafe = null;
     }
 
-    document.getElementById('logForm').addEventListener('submit', (e) => {
+    visitedToggleBtn.addEventListener('click', () => {
+      draftVisited = !draftVisited;
+      syncModalUI();
+    });
+
+    clearRatingBtn.addEventListener('click', () => {
+      draftRating = null;
+      syncModalUI();
+    });
+
+    logForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!activeModalCafeName) return;
+      if (!editingCafe) return;
 
-      const existing = passport[activeModalCafeName] || {};
-      const visited = document.getElementById('visitedCheckbox').checked;
-      const notes = document.getElementById('notesTextarea').value.trim();
-      const now = Date.now();
+      const key = getCafeKey(editingCafe);
+      const trimmedNote = noteInput.value.trim();
 
-      if (!visited && !selectedModalRating && !notes) {
-        delete passport[activeModalCafeName];
+      if (!draftVisited && draftRating === null && trimmedNote === '') {
+        delete passport[key];
       } else {
-        let visitedAt = existing.visitedAt || null;
-        if (visited && !existing.visited) {
-          visitedAt = now;
-        } else if (!visited) {
-          visitedAt = null;
-        }
-        passport[activeModalCafeName] = {
-          visited,
-          rating: selectedModalRating,
-          notes,
-          visitedAt,
-          updatedAt: now
+        passport[key] = {
+          visited: draftVisited,
+          rating: draftRating,
+          note: trimmedNote,
+          updatedAt: new Date().toISOString()
         };
       }
 
-      savePassport();
+      savePassport(passport);
+      renderDirectory();
+      showToast(`Saved ${editingCafe.name} to your passport`);
       closeLogModal();
-      renderAll();
     });
 
-    document.getElementById('closeModalBtn').addEventListener('click', closeLogModal);
-    document.getElementById('cancelModalBtn').addEventListener('click', closeLogModal);
-    document.getElementById('logModal').addEventListener('click', (e) => {
-      if (e.target.id === 'logModal') closeLogModal();
+    closeModalBtn.addEventListener('click', closeLogModal);
+    cancelModalBtn.addEventListener('click', closeLogModal);
+    logModal.addEventListener('click', (e) => {
+      if (e.target === logModal) closeLogModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (logModal.classList.contains('open')) closeLogModal();
+        if (paletteOpen) setPaletteOpen(false);
+      }
     });
 
-    // Where Next? 3-Second Coffee Cup Fill Picker
-    document.getElementById('whereNextBtn').addEventListener('click', () => {
-      if (isFindingSpot || cafes.length === 0) return;
-      isFindingSpot = true;
-
-      const overlay = document.getElementById('finderOverlay');
-      const statusText = document.getElementById('finderStatusText');
-
-      // Reset animations cleanly
-      overlay.classList.remove('open');
-      void overlay.offsetWidth;
-      statusText.textContent = 'Checking your KW coffee passport...';
-      overlay.classList.add('open');
-
-      const step1 = setTimeout(() => {
-        statusText.textContent = 'Pouring a fresh recommendation...';
-      }, 1050);
-
-      const step2 = setTimeout(() => {
-        statusText.textContent = 'Almost ready!';
-      }, 2150);
-
-      setTimeout(() => {
-        clearTimeout(step1);
-        clearTimeout(step2);
-        overlay.classList.remove('open');
-        isFindingSpot = false;
-
-        const unvisited = cafes.filter(c => !passport[c.name]?.visited);
-        const pool = unvisited.length > 0 ? unvisited : cafes;
-        const chosen = pool[Math.floor(Math.random() * pool.length)];
-
-        // Ensure chosen spot is visible in current filter/search
-        currentFilter = 'all';
-        searchQuery = '';
-        document.getElementById('searchInput').value = '';
-        document.querySelectorAll('.filter-tab').forEach(tab => {
-          tab.classList.toggle('active', tab.getAttribute('data-filter') === 'all');
-        });
-
-        highlightedCafeName = chosen.name;
-        renderGrid();
-
-        const cardEl = document.getElementById(slugify(chosen.name));
-        if (cardEl) {
-          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        setTimeout(() => {
-          if (highlightedCafeName === chosen.name) {
-            highlightedCafeName = null;
-            const el = document.getElementById(slugify(chosen.name));
-            if (el) el.classList.remove('highlighted-spot');
-          }
-        }, 4200);
-      }, 3000);
+    /* ==========================================================================
+       === INTERACTIONS: FILTERS, SEARCH, SURPRISE PICKER & BACKUPS ===
+       ========================================================================== */
+    cafeGrid.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-open-log]');
+      if (trigger) {
+        openLogModal(trigger.dataset.openLog);
+      }
     });
 
-    // Toolbar Event Listeners
-    document.querySelectorAll('.filter-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        currentFilter = tab.getAttribute('data-filter');
-        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        renderGrid();
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        highlightedKey = null;
+        renderDirectory();
       });
     });
 
-    document.getElementById('sortSelect').addEventListener('change', (e) => {
-      currentSort = e.target.value;
-      renderGrid();
-    });
-
-    document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value;
-      renderGrid();
+      highlightedKey = null;
+      renderDirectory();
     });
 
-    document.getElementById('toggleDescBtn').addEventListener('click', () => {
-      hideDescriptions = !hideDescriptions;
-      localStorage.setItem(STORAGE_KEYS.HIDE_DESC, String(hideDescriptions));
-      renderGrid();
+    sortSelect.addEventListener('change', (e) => {
+      sortBy = e.target.value;
+      renderDirectory();
     });
 
-    document.getElementById('toggleMapBtn').addEventListener('click', () => {
-      isMapOpen = !isMapOpen;
-      const panel = document.getElementById('mapPanel');
-      const btn = document.getElementById('toggleMapBtn');
-      panel.classList.toggle('open', isMapOpen);
-      btn.classList.toggle('active-state', isMapOpen);
-      btn.textContent = isMapOpen ? 'Hide Map' : 'Show Map';
-      if (isMapOpen) renderMapMarkers();
+    // "Where Next?" Random Cafe Picker with 2-Second "Finding a spot..." Popup
+    surpriseBtn.addEventListener('click', () => {
+      if (cafes.length === 0) return;
+
+      const unvisited = cafes.filter(c => !passport[getCafeKey(c)]?.visited);
+      const hasUnvisited = unvisited.length > 0;
+      const pool = hasUnvisited ? unvisited : cafes;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+
+      findingSubtext.textContent = hasUnvisited
+        ? `Picking from ${unvisited.length} unvisited spot${unvisited.length === 1 ? '' : 's'}`
+        : 'You’ve visited them all — picking a revisit spot';
+
+      findingOverlay.classList.add('open');
+      findingOverlay.setAttribute('aria-hidden', 'false');
+      surpriseBtn.disabled = true;
+
+      clearTimeout(findingTimer);
+      findingTimer = setTimeout(() => {
+        findingOverlay.classList.remove('open');
+        findingOverlay.setAttribute('aria-hidden', 'true');
+        surpriseBtn.disabled = false;
+
+        activeFilter = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+
+        highlightedKey = getCafeKey(pick);
+        renderDirectory();
+
+        const cardEl = document.getElementById(`card-${highlightedKey}`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showToast(
+          hasUnvisited
+            ? `Next stop suggestion: ${pick.name}`
+            : `Revisit pick: ${pick.name}`
+        );
+      }, 2000);
     });
 
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      themeMode = themeMode === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(STORAGE_KEYS.THEME, themeMode);
-      applyThemeAndBackdrop();
+    // Export JSON Backup
+    exportBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(passport, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kw-coffee-passport-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported your KW Coffee Passport backup');
     });
 
-    document.getElementById('backdropBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      const popover = document.getElementById('palettePopover');
-      const willOpen = !popover.classList.contains('open');
-      popover.classList.toggle('open', willOpen);
-      document.getElementById('backdropBtn').setAttribute('aria-expanded', String(willOpen));
+    // Import JSON Backup
+    importBtn.addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (typeof imported !== 'object' || imported === null || Array.isArray(imported)) {
+            throw new Error('Invalid backup format');
+          }
+          passport = imported;
+          savePassport(passport);
+          renderDirectory();
+          showToast('Passport backup restored!');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = '';
     });
 
-    document.getElementById('resetColorBtn').addEventListener('click', () => {
-      if (themeMode === 'dark') {
-        darkBackdrop = DARK_SWATCHES[0].hex;
-        localStorage.setItem(STORAGE_KEYS.DARK_BG, darkBackdrop);
-      } else {
-        lightBackdrop = LIGHT_SWATCHES[0].hex;
-        localStorage.setItem(STORAGE_KEYS.LIGHT_BG, lightBackdrop);
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2800);
+    }
+
+    /* ==========================================================================
+       === INITIALIZE APP ===
+       ========================================================================== */
+    async function init() {
+      buildRatingButtons();
+      applyThemeMode(prefs.darkMode, false);
+      setPaletteOpen(false);
+      syncDescriptionToggleUI();
+
+      if (DATA_CONFIG.USE_EXTERNAL_CSV) {
+        try {
+          const csvCafes = await loadFromCSV(DATA_CONFIG.CSV_PATH);
+          if (csvCafes.length > 0) {
+            cafes = csvCafes;
+          }
+        } catch (err) {
+          console.warn('Falling back to baked-in cafe data:', err);
+        }
       }
-      applyThemeAndBackdrop();
-      closePalettePopover();
-    });
 
-    document.addEventListener('click', (e) => {
-      const popover = document.getElementById('palettePopover');
-      const btn = document.getElementById('backdropBtn');
-      if (popover.classList.contains('open') && !popover.contains(e.target) && !btn.contains(e.target)) {
-        closePalettePopover();
-      }
-    });
+      renderDirectory();
+    }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closePalettePopover();
-        closeLogModal();
-      }
-    });
-
-    // Initialize
-    buildRatingPills();
-    applyThemeAndBackdrop();
-    renderAll();
-    loadFromCSV();
+    init();
   </script>
 </body>
 </html>
