@@ -270,7 +270,7 @@
       border-bottom: 1px solid var(--border-strong);
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
+      gap: 0.95rem;
     }
 
     .controls-row {
@@ -278,7 +278,7 @@
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.85rem;
     }
 
     .controls-row--centered {
@@ -288,7 +288,7 @@
     .filter-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.5rem;
     }
 
     .pill-btn {
@@ -296,7 +296,7 @@
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
       border-radius: var(--radius-pill);
-      padding: 0.4rem 0.85rem;
+      padding: 0.44rem 0.9rem;
       font-size: 0.83rem;
       font-weight: 600;
       transition: all 0.16s ease;
@@ -317,18 +317,19 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.55rem;
     }
 
     .toggle-chip {
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      justify-content: center;
+      gap: 0.4rem;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       color: var(--text-primary);
       border-radius: var(--radius-pill);
-      padding: 0.4rem 0.85rem;
+      padding: 0.44rem 0.9rem;
       font-size: 0.83rem;
       font-weight: 600;
       transition: all 0.16s ease;
@@ -345,19 +346,19 @@
       color: #FFFFFF;
     }
 
-    /* Row 2 Left: Guide Order + Compact Search */
+    /* Row 2 Left: Sort + Search */
     .sort-search-left {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.6rem;
     }
 
     .sort-select {
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-pill);
-      padding: 0.43rem 0.95rem;
+      padding: 0.46rem 0.95rem;
       font-size: 0.84rem;
       font-weight: 500;
       outline: none;
@@ -370,7 +371,7 @@
 
     .search-wrap {
       position: relative;
-      width: 235px;
+      width: 245px;
       max-width: 100%;
     }
 
@@ -379,7 +380,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-pill);
-      padding: 0.43rem 0.9rem 0.43rem 2.1rem;
+      padding: 0.46rem 0.9rem 0.46rem 2.15rem;
       font-size: 0.84rem;
       outline: none;
       transition: border-color 0.16s ease;
@@ -409,7 +410,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 0.4rem;
+      gap: 0.5rem;
     }
 
     .appearance-bar {
@@ -417,7 +418,95 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-end;
-      gap: 0.45rem;
+      gap: 0.55rem;
+    }
+
+    /* Mobile Responsive Toolbar Cleanup (under 720px) */
+    @media (max-width: 719px) {
+      .controls-bar {
+        gap: 0.8rem;
+        padding: 1.1rem 0;
+      }
+
+      .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.8rem;
+      }
+
+      .filter-pills {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .pill-btn {
+        width: 100%;
+        text-align: center;
+        padding: 0.52rem 0.65rem;
+        font-size: 0.82rem;
+      }
+
+      .view-toggles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .toggle-chip {
+        width: 100%;
+        padding: 0.52rem 0.65rem;
+        font-size: 0.82rem;
+      }
+
+      .sort-search-left {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.55rem;
+        width: 100%;
+      }
+
+      .sort-select {
+        width: 100%;
+        padding: 0.54rem 1rem;
+      }
+
+      .search-wrap {
+        width: 100%;
+      }
+
+      .search-input {
+        padding: 0.54rem 0.95rem 0.54rem 2.2rem;
+      }
+
+      .appearance-group {
+        align-items: stretch;
+        width: 100%;
+      }
+
+      .appearance-bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .theme-toggle-btn,
+      .palette-trigger {
+        width: 100%;
+        justify-content: center;
+        padding: 0.52rem 0.65rem;
+        font-size: 0.81rem;
+      }
+
+      .palette-drawer {
+        justify-content: center;
+        border-radius: var(--radius-md);
+        padding: 0.55rem 0.65rem;
+        gap: 0.45rem;
+      }
     }
 
     .theme-toggle-btn {
@@ -662,6 +751,12 @@
       box-shadow: 0 0 0 3px var(--accent-terracotta-soft), var(--shadow-card-hover);
     }
 
+    .cafe-card.is-cascading {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 2px var(--accent-terracotta-soft), var(--shadow-card-hover);
+      transform: translateY(-4px) scale(1.01);
+    }
+
     .card-header {
       display: flex;
       align-items: flex-start;
@@ -835,13 +930,12 @@
     }
 
     /* ==========================================================================
-       === "FINDING A SPOT..." 2-SECOND POPUP OVERLAY ===
+       === "SEARCHING FOR YOUR NEXT SPOT..." 1.5-SECOND OVERLAY ===
        ========================================================================== */
     .finding-backdrop {
       position: fixed;
       inset: 0;
-      background: var(--backdrop-scrim);
-      backdrop-filter: blur(3px);
+      background: rgba(17, 24, 39, 0.32);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -850,6 +944,10 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
+    }
+
+    body.light-mode .finding-backdrop {
+      background: rgba(255, 255, 255, 0.34);
     }
 
     .finding-backdrop.open {
@@ -861,7 +959,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 2rem 2.4rem;
+      padding: 1.85rem 2.15rem;
       text-align: center;
       box-shadow: var(--shadow-modal);
       max-width: 340px;
@@ -894,7 +992,7 @@
     }
 
     .finding-backdrop.open .cup-fill-rect {
-      animation: fillCoffeeCup 3s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+      animation: fillCoffeeCup 1.5s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
     }
 
     @keyframes fillCoffeeCup {
@@ -1498,7 +1596,7 @@
   </footer>
 
   <!-- ========================================================================
-       === "FINDING A SPOT..." 3-SECOND POPUP OVERLAY ===
+       === "SEARCHING FOR YOUR NEXT SPOT..." 1.5-SECOND OVERLAY ===
        ======================================================================== -->
   <div class="finding-backdrop" id="findingOverlay" role="status" aria-live="polite" aria-hidden="true">
     <div class="finding-card">
@@ -1529,8 +1627,8 @@
           <path d="M13 76 H59" stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round" />
         </svg>
       </div>
-      <div class="finding-title">Finding a spot...</div>
-      <div class="finding-sub" id="findingSubtext">Checking your unvisited cafes</div>
+      <div class="finding-title">Searching for your next spot...</div>
+      <div class="finding-sub" id="findingSubtext">Scanning KW cafes behind the scenes</div>
     </div>
   </div>
 
@@ -2632,50 +2730,138 @@
       renderDirectory();
     });
 
-    // "Where Next?" Random Cafe Picker with 3-Second Filling Coffee Cup Popup
+    // "Where Next?" Random Cafe Picker: 1.5s Filling Cup Overlay + Background Scrolling Cascade
+    let cascadeStepTimer = null;
+    let isCascadingPick = false;
+
+    function clearCascadeHighlight() {
+      document.querySelectorAll('.cafe-card.is-cascading').forEach(el => {
+        el.classList.remove('is-cascading');
+      });
+    }
+
+    function openFindingOverlay(subtext) {
+      findingSubtext.textContent = subtext;
+      // Reset CSS animation cleanly by toggling .open on next frame
+      findingOverlay.classList.remove('open');
+      void findingOverlay.offsetWidth;
+      findingOverlay.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => {
+        findingOverlay.classList.add('open');
+      });
+    }
+
+    function closeFindingOverlay() {
+      findingOverlay.classList.remove('open');
+      findingOverlay.setAttribute('aria-hidden', 'true');
+    }
+
     surpriseBtn.addEventListener('click', () => {
-      if (cafes.length === 0) return;
+      if (cafes.length === 0 || isCascadingPick) return;
 
       const unvisited = cafes.filter(c => !passport[getCafeKey(c)]?.visited);
       const hasUnvisited = unvisited.length > 0;
       const pool = hasUnvisited ? unvisited : cafes;
       const pick = pool[Math.floor(Math.random() * pool.length)];
+      const pickKey = getCafeKey(pick);
 
-      findingSubtext.textContent = hasUnvisited
-        ? `Picking from ${unvisited.length} unvisited spot${unvisited.length === 1 ? '' : 's'}`
-        : 'You’ve visited them all — picking a revisit spot';
+      // Reset view to All Spots & clear filters so all cards are visible for background scrolling
+      activeFilter = 'all';
+      searchQuery = '';
+      searchInput.value = '';
+      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      highlightedKey = null;
+      renderDirectory();
 
-      // Restart CSS fill & steam animations cleanly on each click
-      findingOverlay.classList.remove('open');
-      void findingOverlay.offsetWidth;
-      findingOverlay.classList.add('open');
-      findingOverlay.setAttribute('aria-hidden', 'false');
+      const cardEls = Array.from(document.querySelectorAll('.cafe-card'));
+      if (cardEls.length === 0) return;
+
+      // Build a strictly forward/one-way scroll path from the current scroll position
+      // down through the grid toward the chosen cafe card so it never backtracks.
+      const startScrollY = window.scrollY;
+      const gridRect = cafeGrid.getBoundingClientRect();
+      const gridTopY = window.scrollY + gridRect.top - 90;
+      const targetCardEl = document.getElementById(`card-${pickKey}`);
+      const targetCardY = targetCardEl
+        ? Math.max(
+            0,
+            window.scrollY +
+              targetCardEl.getBoundingClientRect().top -
+              Math.max(40, (window.innerHeight - targetCardEl.offsetHeight) / 2)
+          )
+        : startScrollY;
+
+      // One-way sweep waypoints: start slightly down from current position (or grid top)
+      // and advance monotonically toward targetCardY without ever reversing direction.
+      const lowerBound = Math.max(startScrollY, gridTopY);
+      const endScrollY = Math.max(lowerBound, targetCardY);
+
+      isCascadingPick = true;
       surpriseBtn.disabled = true;
-
+      clearTimeout(cascadeStepTimer);
       clearTimeout(findingTimer);
-      findingTimer = setTimeout(() => {
-        findingOverlay.classList.remove('open');
-        findingOverlay.setAttribute('aria-hidden', 'true');
-        surpriseBtn.disabled = false;
 
-        activeFilter = 'all';
-        searchQuery = '';
-        searchInput.value = '';
-        filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      openFindingOverlay(
+        hasUnvisited
+          ? 'Checking your unvisited cafes...'
+          : 'Picking a favorite spot to revisit...'
+      );
 
-        highlightedKey = getCafeKey(pick);
-        renderDirectory();
+      const totalDurationMs = 1500;
+      const startTime = performance.now();
+      let stepIndex = 0;
 
-        const cardEl = document.getElementById(`card-${highlightedKey}`);
-        if (cardEl) {
-          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      function runCascadeStep(now) {
+        const elapsed = now - startTime;
+        clearCascadeHighlight();
+
+        const progress = Math.min(1, elapsed / totalDurationMs);
+        // Smooth ease-out curve advancing strictly forward from startScrollY to endScrollY
+        const eased = 1 - Math.pow(1 - progress, 2);
+        const nextScrollY = Math.round(startScrollY + (endScrollY - startScrollY) * eased);
+
+        if (elapsed >= totalDurationMs) {
+          isCascadingPick = false;
+          surpriseBtn.disabled = false;
+          highlightedKey = pickKey;
+          renderDirectory();
+
+          window.scrollTo({ top: endScrollY, behavior: 'auto' });
+          closeFindingOverlay();
+          showToast(
+            hasUnvisited
+              ? `Next stop suggestion: ${pick.name}`
+              : `Revisit pick: ${pick.name}`
+          );
+          return;
         }
-        showToast(
-          hasUnvisited
-            ? `Next stop suggestion: ${pick.name}`
-            : `Revisit pick: ${pick.name}`
-        );
-      }, 3000);
+
+        window.scrollTo({ top: nextScrollY, behavior: 'auto' });
+
+        // Highlight the card closest to the current viewport center during the forward sweep
+        const viewCenterY = nextScrollY + window.innerHeight * 0.5;
+        let closestCard = cardEls[stepIndex % cardEls.length];
+        let bestDist = Infinity;
+        cardEls.forEach(card => {
+          const cTop = window.scrollY + card.getBoundingClientRect().top + card.offsetHeight * 0.5;
+          const dist = Math.abs(cTop - viewCenterY);
+          if (dist < bestDist) {
+            bestDist = dist;
+            closestCard = card;
+          }
+        });
+        if (closestCard) {
+          closestCard.classList.add('is-cascading');
+        }
+        stepIndex++;
+
+        const delay = Math.round(80 + progress * 85);
+        cascadeStepTimer = setTimeout(() => {
+          requestAnimationFrame(runCascadeStep);
+        }, delay);
+      }
+
+      requestAnimationFrame(runCascadeStep);
     });
 
     // Export JSON Backup
