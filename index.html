@@ -29,7 +29,7 @@ button:focus-visible,a.btn:focus-visible,#pad:focus-visible,.sublink:focus-visib
 .padwrap{position:relative;display:flex;align-items:center;justify-content:center;margin:22px auto;width:100%}
 #pad{display:flex;align-items:center;justify-content:center;margin:0 auto;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;--fill:0%;background:conic-gradient(var(--pad) var(--fill),color-mix(in srgb,var(--pad) 22%,var(--card)) 0);border:3px solid color-mix(in srgb,var(--pad) 55%,transparent);color:var(--ink);font-size:1.6rem;font-weight:800;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,color .12s}
 .nudgecol{position:absolute;right:-12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
-.nudgebtn{width:38px;height:52px;padding:0;border-radius:12px;background:var(--pad);color:var(--padink);border:2px solid color-mix(in srgb,var(--pad) 65%,var(--ink) 15%);font-weight:800;font-size:.98rem;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,opacity .12s}
+.nudgebtn{width:38px;height:52px;padding:0;border-radius:12px;background:var(--pad);color:var(--padink);border:2px solid color-mix(in srgb,var(--pad) 65%,var(--ink) 15%);font-weight:800;font-size:.98rem;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s,opacity .12s}
 .nudgebtn:active{transform:scale(.93)}
 #pad.filled{color:var(--padink)}
 #pad.hit{transform:scale(.94)}
@@ -423,7 +423,8 @@ function currentBpm(){
   const t=taps.slice(-8);
   return 60000/((t[t.length-1]-t[0])/(t.length-1));
 }
-let autoStartTimer=null,autoBeatTimer=null,autoBeatInterval=0,autoBeatStarted=false;
+let metroTimer=null,nextBeatTime=0,lastBeatTime=0,autoBeatStarted=false;
+const LOOKAHEAD_SEC=0.1,SCHED_TICK_MS=25;
 function syncNudgeUi(){
   const col=$("nudgeCol");
   if(!col)return;
@@ -439,37 +440,46 @@ function updatePad(){
   syncNudgeUi();
 }
 function stopAutoTempo(){
-  if(autoStartTimer){clearTimeout(autoStartTimer);autoStartTimer=null}
-  if(autoBeatTimer){clearInterval(autoBeatTimer);autoBeatTimer=null}
-  autoBeatInterval=0;
+  if(typeof stopNudgeHold==="function")stopNudgeHold();
+  if(metroTimer){clearInterval(metroTimer);metroTimer=null}
+  nextBeatTime=0;
+  lastBeatTime=0;
   autoBeatStarted=false;
   syncNudgeUi();
 }
-function playAutoBeat(){
-  if($("play").hidden||!currentBpm())return stopAutoTempo();
-  if(data.sfxEnabled)playSfx(data.sfxInstrument||"Bass Drum");
-}
-function scheduleAutoTempo(immediate){
-  stopAutoTempo();
+function runMetroScheduler(){
+  const ctx=getAudioCtx();
   const b=currentBpm();
-  if(!b||$("play").hidden)return;
-  const interval=60000/b;
-  autoBeatInterval=interval;
-  if(immediate){
+  if(!ctx||!b||$("play").hidden||!data.sfxEnabled)return;
+  const spb=60/b;
+  while(nextBeatTime<ctx.currentTime+LOOKAHEAD_SEC){
+    const beatAt=Math.max(ctx.currentTime,nextBeatTime);
+    playSfx(data.sfxInstrument||"Bass Drum",beatAt);
+    lastBeatTime=beatAt;
     autoBeatStarted=true;
     syncNudgeUi();
-    playAutoBeat();
-    autoBeatTimer=setInterval(playAutoBeat,interval);
-    return;
+    nextBeatTime=beatAt+spb;
   }
-  autoStartTimer=setTimeout(()=>{
-    autoStartTimer=null;
-    if($("play").hidden||!currentBpm())return;
-    autoBeatStarted=true;
-    syncNudgeUi();
-    playAutoBeat();
-    autoBeatTimer=setInterval(playAutoBeat,interval);
-  },interval*2);
+}
+function startMetroScheduler(fromNow){
+  const ctx=getAudioCtx();
+  const b=currentBpm();
+  if(!ctx||!b||$("play").hidden||!data.sfxEnabled)return;
+  const spb=60/b;
+  if(!metroTimer){
+    if(fromNow){
+      nextBeatTime=ctx.currentTime+spb;
+    }else if(lastBeatTime>0){
+      nextBeatTime=lastBeatTime+spb;
+      if(nextBeatTime<ctx.currentTime)nextBeatTime=ctx.currentTime+spb;
+    }else{
+      nextBeatTime=ctx.currentTime+spb*2;
+    }
+    metroTimer=setInterval(runMetroScheduler,SCHED_TICK_MS);
+  }else if(fromNow&&lastBeatTime>0){
+    nextBeatTime=Math.max(ctx.currentTime,lastBeatTime+spb);
+  }
+  runMetroScheduler();
 }
 function nudgeBpm(delta){
   const b=currentBpm();
@@ -477,18 +487,39 @@ function nudgeBpm(delta){
   const next=Math.max(20,Math.min(300,Math.round(b)+delta));
   manualBpm=next;
   updatePad();
-  scheduleAutoTempo(true);
+  if(data.sfxEnabled){
+    const ctx=getAudioCtx();
+    const spb=60/next;
+    if(ctx&&lastBeatTime>0){
+      nextBeatTime=Math.max(ctx.currentTime,lastBeatTime+spb);
+      if(!metroTimer)metroTimer=setInterval(runMetroScheduler,SCHED_TICK_MS);
+      runMetroScheduler();
+    }else{
+      startMetroScheduler(true);
+    }
+  }
 }
 function tap(){
-  stopAutoTempo();
   manualBpm=null;
   const now=performance.now();
   if(taps.length&&now-taps[taps.length-1]>2500)taps=[];
   taps.push(now);
-  if(data.sfxEnabled)playSfx(data.sfxInstrument||"Bass Drum");
+  if(data.sfxEnabled){
+    const ctx=getAudioCtx();
+    playSfx(data.sfxInstrument||"Bass Drum",ctx?ctx.currentTime:undefined);
+    if(ctx)lastBeatTime=ctx.currentTime;
+  }
   $("pad").classList.add("hit");setTimeout(()=>$("pad").classList.remove("hit"),80);
   updatePad();
-  if(currentBpm())scheduleAutoTempo(false);
+  if(currentBpm()&&data.sfxEnabled){
+    const ctx=getAudioCtx();
+    const spb=60/currentBpm();
+    if(ctx&&metroTimer){
+      nextBeatTime=Math.max(ctx.currentTime+0.02,ctx.currentTime+spb);
+    }else{
+      startMetroScheduler(false);
+    }
+  }
 }
 let audioCtx=null;
 function getAudioCtx(){
@@ -498,10 +529,10 @@ function getAudioCtx(){
   if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
   return audioCtx;
 }
-function playSfx(inst){
+function playSfx(inst,scheduledTime){
   const ctx=getAudioCtx();
   if(!ctx)return;
-  const now=ctx.currentTime;
+  const now=typeof scheduledTime==="number"?scheduledTime:ctx.currentTime;
   if(inst==="HH Cymbal"){
     const len=Math.floor(ctx.sampleRate*0.08);
     const buf=ctx.createBuffer(1,len,ctx.sampleRate);
@@ -835,14 +866,7 @@ $("sfxToggle").onclick=()=>{
   data.sfxEnabled=!data.sfxEnabled;
   if(data.sfxEnabled){
     getAudioCtx();
-    if(!$("play").hidden&&currentBpm()){
-      if(autoBeatTimer){
-        autoBeatStarted=true;
-        syncNudgeUi();
-      }else{
-        scheduleAutoTempo(true);
-      }
-    }
+    if(!$("play").hidden&&currentBpm())startMetroScheduler(true);
   }else{
     stopAutoTempo();
   }
@@ -855,8 +879,30 @@ $("sfxInstrument").onchange=()=>{
   save();
 };
 $("pad").addEventListener("pointerdown",e=>{e.preventDefault();tap()});
-$("bpmUp").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();nudgeBpm(1)});
-$("bpmDown").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();nudgeBpm(-1)});
+let nudgeHoldDelay=null,nudgeHoldTimer=null,nudgeHeld=false;
+const HOLD_DELAY_MS=320,HOLD_STEP_MS=120;
+function stopNudgeHold(){
+  if(nudgeHoldDelay){clearTimeout(nudgeHoldDelay);nudgeHoldDelay=null}
+  if(nudgeHoldTimer){clearInterval(nudgeHoldTimer);nudgeHoldTimer=null}
+  nudgeHeld=false;
+}
+function startNudgeHold(delta){
+  stopNudgeHold();
+  nudgeBpm(delta);
+  nudgeHoldDelay=setTimeout(()=>{
+    nudgeHoldDelay=null;
+    nudgeHeld=true;
+    nudgeHoldTimer=setInterval(()=>nudgeBpm(delta),HOLD_STEP_MS);
+  },HOLD_DELAY_MS);
+}
+["pointerup","pointercancel","pointerleave"].forEach(ev=>{
+  $("bpmUp").addEventListener(ev,stopNudgeHold);
+  $("bpmDown").addEventListener(ev,stopNudgeHold);
+});
+window.addEventListener("pointerup",stopNudgeHold);
+window.addEventListener("pointercancel",stopNudgeHold);
+$("bpmUp").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();startNudgeHold(1)});
+$("bpmDown").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();startNudgeHold(-1)});
 $("reset").onclick=()=>{stopAutoTempo();taps=[];manualBpm=null;updatePad()};
 function skipSong(){
   stopAutoTempo();
