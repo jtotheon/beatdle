@@ -285,32 +285,55 @@
       align-items: center;
     }
 
-    .filter-pills {
+    .filter-sort-stack {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+      flex-direction: column;
+      gap: 0.55rem;
     }
 
-    .pill-btn {
+    .select-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      color: var(--text-secondary);
       border-radius: var(--radius-pill);
-      padding: 0.44rem 0.9rem;
+      padding: 0.42rem 0.85rem;
       font-size: 0.83rem;
       font-weight: 600;
-      transition: all 0.16s ease;
+      color: var(--text-secondary);
+      transition: border-color 0.16s ease;
+      width: fit-content;
     }
 
-    .pill-btn:hover {
-      border-color: var(--text-primary);
-      color: var(--text-primary);
-    }
-
-    .pill-btn.active {
-      background: var(--accent-terracotta);
+    .select-pill:hover,
+    .select-pill:focus-within {
       border-color: var(--accent-terracotta);
-      color: #FFFFFF;
+    }
+
+    .select-pill-label {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      user-select: none;
+    }
+
+    .select-pill select {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding-right: 0.2rem;
+    }
+
+    .select-pill select option {
+      background: var(--bg-surface);
+      color: var(--text-primary);
     }
 
     .view-toggles {
@@ -434,18 +457,19 @@
         gap: 0.8rem;
       }
 
-      .filter-pills {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
+      .filter-sort-stack {
         width: 100%;
       }
 
-      .pill-btn {
+      .select-pill {
         width: 100%;
-        text-align: center;
-        padding: 0.52rem 0.65rem;
-        font-size: 0.82rem;
+        justify-content: space-between;
+        padding: 0.52rem 0.95rem;
+      }
+
+      .select-pill select {
+        flex: 1;
+        text-align: right;
       }
 
       .view-toggles {
@@ -468,11 +492,6 @@
         width: 100%;
       }
 
-      .sort-select {
-        width: 100%;
-        padding: 0.54rem 1rem;
-      }
-
       .search-wrap {
         width: 100%;
       }
@@ -481,27 +500,27 @@
         padding: 0.54rem 0.95rem 0.54rem 2.2rem;
       }
 
-      .appearance-group {
+      .appearance-section .appearance-group {
         align-items: stretch;
         width: 100%;
       }
 
-      .appearance-bar {
+      .appearance-section .appearance-bar {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.5rem;
         width: 100%;
       }
 
-      .theme-toggle-btn,
-      .palette-trigger {
+      .appearance-section .theme-toggle-btn,
+      .appearance-section .palette-trigger {
         width: 100%;
         justify-content: center;
         padding: 0.52rem 0.65rem;
         font-size: 0.81rem;
       }
 
-      .palette-drawer {
+      .appearance-section .palette-drawer {
         justify-content: center;
         border-radius: var(--radius-md);
         padding: 0.55rem 0.65rem;
@@ -1379,6 +1398,23 @@
       background: var(--accent-terracotta-hover);
     }
 
+    /* Bottom Appearance Section (Above Footer) */
+    .appearance-section {
+      padding: 0 0 1.5rem;
+    }
+
+    .appearance-section .appearance-group {
+      align-items: flex-start;
+    }
+
+    .appearance-section .appearance-bar {
+      justify-content: flex-start;
+    }
+
+    .appearance-section .palette-drawer {
+      justify-content: flex-start;
+    }
+
     /* ==========================================================================
        === FOOTER & BACKUP UTILITIES ===
        ========================================================================== */
@@ -1495,14 +1531,28 @@
   <!-- ========================================================================
        === SEARCH, FILTER, SORT, MAP, DESCRIPTION, THEME & PALETTE CONTROLS ===
        ======================================================================== -->
-  <section class="controls-bar container" aria-label="Filter and search cafes">
-    <!-- Row 1: Filter Pills (Left) + Hide Descriptions & Show Map (Right) -->
-    <div class="controls-row controls-row--centered">
-      <div class="filter-pills" role="group" aria-label="Filter by visit status">
-        <button type="button" class="pill-btn active" data-filter="all">All Spots</button>
-        <button type="button" class="pill-btn" data-filter="unvisited">Unvisited</button>
-        <button type="button" class="pill-btn" data-filter="visited">Visited</button>
-        <button type="button" class="pill-btn" data-filter="top">Top Rated (8+)</button>
+  <section class="controls-bar container" aria-label="Filter, sort, and search cafes">
+    <!-- Row 1: Stacked Filter & Sort Dropdown Pills (Left) + Hide Descriptions & Show Map (Right) -->
+    <div class="controls-row">
+      <div class="filter-sort-stack">
+        <label class="select-pill" for="filterSelect">
+          <span class="select-pill-label">Filter</span>
+          <select id="filterSelect" aria-label="Filter cafes by visit status">
+            <option value="all" selected>All Spots</option>
+            <option value="unvisited">Unvisited</option>
+            <option value="visited">Visited</option>
+            <option value="top">Top Rated (8+)</option>
+          </select>
+        </label>
+
+        <label class="select-pill" for="sortSelect">
+          <span class="select-pill-label">Sort</span>
+          <select id="sortSelect" aria-label="Sort cafes">
+            <option value="alpha" selected>Alphabetical (A–Z)</option>
+            <option value="visited">Latest Visit</option>
+            <option value="rating">Ranking (High to Low)</option>
+          </select>
+        </label>
       </div>
 
       <div class="view-toggles">
@@ -1516,15 +1566,9 @@
       </div>
     </div>
 
-    <!-- Row 2: Guide Order + Compact Search (Left) & Dark/Light Toggle + Collapsible 12-Color Palette (Right) -->
+    <!-- Row 2: Search Input -->
     <div class="controls-row">
       <div class="sort-search-left">
-        <select id="sortSelect" class="sort-select" aria-label="Sort cafes">
-          <option value="alpha" selected>Alphabetical (A–Z)</option>
-          <option value="visited">When Visited</option>
-          <option value="rating">My Rating (High to Low)</option>
-        </select>
-
         <div class="search-wrap">
           <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="11" cy="11" r="8"></circle>
@@ -1538,23 +1582,6 @@
             aria-label="Search cafes"
           />
         </div>
-      </div>
-
-      <!-- Dark/Light Mode Toggle + Collapsed 12-Color Palette -->
-      <div class="appearance-group">
-        <div class="appearance-bar">
-          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-pressed="true">
-            <span id="themeIcon">&#9789;</span>
-            <span id="themeLabel">Dark Mode</span>
-          </button>
-
-          <button type="button" class="palette-trigger" id="paletteToggleBtn" aria-expanded="false" aria-controls="paletteDrawer">
-            <span class="palette-current-dot" id="paletteCurrentDot"></span>
-            <span>Backdrop Color</span>
-          </button>
-        </div>
-
-        <div class="palette-drawer" id="paletteDrawer" role="group" aria-label="12 background colors"></div>
       </div>
     </div>
 
@@ -1578,6 +1605,27 @@
     <div class="results-meta" id="resultsMeta">Showing 9 cafes in Kitchener-Waterloo</div>
     <div class="cafe-grid" id="cafeGrid"></div>
   </main>
+
+  <!-- ========================================================================
+       === APPEARANCE CONTROLS (DARK/LIGHT MODE & BACKDROP PALETTE) ===
+       ======================================================================== -->
+  <section class="appearance-section container" aria-label="Appearance settings">
+    <div class="appearance-group">
+      <div class="appearance-bar">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-pressed="true">
+          <span id="themeIcon">&#9789;</span>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+
+        <button type="button" class="palette-trigger" id="paletteToggleBtn" aria-expanded="false" aria-controls="paletteDrawer">
+          <span class="palette-current-dot" id="paletteCurrentDot"></span>
+          <span>Backdrop Color</span>
+        </button>
+      </div>
+
+      <div class="palette-drawer" id="paletteDrawer" role="group" aria-label="12 background colors"></div>
+    </div>
+  </section>
 
   <!-- ========================================================================
        === FOOTER & LOCAL JSON BACKUP CONTROLS ===
@@ -1716,7 +1764,7 @@
        ========================================================================== */
     const DATA_CONFIG = {
       USE_EXTERNAL_CSV: true,
-      CSV_PATH: './mapinfo.csv',      // Columns: Number, Name, Description, Google Map Link, Lat, Lng
+      CSV_PATH: './mapinfo.csv',      // Columns: Number, ID, Name, Description, Google Map Link, Lat, Lng
       STORAGE_KEY: 'kw_cafe_passport_v1',
       PREFS_KEY: 'kw_cafe_prefs_v2',
       DEFAULT_DARK_BG: '#18181B',
@@ -1756,78 +1804,150 @@
 
     const BAKED_CAFES_DATA = [
       {
-        number: 1,
-        name: "Matter of Taste Coffee",
-        description: "Matter of Taste Coffee Roaster is downtown Kitchener's original independent roaster, crafting specialty coffee since 2004. This lively storefront space serves up exceptional, sustainably sourced house-roasted beans, benchmark espresso drinks, fresh pastries, and gelato in a relaxed, character-filled room perfect for community catch-ups or a focused work session.",
-        mapLink: "https://maps.app.goo.gl/JEkTLDEFcva9iifp9",
-        lat: 43.4508,
-        lng: -80.4912
+            "number": 1,
+            "id": "MOT",
+            "name": "Matter of Taste Coffee",
+            "description": "Matter of Taste Coffee Roaster is downtown Kitchener's original independent roaster, crafting specialty coffee since 2004. This lively storefront space serves up exceptional, sustainably sourced house-roasted beans, benchmark espresso drinks, fresh pastries, and gelato in a relaxed, character-filled room perfect for community catch-ups or a focused work session.",
+            "mapLink": "https://maps.app.goo.gl/JEkTLDEFcva9iifp9",
+            "lat": 43.4508,
+            "lng": -80.4912
       },
       {
-        number: 2,
-        name: "Seven Shores",
-        description: "Seven Shores is a community-owned cooperative cafe in Uptown Waterloo, celebrated for its welcoming atmosphere and exceptional coffee. Committed to ethical practices, they serve a delicious menu of locally and responsibly sourced breakfast and lunch options, making it the perfect neighborhood hub to connect, work, or relax.",
-        mapLink: "https://maps.app.goo.gl/8MTSwGWMbud3ySDz5",
-        lat: 43.4660,
-        lng: -80.5212
+            "number": 2,
+            "id": "SVS",
+            "name": "Seven Shores",
+            "description": "Seven Shores is a community-owned cooperative cafe in Uptown Waterloo, celebrated for its welcoming atmosphere and exceptional coffee. Committed to ethical practices, they serve a delicious menu of locally and responsibly sourced breakfast and lunch options, making it the perfect neighborhood hub to connect, work, or relax.",
+            "mapLink": "https://maps.app.goo.gl/8MTSwGWMbud3ySDz5",
+            "lat": 43.466,
+            "lng": -80.5212
       },
       {
-        number: 3,
-        name: "Lucero Canteen",
-        description: "Tucked away on a side street, Lucero Canteen is a minimalist, Japanese-inspired coffee shop built for local purists. It features a rotating multi-roaster lineup alongside an exceptional in-house baking program famous for fresh brioche donuts and pastries. The cozy vibe encourages present connections over devices with a strict laptop-free policy.",
-        mapLink: "https://maps.app.goo.gl/rYYDgoCyFE1FaX7HA",
-        lat: 43.4503,
-        lng: -80.4879
+            "number": 3,
+            "id": "LUC",
+            "name": "Lucero Canteen",
+            "description": "Tucked away on a side street, Lucero Canteen is a minimalist, Japanese-inspired coffee shop built for local purists. It features a rotating multi-roaster lineup alongside an exceptional in-house baking program famous for fresh brioche donuts and pastries. The cozy vibe encourages present connections over devices with a strict laptop-free policy.",
+            "mapLink": "https://maps.app.goo.gl/rYYDgoCyFE1FaX7HA",
+            "lat": 43.4503,
+            "lng": -80.4879
       },
       {
-        number: 4,
-        name: "Smile Tiger",
-        description: "Smile Tiger Coffee Roasters is a vibrant specialty hub located in a spacious, industrial building near the Kitchener train station. Known for transparently sourced, direct-trade coffees roasted on-site in small batches, this hip cafe pairs a high-energy roastery with a cozy, sunlit workspace perfect for locals.",
-        mapLink: "https://maps.app.goo.gl/PfZGhG57Wg1P7NSDA",
-        lat: 43.4558,
-        lng: -80.4939
+            "number": 4,
+            "id": "SMT",
+            "name": "Smile Tiger Coffee Roasters",
+            "description": "Smile Tiger Coffee Roasters is a vibrant specialty hub located in a spacious, industrial building near the Kitchener train station. Known for transparently sourced, direct-trade coffees roasted on-site in small batches, this hip cafe pairs a high-energy roastery with a cozy, sunlit workspace perfect for locals.",
+            "mapLink": "https://maps.app.goo.gl/PfZGhG57Wg1P7NSDA",
+            "lat": 43.4558,
+            "lng": -80.4939
       },
       {
-        number: 5,
-        name: "Caffe O",
-        description: "Café O Roaster & Bakery is a cozy, family-owned Kitchener staple crafting small-batch, single-origin roasted coffees and specialty drinks. The funky, intimate spot pairs its house-roasted beans with custom breakfast dishes, paninis, and artisan baked goods, making it a beloved neighbourhood hub for locals since 2010.",
-        mapLink: "https://maps.app.goo.gl/fgjRfFy2pqiRDcZs6",
-        lat: 43.4667,
-        lng: -80.4573
+            "number": 5,
+            "id": "CFO",
+            "name": "Cafe O",
+            "description": "Café O Roaster & Bakery is a cozy, family-owned Kitchener staple crafting small-batch, single-origin roasted coffees and specialty drinks. The funky, intimate spot pairs its house-roasted beans with custom breakfast dishes, paninis, and artisan baked goods, making it a beloved neighbourhood hub for locals since 2010.",
+            "mapLink": "https://maps.app.goo.gl/fgjRfFy2pqiRDcZs6",
+            "lat": 43.4667,
+            "lng": -80.4573
       },
       {
-        number: 6,
-        name: "Grove Cafe",
-        description: "The Grove Cafe is a cozy, community-first neighborhood hub spotlighting specialty coffee from top Canadian roasters like Hatch. Known for its exceptionally warm, friendly staff, the bright and welcoming space features local artwork, comfortable seating, seasonal drinks, and delicious vegan-friendly baked goods.",
-        mapLink: "https://maps.app.goo.gl/NXwCPCj4YmRDprFZ9",
-        lat: 43.4673,
-        lng: -80.4841
+            "number": 6,
+            "id": "GRV",
+            "name": "Grove Cafe",
+            "description": "The Grove Cafe is a cozy, community-first neighborhood hub spotlighting specialty coffee from top Canadian roasters like Hatch. Known for its exceptionally warm, friendly staff, the bright and welcoming space features local artwork, comfortable seating, seasonal drinks, and delicious vegan-friendly baked goods.",
+            "mapLink": "https://maps.app.goo.gl/NXwCPCj4YmRDprFZ9",
+            "lat": 43.4673,
+            "lng": -80.4841
       },
       {
-        number: 7,
-        name: "Crushed Almond Bakery Cafe",
-        description: "A cozy, downtown-adjacent neighborhood spot, Crushed Almond Bakery Cafe delivers an authentic taste of Turkey. Locals flock here for traditional Turkish coffee, rich San Sebastian cheesecake, and daily-baked Ferah's baklava. It is the perfect welcoming escape for a distinct morning brew or a full breakfast spread.",
-        mapLink: "https://maps.app.goo.gl/w6SJen66Nh6xm3MXA",
-        lat: 43.4549,
-        lng: -80.4785
+            "number": 7,
+            "id": "CRA",
+            "name": "Crushed Almond Bakery Cafe",
+            "description": "A cozy, downtown-adjacent neighborhood spot, Crushed Almond Bakery Cafe delivers an authentic taste of Turkey. Locals flock here for traditional Turkish coffee, rich San Sebastian cheesecake, and daily-baked Ferah's baklava. It is the perfect welcoming escape for a distinct morning brew or a full breakfast spread.",
+            "mapLink": "https://maps.app.goo.gl/w6SJen66Nh6xm3MXA",
+            "lat": 43.4549,
+            "lng": -80.4785
       },
       {
-        number: 8,
-        name: "Holly's",
-        description: "Nestled in a beautifully converted heritage home in Kitchener's Civic District, Holly’s Neighbourhood Cafe & Bar seamlessly transitions from a cozy morning coffee spot to a lively evening destination. This family-owned art café pairs elevated classic drinks with daily treats, a gallery space, and occasional live music.",
-        mapLink: "https://maps.app.goo.gl/kFyKE3mcK5bTj8PHA",
-        lat: 43.4519,
-        lng: -80.4849
+            "number": 8,
+            "id": "HLY",
+            "name": "Holly's Neighbourhood Cafe & Bar",
+            "description": "Nestled in a beautifully converted heritage home in Kitchener's Civic District, Holly’s Neighbourhood Cafe & Bar seamlessly transitions from a cozy morning coffee spot to a lively evening destination. This family-owned art café pairs elevated classic drinks with daily treats, a gallery space, and occasional live music.",
+            "mapLink": "https://maps.app.goo.gl/kFyKE3mcK5bTj8PHA",
+            "lat": 43.4519,
+            "lng": -80.4849
       },
       {
-        number: 9,
-        name: "Mickey's Cafe & Lounge",
-        description: "Mickey's Cafe & Lounge is a welcoming downtown spot serving specialty coffee, handcrafted drinks, and fresh pastries from morning to evening. Brought to you by the team behind Drayton Chop House, its gorgeous, spacious interior offers the perfect local hangout to relax or catch up with friends.",
-        mapLink: "https://maps.app.goo.gl/tLuAyqbR2EzvhbqaA",
-        lat: 43.4468,
-        lng: -80.4805
+            "number": 9,
+            "id": "MCK",
+            "name": "Mickey's Cafe & Lounge",
+            "description": "Mickey's Cafe & Lounge is a welcoming downtown spot serving specialty coffee, handcrafted drinks, and fresh pastries from morning to evening. Brought to you by the team behind Drayton Chop House, its gorgeous, spacious interior offers the perfect local hangout to relax or catch up with friends.",
+            "mapLink": "https://maps.app.goo.gl/tLuAyqbR2EzvhbqaA",
+            "lat": 43.4468,
+            "lng": -80.4805
+      },
+      {
+            "number": 10,
+            "id": "QSC",
+            "name": "Queen Street Commons Cafe",
+            "description": "Located in downtown Kitchener, Queen Street Commons Cafe is a vibrant, volunteer-driven community hub. Open to all, this welcoming space serves fresh, super affordable homestyle vegetarian and vegan meals. It is the perfect cozy spot to enjoy great coffee, work, or connect with neighbors.",
+            "mapLink": "https://maps.app.goo.gl/RRYHLBp4FFCX5pzT6",
+            "lat": 43.4493,
+            "lng": -80.4896
+      },
+      {
+            "number": 11,
+            "id": "LJB",
+            "name": "LenJo Bakes",
+            "description": "Located in Midtown Kitchener, LenJo Bakes is a women-owned boutique bakery specializing in beautiful, bespoke celebration cakes. The retail shop pairs premium, locally sourced treats like French macarons, cinnamon rolls, and breakfast pies with a signature, Kiwi-inspired double-shot coffee menu.",
+            "mapLink": "https://maps.app.goo.gl/PBdCVq2Mmixm6PDu6",
+            "lat": 43.4573,
+            "lng": -80.4917
+      },
+      {
+            "number": 12,
+            "id": "BRB",
+            "name": "BackRoads Brews + Shoes",
+            "description": "Seamlessly blending a specialty running store with a relaxed taproom, BackRoads Brews + Shoes is Downtown Kitchener's premier active hub. Expert staff help you find premium footwear and gear, while the cozy café serves Ontario craft beer, specialty coffee, and kombucha. It is an ideal space to shop, connect, or join social group runs.",
+            "mapLink": "https://maps.app.goo.gl/E8qwMvXUaLkxpS3a6",
+            "lat": 43.4535,
+            "lng": -80.4962
+      },
+      {
+            "number": 13,
+            "id": "CPK",
+            "name": "Cafe Pyrus- King",
+            "description": "Considered Kitchener's community living room, Cafe Pyrus delivers a vibrant, sustainable dining experience in the heart of downtown. The lively spot features an entirely plant-based, allergy-friendly menu crafted by hand from fresh, organic components. Stop by for thoughtfully sourced espresso, local crafts, and celebrated vegan treats.",
+            "mapLink": "https://maps.app.goo.gl/waKfQXbKs2ZVYAfk7",
+            "lat": 43.4517,
+            "lng": -80.4951
+      },
+      {
+            "number": 14,
+            "id": "CPO",
+            "name": "Cafe Pyrus- Outpost",
+            "description": "Operating as the dedicated production bakery for the brand, Cafe Pyrus Outpost on Roger Street supplies the downtown flagship with its signature treats. This charming neighborhood spot highlights artisanal plant-based baking, offering fresh organic bread, fresher scratch-made desserts, and exceptional espresso in a cozy, community-focused setting.",
+            "mapLink": "https://maps.app.goo.gl/T6gq6jdSXKJWeMZA7",
+            "lat": 43.4628,
+            "lng": -80.5113
+      },
+      {
+            "number": 15,
+            "id": "CFJ",
+            "name": "Cafe John",
+            "description": "A small cafe nestled above a hydraulic equipment repair centre",
+            "mapLink": "https://maps.app.goo.gl/vjxWzFsWTrC9SkZH8",
+            "lat": 43.4516,
+            "lng": -80.4925
+      },
+      {
+            "number": 16,
+            "id": "BLW",
+            "name": "Balwey Cafe",
+            "description": "Step past the historic façade of this Midtown Waterloo gem and you’ll find an espresso bar unlike any other, anchored right beside the back-foyer pool. Even the fruit has a following here—the house raspberries strike that rare balance of firm and juicy, winning over everyone from toddlers to seasoned coffee snobs.",
+            "mapLink": "https://maps.app.goo.gl/vjxWzFsWTrC9SkZH8",
+            "lat": 43.4516,
+            "lng": -80.4925
       }
-    ];
+];
 
     /* ==========================================================================
        === CSV LOADER (WITH CACHE-BUSTING) ===
@@ -1879,6 +1999,8 @@
 
       const headers = rows[0].map(h => h.toLowerCase().trim());
       const numIdx = headers.findIndex(h => h === 'number' || h === '#');
+      const idIdx = headers.findIndex(h => h === 'id' || h === 'cafe id' || h === 'code');
+      const hasIdCol = idIdx >= 0;
       const nameIdx = headers.findIndex(h => h === 'name');
       const descIdx = headers.findIndex(h => h === 'description');
       const linkIdx = headers.findIndex(h => h.includes('map') || h.includes('link'));
@@ -1887,17 +2009,19 @@
 
       return rows.slice(1).map((cols, idx) => {
         const rawNum = cols[numIdx >= 0 ? numIdx : 0];
-        const rawName = cols[nameIdx >= 0 ? nameIdx : 1];
-        const rawDesc = cols[descIdx >= 0 ? descIdx : 2];
-        const rawLink = cols[linkIdx >= 0 ? linkIdx : 3];
-        const rawLat = cols[latIdx >= 0 ? latIdx : 4];
-        const rawLng = cols[lngIdx >= 0 ? lngIdx : 5];
+        const rawId = hasIdCol ? (cols[idIdx] || '').trim().toUpperCase() : '';
+        const rawName = cols[nameIdx >= 0 ? nameIdx : (hasIdCol ? 2 : 1)];
+        const rawDesc = cols[descIdx >= 0 ? descIdx : (hasIdCol ? 3 : 2)];
+        const rawLink = cols[linkIdx >= 0 ? linkIdx : (hasIdCol ? 4 : 3)];
+        const rawLat = cols[latIdx >= 0 ? latIdx : (hasIdCol ? 5 : 4)];
+        const rawLng = cols[lngIdx >= 0 ? lngIdx : (hasIdCol ? 6 : 5)];
 
         const parsedLat = parseFloat(rawLat);
         const parsedLng = parseFloat(rawLng);
 
         return {
           number: parseInt(rawNum, 10) || idx + 1,
+          id: rawId,
           name: (rawName || `Cafe #${idx + 1}`).trim(),
           description: rawDesc || '',
           mapLink: rawLink || '#',
@@ -1910,8 +2034,58 @@
     /* ==========================================================================
        === LOCAL STORAGE MANAGEMENT (COOKIE-FREE) ===
        ========================================================================== */
+    function getSlugKey(name) {
+      return (name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
     function getCafeKey(cafe) {
-      return cafe.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      if (cafe && cafe.id && String(cafe.id).trim() !== '') {
+        return String(cafe.id).trim().toUpperCase();
+      }
+      return getSlugKey(cafe?.name);
+    }
+
+    // Legacy aliases for cafes renamed in the sheet before 3-letter IDs were added
+    const LEGACY_NAME_ALIASES = {
+      SMT: ['smile-tiger', 'smile-tiger-coffee-roasters'],
+      CFO: ['caffe-o', 'cafe-o'],
+      HLY: ['holly-s', 'holly-s-neighbourhood-cafe-bar']
+    };
+
+    function migratePassportToIds(cafeList, passportData) {
+      if (!passportData || typeof passportData !== 'object') return false;
+      let changed = false;
+
+      cafeList.forEach(cafe => {
+        const idKey = getCafeKey(cafe);
+        if (!cafe.id || idKey === getSlugKey(cafe.name)) return;
+
+        const candidates = [
+          getSlugKey(cafe.name),
+          idKey.toLowerCase(),
+          ...(LEGACY_NAME_ALIASES[idKey] || [])
+        ];
+
+        for (const oldKey of candidates) {
+          if (oldKey && oldKey !== idKey && Object.prototype.hasOwnProperty.call(passportData, oldKey)) {
+            if (!passportData[idKey]) {
+              passportData[idKey] = {
+                name: cafe.name,
+                ...passportData[oldKey]
+              };
+            }
+            delete passportData[oldKey];
+            changed = true;
+          }
+        }
+
+        if (passportData[idKey] && passportData[idKey].name !== cafe.name) {
+          passportData[idKey].name = cafe.name;
+          changed = true;
+        }
+      });
+
+      return changed;
     }
 
     function loadPassport() {
@@ -2007,7 +2181,7 @@
     const passportProgressBar = document.getElementById('passportProgressBar');
     const searchInput = document.getElementById('searchInput');
     const sortSelect = document.getElementById('sortSelect');
-    const filterButtons = document.querySelectorAll('.pill-btn');
+    const filterSelect = document.getElementById('filterSelect');
     const surpriseBtn = document.getElementById('surpriseBtn');
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIcon = document.getElementById('themeIcon');
@@ -2670,6 +2844,7 @@
         delete passport[key];
       } else {
         const record = {
+          name: editingCafe.name,
           visited: draftVisited,
           rating: draftRating,
           note: trimmedNote,
@@ -2709,14 +2884,14 @@
       }
     });
 
-    filterButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeFilter = btn.dataset.filter;
-        highlightedKey = null;
-        renderDirectory();
-      });
+    filterSelect.addEventListener('change', (e) => {
+      activeFilter = e.target.value;
+      highlightedKey = null;
+      if (migratePassportToIds(cafes, passport)) {
+        savePassport(passport);
+      }
+
+      renderDirectory();
     });
 
     searchInput.addEventListener('input', (e) => {
@@ -2767,9 +2942,9 @@
 
       // Reset view to All Spots & clear filters so all cards are visible for background scrolling
       activeFilter = 'all';
+      filterSelect.value = 'all';
       searchQuery = '';
       searchInput.value = '';
-      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
       highlightedKey = null;
       renderDirectory();
 
@@ -2892,6 +3067,7 @@
             throw new Error('Invalid backup format');
           }
           passport = imported;
+          migratePassportToIds(cafes, passport);
           savePassport(passport);
           renderDirectory();
           showToast('Passport backup restored!');
