@@ -102,6 +102,18 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .flyover-card li:last-child{margin-bottom:0}
 .flyover-card strong{color:var(--ink);font-weight:700}
 .flyover-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sug-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.sug-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px;border-radius:14px;background:color-mix(in srgb,var(--mute) 14%,var(--bg));color:var(--ink);border:2px solid color-mix(in srgb,var(--mute) 35%,transparent);font-weight:700;font-size:.95rem;line-height:1.25;text-align:center;transition:border-color .15s,background .15s,color .15s}
+.sug-choice small{font-size:.76rem;font-weight:500;color:var(--mute)}
+.sug-choice[aria-pressed="true"]{background:var(--pad);color:var(--padink);border-color:var(--pad)}
+.sug-choice[aria-pressed="true"] small{color:var(--padink);opacity:.85}
+.sug-fields{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px}
+.sug-fields label{display:flex;flex-direction:column;gap:4px;font-size:.86rem;font-weight:700;color:var(--ink);text-align:left}
+.sug-fields input,.sug-fields textarea{width:100%;font:inherit;font-size:.98rem;padding:11px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--mute) 40%,transparent);background:var(--bg);color:var(--ink);text-align:left}
+.sug-fields textarea{min-height:92px;resize:vertical}
+.sug-fields input:focus-visible,.sug-fields textarea:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.sug-status{font-size:.9rem;font-weight:700;text-align:center;margin:8px 0 12px;min-height:1.2em;color:var(--ok)}
+.sug-status.err{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -126,6 +138,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
       </div>
     </div>
     <div class="row" style="flex-wrap:wrap;margin-top:32px"><a class="btn" href="/howtoplay/">How to play</a><a class="btn" href="/scoring/">How scoring works</a></div>
+    <p class="meta" style="margin:28px 0 0"><a href="#suggest" class="sublink" id="startSuggestBtn">Suggestion box</a></p>
   </section>
 
   <section id="play" hidden>
@@ -197,8 +210,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     <div class="row" style="flex-wrap:wrap"><button id="replaybtn" hidden>Replay</button><button id="finalhome">Home</button></div>
     <div id="statsbox"></div>
     <div class="row" style="flex-wrap:wrap;margin-top:36px"><a class="btn" href="/howtoplay/">How to play</a><a class="btn" href="/scoring/">How scoring works</a></div>
+    <p class="meta" style="margin:28px 0 0"><a href="#suggest" class="sublink" id="finalSuggestBtn">Suggestion box</a></p>
   </section>
-<p class="meta" style="margin-top:36px">Developed by John Hymmen<br>Copyright 2026–2027</p>
+<p class="meta" style="margin-top:28px">Developed by John Hymmen<br>Copyright 2026–2027</p>
 <div class="flyover-backdrop" id="howtoFlyover" role="dialog" aria-modal="true" aria-labelledby="flyoverTitle" hidden>
   <div class="flyover-card">
     <h2 id="flyoverTitle">How to Play Beatdle</h2>
@@ -210,6 +224,45 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
       <button type="button" id="closeFlyover">Got it, let’s play</button>
       <a class="btn" href="/howtoplay/">Full instructions</a>
     </div>
+  </div>
+</div>
+<div class="flyover-backdrop" id="suggestFlyover" role="dialog" aria-modal="true" aria-labelledby="suggestTitle" hidden>
+  <div class="flyover-card">
+    <h2 id="suggestTitle">Suggestion Box</h2>
+    <p style="text-align:center;margin-bottom:10px">Choose what you’d like to send:</p>
+    <div class="sug-choices" role="group" aria-label="Suggestion type">
+      <button type="button" class="sug-choice" id="chooseCommentBtn" aria-pressed="false">
+        <span>1) Suggestion / comment</span>
+        <small>Ideas or feedback</small>
+      </button>
+      <button type="button" class="sug-choice" id="chooseSongBtn" aria-pressed="false">
+        <span>2) Song suggestion</span>
+        <small>Title, artist &amp; optional BPM</small>
+      </button>
+    </div>
+    <form id="suggestForm" novalidate>
+      <div class="sug-fields" id="commentFields" hidden>
+        <label for="sugComment">Suggestion or comment
+          <textarea id="sugComment" maxlength="1000" placeholder="Share an idea, bug report, or note..."></textarea>
+        </label>
+      </div>
+      <div class="sug-fields" id="songFields" hidden>
+        <label for="sugSong">Song name
+          <input type="text" id="sugSong" maxlength="160" placeholder="e.g. Mr. Brightside">
+        </label>
+        <label for="sugArtist">Artist
+          <input type="text" id="sugArtist" maxlength="160" placeholder="e.g. The Killers">
+        </label>
+        <label for="sugBpm">BPM (optional)
+          <input type="number" id="sugBpm" min="20" max="300" step="1" inputmode="numeric" placeholder="e.g. 148">
+        </label>
+      </div>
+      <div class="sug-status" id="sugStatus" role="status" aria-live="polite" hidden></div>
+      <div class="flyover-actions">
+        <button type="submit" id="submitSuggestBtn" hidden>Send</button>
+        <button type="button" class="ghost" id="closeSuggestBtn">Close</button>
+      </div>
+    </form>
   </div>
 </div>
 </main>
@@ -941,7 +994,131 @@ $("bonusBtn").onclick=useBonusSong;
 $("skipGood").onclick=skipForGood;
 $("lock").onclick=lockIn;
 $("nextbtn").onclick=advanceFlow;
+// Paste your deployed Google Apps Script Web App URL below to log directly to your Google Sheet
+const SUGGESTION_ENDPOINT_URL="";
+let suggestMode=null,suggestSource="";
+function selectSuggestMode(mode){
+  suggestMode=mode;
+  $("chooseCommentBtn").setAttribute("aria-pressed",mode==="comment"?"true":"false");
+  $("chooseSongBtn").setAttribute("aria-pressed",mode==="song"?"true":"false");
+  $("commentFields").hidden=mode!=="comment";
+  $("songFields").hidden=mode!=="song";
+  $("submitSuggestBtn").hidden=!mode;
+  $("sugStatus").hidden=true;
+  $("sugStatus").textContent="";
+  $("sugStatus").classList.remove("err");
+  if(mode==="comment")$("sugComment").focus();
+  else if(mode==="song")$("sugSong").focus();
+}
+function openSuggestFlyover(source){
+  suggestSource=source||"";
+  suggestMode=null;
+  $("chooseCommentBtn").setAttribute("aria-pressed","false");
+  $("chooseSongBtn").setAttribute("aria-pressed","false");
+  $("commentFields").hidden=true;
+  $("songFields").hidden=true;
+  $("submitSuggestBtn").hidden=true;
+  $("submitSuggestBtn").disabled=false;
+  $("submitSuggestBtn").textContent="Send";
+  $("sugComment").value="";
+  $("sugSong").value="";
+  $("sugArtist").value="";
+  $("sugBpm").value="";
+  $("sugStatus").hidden=true;
+  $("sugStatus").textContent="";
+  $("sugStatus").classList.remove("err");
+  $("suggestFlyover").hidden=false;
+  $("chooseCommentBtn").focus();
+}
+function closeSuggestFlyover(){
+  $("suggestFlyover").hidden=true;
+}
+function setSuggestStatus(msg,isErr){
+  const el=$("sugStatus");
+  el.textContent=msg;
+  el.classList.toggle("err",!!isErr);
+  el.hidden=!msg;
+}
+$("startSuggestBtn").onclick=e=>{e.preventDefault();openSuggestFlyover("Start")};
+$("finalSuggestBtn").onclick=e=>{e.preventDefault();openSuggestFlyover(typeof gameNo==="number"?"Final (Game #"+gameNo+")":"Final")};
+$("chooseCommentBtn").onclick=()=>selectSuggestMode("comment");
+$("chooseSongBtn").onclick=()=>selectSuggestMode("song");
+$("closeSuggestBtn").onclick=closeSuggestFlyover;
+$("suggestFlyover").addEventListener("click",e=>{
+  if(e.target===$("suggestFlyover"))closeSuggestFlyover();
+});
+$("suggestForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!suggestMode)return;
+  const payload={
+    timestamp:new Date().toISOString(),
+    type:suggestMode,
+    comment:"",
+    song:"",
+    artist:"",
+    bpm:"",
+    source:suggestSource||(typeof gameNo==="number"?"Game #"+gameNo:"")
+  };
+  if(suggestMode==="comment"){
+    payload.comment=$("sugComment").value.trim();
+    if(!payload.comment){
+      setSuggestStatus("Please enter a suggestion or comment first.",true);
+      $("sugComment").focus();
+      return;
+    }
+  }else{
+    payload.song=$("sugSong").value.trim();
+    payload.artist=$("sugArtist").value.trim();
+    const rawBpm=$("sugBpm").value.trim();
+    if(!payload.song){
+      setSuggestStatus("Please enter the song name.",true);
+      $("sugSong").focus();
+      return;
+    }
+    if(!payload.artist){
+      setSuggestStatus("Please enter the artist.",true);
+      $("sugArtist").focus();
+      return;
+    }
+    if(rawBpm){
+      const nBpm=Number(rawBpm);
+      if(!Number.isFinite(nBpm)||nBpm<20||nBpm>300){
+        setSuggestStatus("Optional BPM must be between 20 and 300.",true);
+        $("sugBpm").focus();
+        return;
+      }
+      payload.bpm=Math.round(nBpm);
+    }
+  }
+  if(!SUGGESTION_ENDPOINT_URL){
+    setSuggestStatus("Add your Google Apps Script Web App URL to SUGGESTION_ENDPOINT_URL in index.html to connect your Sheet.",true);
+    return;
+  }
+  const btn=$("submitSuggestBtn");
+  btn.disabled=true;
+  btn.textContent="Sending…";
+  setSuggestStatus("",false);
+  try{
+    await fetch(SUGGESTION_ENDPOINT_URL,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    });
+    setSuggestStatus("Thanks! Your submission was sent.",false);
+    btn.textContent="Sent ✓";
+    setTimeout(closeSuggestFlyover,1100);
+  }catch(err){
+    btn.disabled=false;
+    btn.textContent="Send";
+    setSuggestStatus("Could not send right now. Please try again.",true);
+  }
+});
 document.addEventListener("keydown",e=>{
+  if(!$("suggestFlyover").hidden){
+    if(e.code==="Escape"){e.preventDefault();closeSuggestFlyover()}
+    return;
+  }
   if(!$("howtoFlyover").hidden){
     if(e.code==="Escape"){e.preventDefault();closeHowToFlyover()}
     return;
