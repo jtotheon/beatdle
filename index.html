@@ -1023,6 +1023,10 @@ $("skipGood").onclick=skipForGood;
 $("lock").onclick=lockIn;
 $("nextbtn").onclick=advanceFlow;
 // Paste your deployed Google Apps Script Web App URL below to log directly to your Google Sheet
+function prefixFormulaForSheet(str){
+  const s=String(str||"");
+  return /^[=+\-@\t\r\n]/.test(s)?"'"+s:s;
+}
 const SUGGESTION_ENDPOINT_URL="https://script.google.com/macros/s/AKfycbweBEXen-4oZFikOxhjR1tCzU7xHFNe0q2OXGppq882NtYqJ9xqXS16GibOi8CY83XoUw/exec";
 let suggestMode=null,suggestSource="";
 function selectSuggestMode(mode){
@@ -1088,15 +1092,15 @@ $("suggestForm").addEventListener("submit",async e=>{
     source:suggestSource||(typeof gameNo==="number"?"Game #"+gameNo:"")
   };
   if(suggestMode==="comment"){
-    payload.comment=$("sugComment").value.trim();
+    payload.comment=prefixFormulaForSheet($("sugComment").value.trim());
     if(!payload.comment){
       setSuggestStatus("Please enter a suggestion or comment first.",true);
       $("sugComment").focus();
       return;
     }
   }else{
-    payload.song=$("sugSong").value.trim();
-    payload.artist=$("sugArtist").value.trim();
+    payload.song=prefixFormulaForSheet($("sugSong").value.trim());
+    payload.artist=prefixFormulaForSheet($("sugArtist").value.trim());
     const rawBpm=$("sugBpm").value.trim();
     if(!payload.song){
       setSuggestStatus("Please enter the song name.",true);
@@ -1221,8 +1225,8 @@ $("postSongForm").addEventListener("submit",async e=>{
     timestamp:new Date().toISOString(),
     type:"song",
     comment:"",
-    song:song,
-    artist:artist,
+    song:prefixFormulaForSheet(song),
+    artist:prefixFormulaForSheet(artist),
     bpm:bpm,
     source:postSongSource||(typeof gameNo==="number"?"Post-Game #"+gameNo:"Post-Game")
   };
