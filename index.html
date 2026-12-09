@@ -1163,10 +1163,11 @@ function postSongMessageForScore(score){
   if(score>=400)return"I don’t think you need the help — but if you suggest a song, maybe you can push all the way to 500!";
   if(score>=300)return"That was a good job! If you want to stack the deck even more, why don’t you make a song suggestion and we’ll try to implement it.";
   if(score>=200)return"Pretty solid effort! Got a track in mind that belongs in Beatdle? Drop a song suggestion below.";
-  if(score>=100)return"Not your best score — why not make a suggestion for a song and rock it in the future?";
+  if(score>=100)return"Not your best score ? Why not make a suggestion for a song and rock it in the future?";
   return"Tough luck today! Why not make a song suggestion below and help improve that score in the future?";
 }
-function setPostSugStatus(msg,isErr){
+
+  function setPostSugStatus(msg,isErr){
   const el=$("postSugStatus");
   el.textContent=msg;
   el.classList.toggle("err",!!isErr);
