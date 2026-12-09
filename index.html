@@ -32,6 +32,7 @@ button:focus-visible,a.btn:focus-visible,#pad:focus-visible,.sublink:focus-visib
 .nudgebtn{width:38px;height:52px;padding:0;border-radius:12px;background:var(--pad);color:var(--padink);border:2px solid color-mix(in srgb,var(--pad) 65%,var(--ink) 15%);font-weight:800;font-size:.98rem;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s,opacity .12s}
 .nudgebtn:active{transform:scale(.93)}
 #pad.filled{color:var(--padink)}
+#pad.full{background:var(--pad)}
 #pad.hit{transform:scale(.94)}
 #pad .big{display:block;font-size:4rem;line-height:1;letter-spacing:0}
 #pad .prompt{display:block;max-width:76%;margin:0 auto;font-size:1.35rem;line-height:1.25;letter-spacing:0}
@@ -515,6 +516,7 @@ function updatePad(){
   const b=currentBpm(),pad=$("pad"),pctFill=b?100:Math.min(100,taps.length*25);
   pad.style.setProperty("--fill",pctFill+"%");
   pad.classList.toggle("filled",pctFill>=50);
+  pad.classList.toggle("full",pctFill>=100);
   $("padtxt").innerHTML=b?'<span class="big">'+Math.round(b)+'</span>BPM':'<span class="prompt">Tap your tempo guess here!</span>';
   $("lock").disabled=!b;
   syncNudgeUi();
@@ -1023,6 +1025,23 @@ $("skipGood").onclick=skipForGood;
 $("lock").onclick=lockIn;
 $("nextbtn").onclick=advanceFlow;
 // Paste your deployed Google Apps Script Web App URL below to log directly to your Google Sheet
+function localTimestamp(){
+  const d=new Date();
+  const yr=d.getFullYear();
+  const mo=String(d.getMonth()+1).padStart(2,"0");
+  const dy=String(d.getDate()).padStart(2,"0");
+  let hr=d.getHours();
+  const ampm=hr>=12?"PM":"AM";
+  hr=hr%12||12;
+  const mn=String(d.getMinutes()).padStart(2,"0");
+  let tz="";
+  try{
+    const parts=new Intl.DateTimeFormat(undefined,{timeZoneName:"short"}).formatToParts(d);
+    const tzPart=parts.find(p=>p.type==="timeZoneName");
+    if(tzPart&&tzPart.value)tz=" "+tzPart.value;
+  }catch(e){}
+  return yr+"-"+mo+"-"+dy+" "+hr+":"+mn+" "+ampm+tz;
+}
 function prefixFormulaForSheet(str){
   const s=String(str||"");
   return /^[=+\-@\t\r\n]/.test(s)?"'"+s:s;
@@ -1083,7 +1102,7 @@ $("suggestForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!suggestMode)return;
   const payload={
-    timestamp:new Date().toISOString(),
+    timestamp:localTimestamp(),
     type:suggestMode,
     comment:"",
     song:"",
@@ -1223,7 +1242,7 @@ $("postSongForm").addEventListener("submit",async e=>{
     bpm=Math.round(nBpm);
   }
   const payload={
-    timestamp:new Date().toISOString(),
+    timestamp:localTimestamp(),
     type:"song",
     comment:"",
     song:prefixFormulaForSheet(song),
