@@ -114,6 +114,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .sug-fields input:focus-visible,.sug-fields textarea:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 .sug-status{font-size:.9rem;font-weight:700;text-align:center;margin:8px 0 12px;min-height:1.2em;color:var(--ok)}
 .sug-status.err{color:var(--bad)}
+.post-sug-blurb{text-align:center;margin:0 0 12px;font-size:.96rem;color:var(--mute);line-height:1.45}
+.post-sug-note{text-align:center;margin:6px 0 14px;font-size:.82rem;color:var(--mute);line-height:1.4}
 </style>
 </head>
 <body>
@@ -261,6 +263,31 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
       <div class="flyover-actions">
         <button type="submit" id="submitSuggestBtn" hidden>Send</button>
         <button type="button" class="ghost" id="closeSuggestBtn">Close</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="flyover-backdrop" id="postSongFlyover" role="dialog" aria-modal="true" aria-labelledby="postSongTitle" hidden>
+  <div class="flyover-card">
+    <h2 id="postSongTitle">Suggest a Song</h2>
+    <p class="post-sug-blurb" id="postSongBlurb"></p>
+    <form id="postSongForm" novalidate>
+      <div class="sug-fields" style="margin-bottom:8px">
+        <label for="postSugSong">Song name
+          <input type="text" id="postSugSong" maxlength="160" placeholder="e.g. Mr. Brightside">
+        </label>
+        <label for="postSugArtist">Artist
+          <input type="text" id="postSugArtist" maxlength="160" placeholder="e.g. The Killers">
+        </label>
+        <label for="postSugBpm">BPM (optional)
+          <input type="number" id="postSugBpm" min="20" max="300" step="1" inputmode="numeric" placeholder="e.g. 148">
+        </label>
+      </div>
+      <p class="post-sug-note">You can submit a song suggestion or a comment anytime by following the suggestion box link at the bottom of the home screen.</p>
+      <div class="sug-status" id="postSugStatus" role="status" aria-live="polite" hidden></div>
+      <div class="flyover-actions">
+        <button type="submit" id="submitPostSongBtn">Send</button>
+        <button type="button" class="ghost" id="closePostSongBtn">Close</button>
       </div>
     </form>
   </div>
@@ -801,6 +828,7 @@ function finish(){
   $("share").textContent=shareText(gameNo,firstRec.score,firstRec.pts||normPts);
   setBtnLabel($("copy"),"Share");
   show("final");
+  maybeOpenPostSongFlyover(total,isFirst);
 }
 function viewArchiveFinal(n){
   stopAutoTempo();
@@ -1114,7 +1142,120 @@ $("suggestForm").addEventListener("submit",async e=>{
     setSuggestStatus("Could not send right now. Please try again.",true);
   }
 });
+const POST_SUG_DAY_KEY="beatdle.postSongPromptDay.v1";
+let postSongSource="";
+function localDateStamp(){
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function hasSeenPostSongToday(){
+  try{return localStorage.getItem(POST_SUG_DAY_KEY)===localDateStamp()}catch(e){return false}
+}
+function markPostSongSeenToday(){
+  try{localStorage.setItem(POST_SUG_DAY_KEY,localDateStamp())}catch(e){}
+}
+function postSongMessageForScore(score){
+  if(score>=500)return"500/500 — perfection! You clearly don’t need any help, but feel free to suggest a song to keep the streak alive.";
+  if(score>=400)return"I don’t think you need the help — but if you suggest a song, maybe you can push all the way to 500!";
+  if(score>=300)return"That was a good job! If you want to stack the deck even more, why don’t you make a song suggestion and we’ll try to implement it.";
+  if(score>=200)return"Pretty solid effort! Got a track in mind that belongs in Beatdle? Drop a song suggestion below.";
+  if(score>=100)return"Not your best score — why not make a suggestion for a song and rock it in the future?";
+  return"Tough luck today! Why not make a song suggestion below and help improve that score in the future?";
+}
+function setPostSugStatus(msg,isErr){
+  const el=$("postSugStatus");
+  el.textContent=msg;
+  el.classList.toggle("err",!!isErr);
+  el.hidden=!msg;
+}
+function openPostSongFlyover(score,isFirst){
+  markPostSongSeenToday();
+  postSongSource="Post-Game #"+gameNo+(isFirst?" (First)":" (Replay)");
+  $("postSongBlurb").textContent=postSongMessageForScore(score);
+  $("postSugSong").value="";
+  $("postSugArtist").value="";
+  $("postSugBpm").value="";
+  setPostSugStatus("",false);
+  const btn=$("submitPostSongBtn");
+  btn.disabled=false;
+  btn.textContent="Send";
+  $("postSongFlyover").hidden=false;
+  $("postSugSong").focus();
+}
+function closePostSongFlyover(){
+  $("postSongFlyover").hidden=true;
+}
+function maybeOpenPostSongFlyover(score,isFirst){
+  if(hasSeenPostSongToday())return;
+  openPostSongFlyover(score,isFirst);
+}
+$("closePostSongBtn").onclick=closePostSongFlyover;
+$("postSongFlyover").addEventListener("click",e=>{
+  if(e.target===$("postSongFlyover"))closePostSongFlyover();
+});
+$("postSongForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const song=$("postSugSong").value.trim();
+  const artist=$("postSugArtist").value.trim();
+  const rawBpm=$("postSugBpm").value.trim();
+  if(!song){
+    setPostSugStatus("Please enter the song name.",true);
+    $("postSugSong").focus();
+    return;
+  }
+  if(!artist){
+    setPostSugStatus("Please enter the artist.",true);
+    $("postSugArtist").focus();
+    return;
+  }
+  let bpm="";
+  if(rawBpm){
+    const nBpm=Number(rawBpm);
+    if(!Number.isFinite(nBpm)||nBpm<20||nBpm>300){
+      setPostSugStatus("Optional BPM must be between 20 and 300.",true);
+      $("postSugBpm").focus();
+      return;
+    }
+    bpm=Math.round(nBpm);
+  }
+  const payload={
+    timestamp:new Date().toISOString(),
+    type:"song",
+    comment:"",
+    song:song,
+    artist:artist,
+    bpm:bpm,
+    source:postSongSource||(typeof gameNo==="number"?"Post-Game #"+gameNo:"Post-Game")
+  };
+  if(!SUGGESTION_ENDPOINT_URL){
+    setPostSugStatus("Add your Google Apps Script Web App URL to SUGGESTION_ENDPOINT_URL in index.html to connect your Sheet.",true);
+    return;
+  }
+  const btn=$("submitPostSongBtn");
+  btn.disabled=true;
+  btn.textContent="Sending…";
+  setPostSugStatus("",false);
+  try{
+    await fetch(SUGGESTION_ENDPOINT_URL,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    });
+    setPostSugStatus("Thanks! Your song suggestion was sent.",false);
+    btn.textContent="Sent ✓";
+    setTimeout(closePostSongFlyover,850);
+  }catch(err){
+    btn.disabled=false;
+    btn.textContent="Send";
+    setPostSugStatus("Could not send right now. Please try again.",true);
+  }
+});
 document.addEventListener("keydown",e=>{
+  if(!$("postSongFlyover").hidden){
+    if(e.code==="Escape"){e.preventDefault();closePostSongFlyover()}
+    return;
+  }
   if(!$("suggestFlyover").hidden){
     if(e.code==="Escape"){e.preventDefault();closeSuggestFlyover()}
     return;
