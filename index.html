@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Beatdle V3.6 -->
+<!-- Beatdle V3.7 -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -434,10 +434,10 @@ const SITE_URL="https://beatdle.ca";
 const EPOCH=Date.UTC(2026,10,16);
 const $=id=>document.getElementById(id);
 const show=id=>["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);
-const MULTS=[0.25,0.5,1,2,4];
+const MULTS=[0.5,1,2];
 const match=(g,t)=>{let m=1,best=Infinity;MULTS.forEach(k=>{const d=Math.abs(g/k-t);if(d<best){best=d;m=k}});return{m,off:best}};
 const pct=(g,t)=>Math.round(match(g,t).off/t*100*1e6)/1e6;
-const points=(g,t)=>{const e=pct(g,t);return e<=2?100:e<=5?80:e<=10?50:e<=15?20:0};
+const points=(g,t)=>{const e=pct(g,t);return e<=2.1?100:e<=6?80:e<=12?50:e<=18?20:0};
 const tierClass=p=>{const v=p==="skipped"?0:p;return v>=100?"tier-gold":v>=80?"tier-green":v>=50?"tier-yellow":v>=20?"tier-orange":"tier-red"};
 const scoreIcon=p=>{const v=p==="skipped"?0:p;return v>=100?"⭐":v>=80?"🟩":v>=50?"🟨":v>=20?"🟧":"🟥"};
 function songsFor(n){
