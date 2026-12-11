@@ -402,10 +402,7 @@ const FALLBACK_SONGS=[
 ];
 let SONGS=FALLBACK_SONGS.slice();
 function parseCsvRows(text){
-  const clean=text.replace(/^﻿/,"").replace(/
-/g,"
-").replace(//g,"
-");
+  const clean=text.replace(/^\uFEFF/,"").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
   const rows=[],row=[];
   let val="",inQuotes=false;
   for(let i=0;i<clean.length;i++){
@@ -416,8 +413,7 @@ function parseCsvRows(text){
       else{val+=ch;}
     }else if(ch==='"'){inQuotes=true;}
     else if(ch===','){row.push(val);val="";}
-    else if(ch==='
-'){row.push(val);rows.push(row.slice());row.length=0;val="";}
+    else if(ch==='\n'){row.push(val);rows.push(row.slice());row.length=0;val="";}
     else{val+=ch;}
   }
   if(val.length||row.length){row.push(val);rows.push(row.slice());}
@@ -427,7 +423,7 @@ function parseCsvRows(text){
     const title=String(r[0]||"").trim();
     const artist=String(r[1]||"").trim();
     const bpm=Number(String(r[2]||"").trim());
-    if(!title||!artist||!Number.isFinite(bpm)||bpm<20||bpm>300)continue;
+    if(!title||!artist||!Number.isFinite(bpm)||bpm<=0)continue;
     parsed.push([title,artist,bpm]);
   }
   return parsed;
@@ -722,38 +718,19 @@ function syncDarkUi(){
   if(btn){btn.setAttribute("aria-checked",on?"true":"false")}
   if(st){st.textContent=on?"ON":"OFF"}
 }
-function isValidGameRec(rec){
-  return !!rec&&typeof rec==="object"&&typeof rec.score==="number"&&Number.isFinite(rec.score);
-}
-function sanitizeGameMap(rawMap){
-  const out={};
-  if(!rawMap||typeof rawMap!=="object")return out;
-  Object.keys(rawMap).forEach(k=>{
-    const rec=rawMap[k];
-    if(!isValidGameRec(rec))return;
-    out[k]={
-      score:Math.max(0,Math.min(ROUNDS*100,Math.round(rec.score))),
-      pts:Array.isArray(rec.pts)?rec.pts.slice(0,ROUNDS):[],
-      dirs:Array.isArray(rec.dirs)?rec.dirs.slice(0,ROUNDS):[]
-    };
-  });
-  return out;
-}
 function load(){
   try{
     const r=localStorage.getItem(KEY);
     if(r){
       const d=JSON.parse(r);
       if(d&&typeof d==="object"){
-        const g=sanitizeGameMap(d.games);
-        const arch=sanitizeGameMap(d.archive);
-        const day=sanitizeGameMap(d.daily);
-        Object.keys(arch).forEach(k=>{if(!g[k])g[k]=arch[k]});
-        Object.keys(day).forEach(k=>{g[k]=day[k]});
+        const g=d.games&&typeof d.games==="object"?Object.assign({},d.games):{};
+        if(d.archive&&typeof d.archive==="object")Object.keys(d.archive).forEach(k=>{if(!g[k])g[k]=d.archive[k]});
+        if(d.daily&&typeof d.daily==="object")Object.keys(d.daily).forEach(k=>{g[k]=d.daily[k]});
         const sfxOn=typeof d.sfxEnabled==="boolean"?d.sfxEnabled:false;
         const sfxInst=VALID_SFX.includes(d.sfxInstrument)?d.sfxInstrument:"Bass Drum";
         const darkOn=resolveDarkMode(d.darkMode);
-        data={games:g,daily:day,sfxEnabled:sfxOn,sfxInstrument:sfxInst,darkMode:darkOn};
+        data={games:g,daily:d.daily&&typeof d.daily==="object"?Object.assign({},d.daily):{},sfxEnabled:sfxOn,sfxInstrument:sfxInst,darkMode:darkOn};
       }
     }
   }catch(e){}
@@ -767,9 +744,9 @@ function record(n,daily,total,pts,dirs){
   if(daily&&!data.daily[n])data.daily[n]={score:total,pts:pts,dirs:dirs};
   save();
 }
-function played(n){return isValidGameRec(data.games[n])?data.games[n]:null}
+function played(n){return data.games[n]||null}
 function streak(){let n=todayNo();if(!data.daily[n])n--;let c=0;while(n>=1&&data.daily[n]){c++;n--}return c}
-function allStats(){const ks=Object.keys(data.games),b=[0,0,0,0,0];let sum=0,best=0;ks.forEach(k=>{const rec=data.games[k];if(!isValidGameRec(rec))return;const v=rec.score;sum+=v;if(v>best)best=v;b[Math.min(4,Math.floor(v/100))]++});return{count:ks.length,avg:ks.length?Math.round(sum/ks.length):0,best:best,dist:b}}
+function allStats(){const ks=Object.keys(data.games),b=[0,0,0,0,0];let sum=0,best=0;ks.forEach(k=>{const v=data.games[k].score;sum+=v;if(v>best)best=v;b[Math.min(4,Math.floor(v/100))]++});return{count:ks.length,avg:ks.length?Math.round(sum/ks.length):0,best:best,dist:b}}
 function buildStats(isFirst){
   const s=allStats(),labels=["0–99","100–199","200–299","300–399","400–500"];
   let h='<h2 style="font-size:1.3rem;margin:26px 0 8px">Stats</h2>';
@@ -782,13 +759,8 @@ function buildStats(isFirst){
   }
   $("statsbox").innerHTML=h;
 }
-function shareText(n,t,pts){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"
-"+pts.map(scoreIcon).join("")+"
-"+SITE_URL}
-function replayShareText(n,t,pts){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"
-"+pts.map(scoreIcon).join("")+"
-Replayed
-"+SITE_URL}
+function shareText(n,t,pts){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+"\n"+SITE_URL}
+function replayShareText(n,t,pts){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+"\nReplayed\n"+SITE_URL}
 function buildStart(){
   const n=todayNo(),d=data.daily[n];
   $("todayinfo").textContent=d?"Game #"+n+" played today: "+d.score+"/500 ✓":"Game #"+n;
@@ -809,9 +781,7 @@ function tempoDir(adj,truth){
 }
 function lockIn(){
   stopAutoTempo();
-  const rawBpm=currentBpm();
-  if(!rawBpm)return;
-  const truth=cur[2],g=Math.round(rawBpm),r=match(g,truth),e=pct(g,truth),p=points(g,truth);
+  const truth=cur[2],g=Math.round(currentBpm()),r=match(g,truth),e=pct(g,truth),p=points(g,truth);
   const adj=g/r.m,dir=tempoDir(adj,truth);
   roundPts[activeRoundIdx]=p;
   roundDir[activeRoundIdx]=dir;
@@ -928,7 +898,7 @@ function buildArchive(){
   const t=todayNo(),td=new Date(),ty=td.getFullYear(),tm=td.getMonth(),box=$('archive');
   const first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate();
   const canPrev=calY*12+calM>2026*12+10,canNext=calY*12+calM<ty*12+tm;
-  let h='<div class="calhead"><button class="ghost" id="prev"'+(canPrev?'':' disabled')+' aria-label="Previous month">‹</button><b>'+first.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</b><button class="ghost" id="next"'+(canNext?'':' disabled')+' aria-label="Next month">›</button></div><div class="cal">';
+  let h='<div class="calhead"><button class="ghost" id="prev"'+(canPrev?'':' disabled')+' aria-label="Previous month">\u2039</button><b>'+first.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</b><button class="ghost" id="next"'+(canNext?'':' disabled')+' aria-label="Next month">\u203a</button></div><div class="cal">';
   'SMTWTFS'.split('').forEach(d=>h+='<i>'+d+'</i>');
   for(let i=0;i<first.getDay();i++)h+='<span></span>';
   for(let d=1;d<=days;d++){
@@ -1083,22 +1053,7 @@ function localTimestamp(){
 }
 function prefixFormulaForSheet(str){
   const s=String(str||"");
-  return /^[=+\-@	
-]/.test(s)?"'"+s:s;
-}
-const SUBMIT_COOLDOWN_MS=10000;
-let lastSubmitAt=0;
-function cleanField(val,maxLen){
-  return prefixFormulaForSheet(String(val||"").trim().slice(0,maxLen));
-}
-function checkSubmitCooldown(setStatusFn){
-  const remainingMs=SUBMIT_COOLDOWN_MS-(Date.now()-lastSubmitAt);
-  if(remainingMs>0){
-    const secs=Math.ceil(remainingMs/1000);
-    setStatusFn("Please wait "+secs+"s before sending another submission.",true);
-    return false;
-  }
-  return true;
+  return /^[=+\-@\t\r\n]/.test(s)?"'"+s:s;
 }
 const SUGGESTION_ENDPOINT_URL="https://script.google.com/macros/s/AKfycbweBEXen-4oZFikOxhjR1tCzU7xHFNe0q2OXGppq882NtYqJ9xqXS16GibOi8CY83XoUw/exec";
 let suggestMode=null,suggestSource="";
@@ -1168,17 +1123,17 @@ $("suggestForm").addEventListener("submit",async e=>{
     source:suggestSource||(typeof gameNo==="number"?"Game #"+gameNo:"")
   };
   if(suggestMode==="comment"){
-    payload.comment=cleanField($("sugComment").value,1000);
-    payload.name=cleanField($("sugCommentName").value,120);
+    payload.comment=prefixFormulaForSheet($("sugComment").value.trim());
+    payload.name=prefixFormulaForSheet($("sugCommentName").value.trim());
     if(!payload.comment){
       setSuggestStatus("Please enter a suggestion or comment first.",true);
       $("sugComment").focus();
       return;
     }
   }else{
-    payload.song=cleanField($("sugSong").value,160);
-    payload.artist=cleanField($("sugArtist").value,160);
-    payload.name=cleanField($("sugSongName").value,120);
+    payload.song=prefixFormulaForSheet($("sugSong").value.trim());
+    payload.artist=prefixFormulaForSheet($("sugArtist").value.trim());
+    payload.name=prefixFormulaForSheet($("sugSongName").value.trim());
     const rawBpm=$("sugBpm").value.trim();
     if(!payload.song){
       setSuggestStatus("Please enter the song name.",true);
@@ -1200,7 +1155,6 @@ $("suggestForm").addEventListener("submit",async e=>{
       payload.bpm=Math.round(nBpm);
     }
   }
-  if(!checkSubmitCooldown(setSuggestStatus))return;
   if(!SUGGESTION_ENDPOINT_URL){
     setSuggestStatus("Add your Google Apps Script Web App URL to SUGGESTION_ENDPOINT_URL in index.html to connect your Sheet.",true);
     return;
@@ -1209,7 +1163,6 @@ $("suggestForm").addEventListener("submit",async e=>{
   btn.disabled=true;
   btn.textContent="Sending…";
   setSuggestStatus("",false);
-  lastSubmitAt=Date.now();
   try{
     await fetch(SUGGESTION_ENDPOINT_URL,{
       method:"POST",
@@ -1280,8 +1233,8 @@ $("postSongFlyover").addEventListener("click",e=>{
 });
 $("postSongForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const song=cleanField($("postSugSong").value,160);
-  const artist=cleanField($("postSugArtist").value,160);
+  const song=$("postSugSong").value.trim();
+  const artist=$("postSugArtist").value.trim();
   const rawBpm=$("postSugBpm").value.trim();
   if(!song){
     setPostSugStatus("Please enter the song name.",true);
@@ -1303,15 +1256,14 @@ $("postSongForm").addEventListener("submit",async e=>{
     }
     bpm=Math.round(nBpm);
   }
-  if(!checkSubmitCooldown(setPostSugStatus))return;
   const payload={
     timestamp:localTimestamp(),
     type:"song",
     comment:"",
-    song:song,
-    artist:artist,
+    song:prefixFormulaForSheet(song),
+    artist:prefixFormulaForSheet(artist),
     bpm:bpm,
-    name:cleanField($("postSugName").value,120),
+    name:prefixFormulaForSheet($("postSugName").value.trim()),
     source:postSongSource||(typeof gameNo==="number"?"Post-Game #"+gameNo:"Post-Game")
   };
   if(!SUGGESTION_ENDPOINT_URL){
@@ -1322,7 +1274,6 @@ $("postSongForm").addEventListener("submit",async e=>{
   btn.disabled=true;
   btn.textContent="Sending…";
   setPostSugStatus("",false);
-  lastSubmitAt=Date.now();
   try{
     await fetch(SUGGESTION_ENDPOINT_URL,{
       method:"POST",
