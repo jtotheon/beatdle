@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Beatdle V3.7 -->
+<!-- Beatdle V3.8 -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -248,6 +248,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
         <label for="sugComment">Suggestion or comment
           <textarea id="sugComment" maxlength="1000" placeholder="Share an idea, bug report, or note..."></textarea>
         </label>
+        <label for="sugCommentName">Name (optional)
+          <input type="text" id="sugCommentName" maxlength="120" placeholder="Your name">
+        </label>
       </div>
       <div class="sug-fields" id="songFields" hidden>
         <label for="sugSong">Song name
@@ -258,6 +261,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
         </label>
         <label for="sugBpm">BPM (optional)
           <input type="number" id="sugBpm" min="20" max="300" step="1" inputmode="numeric" placeholder="e.g. 148">
+        </label>
+        <label for="sugSongName">Name (optional)
+          <input type="text" id="sugSongName" maxlength="120" placeholder="Your name">
         </label>
       </div>
       <div class="sug-status" id="sugStatus" role="status" aria-live="polite" hidden></div>
@@ -282,6 +288,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
         </label>
         <label for="postSugBpm">BPM (optional)
           <input type="number" id="postSugBpm" min="20" max="300" step="1" inputmode="numeric" placeholder="e.g. 148">
+        </label>
+        <label for="postSugName">Name (optional)
+          <input type="text" id="postSugName" maxlength="120" placeholder="Your name">
         </label>
       </div>
       <p class="post-sug-note">You can submit a song suggestion or a comment anytime by following the suggestion box link at the bottom of the home screen.</p>
@@ -1072,9 +1081,11 @@ function openSuggestFlyover(source){
   $("submitSuggestBtn").disabled=false;
   $("submitSuggestBtn").textContent="Send";
   $("sugComment").value="";
+  $("sugCommentName").value="";
   $("sugSong").value="";
   $("sugArtist").value="";
   $("sugBpm").value="";
+  $("sugSongName").value="";
   $("sugStatus").hidden=true;
   $("sugStatus").textContent="";
   $("sugStatus").classList.remove("err");
@@ -1108,10 +1119,12 @@ $("suggestForm").addEventListener("submit",async e=>{
     song:"",
     artist:"",
     bpm:"",
+    name:"",
     source:suggestSource||(typeof gameNo==="number"?"Game #"+gameNo:"")
   };
   if(suggestMode==="comment"){
     payload.comment=prefixFormulaForSheet($("sugComment").value.trim());
+    payload.name=prefixFormulaForSheet($("sugCommentName").value.trim());
     if(!payload.comment){
       setSuggestStatus("Please enter a suggestion or comment first.",true);
       $("sugComment").focus();
@@ -1120,6 +1133,7 @@ $("suggestForm").addEventListener("submit",async e=>{
   }else{
     payload.song=prefixFormulaForSheet($("sugSong").value.trim());
     payload.artist=prefixFormulaForSheet($("sugArtist").value.trim());
+    payload.name=prefixFormulaForSheet($("sugSongName").value.trim());
     const rawBpm=$("sugBpm").value.trim();
     if(!payload.song){
       setSuggestStatus("Please enter the song name.",true);
@@ -1199,6 +1213,7 @@ function openPostSongFlyover(score,isFirst){
   $("postSugSong").value="";
   $("postSugArtist").value="";
   $("postSugBpm").value="";
+  $("postSugName").value="";
   setPostSugStatus("",false);
   const btn=$("submitPostSongBtn");
   btn.disabled=false;
@@ -1248,6 +1263,7 @@ $("postSongForm").addEventListener("submit",async e=>{
     song:prefixFormulaForSheet(song),
     artist:prefixFormulaForSheet(artist),
     bpm:bpm,
+    name:prefixFormulaForSheet($("postSugName").value.trim()),
     source:postSongSource||(typeof gameNo==="number"?"Post-Game #"+gameNo:"Post-Game")
   };
   if(!SUGGESTION_ENDPOINT_URL){
