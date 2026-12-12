@@ -118,13 +118,10 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .post-sug-blurb{text-align:center;margin:0 0 12px;font-size:.96rem;color:var(--mute);line-height:1.45}
 .post-sug-note{text-align:center;margin:6px 0 14px;font-size:.82rem;color:var(--mute);line-height:1.4}
 
-.splash-backdrop{position:fixed;inset:0;background:rgba(8,12,30,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:120;backdrop-filter:blur(3px);opacity:1;transition:opacity .35s ease}
-.splash-backdrop.fading{opacity:0}
-.splash-card{position:relative;width:100%;max-width:390px;background:var(--card);color:var(--ink);border:2px solid color-mix(in srgb,var(--pad) 60%,transparent);border-radius:22px;padding:22px 20px 20px;text-align:center;box-shadow:0 20px 48px rgba(0,0,0,.45);transition:opacity .45s ease,transform .45s ease}
-.splash-card.media-done{opacity:0;transform:scale(.97);pointer-events:none}
-.splash-title{font-size:1.75rem;font-weight:800;line-height:1.15;margin:0 0 14px;color:var(--pad);text-shadow:0 2px 14px color-mix(in srgb,var(--pad) 35%,transparent);animation:beatdlePop .65s cubic-bezier(.2,1.25,.4,1) both}
-@keyframes beatdlePop{0%{opacity:0;transform:scale(.68) translateY(10px);letter-spacing:.14em}65%{opacity:1;transform:scale(1.06) translateY(-2px)}100%{opacity:1;transform:scale(1) translateY(0);letter-spacing:.01em}}
-.splash-media-wrap{display:flex;align-items:center;justify-content:center;margin:0 auto 14px;border-radius:16px;overflow:hidden;background:var(--bg);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);max-height:280px}
+.splash-backdrop{position:fixed;inset:0;background:rgba(8,12,30,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:120;backdrop-filter:blur(3px);opacity:1;transition:opacity .45s ease}
+.splash-backdrop.fading{opacity:0;pointer-events:none}
+.splash-card{position:relative;width:100%;max-width:390px;background:var(--card);color:var(--ink);border:none;border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 48px rgba(0,0,0,.45)}
+.splash-media-wrap{display:flex;align-items:center;justify-content:center;margin:0 auto;border-radius:16px;overflow:hidden;background:var(--bg);max-height:280px}
 .splash-media-wrap img{display:block;max-width:100%;max-height:280px;width:auto;height:auto;object-fit:contain}
 .splash-actions{display:flex;justify-content:center;min-height:48px;position:relative;z-index:2}
 .splash-skip-slot{display:inline-flex;align-items:center;justify-content:center;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .25s ease,transform .25s ease}
@@ -228,9 +225,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     <p class="meta" style="margin:28px 0 0"><a href="#suggest" class="sublink" id="finalSuggestBtn">Suggestion box</a></p>
   </section>
 <p class="meta" style="margin-top:28px">Developed by John Hymmen<br>Copyright 2026–2027</p>
-<div class="splash-backdrop" id="splashFlyover" role="dialog" aria-modal="true" aria-labelledby="splashTitle" hidden>
+<div class="splash-backdrop" id="splashFlyover" role="dialog" aria-modal="true" aria-label="Beatdle splash screen" hidden>
   <div class="splash-card" id="splashCard">
-    <h2 class="splash-title" id="splashTitle">⭐ Beatdle ⭐</h2>
     <div class="splash-media-wrap">
       <img id="splashGif" src="./splash.gif" alt="Beatdle loading animation">
     </div>
@@ -963,9 +959,10 @@ $("howtoFlyover").addEventListener("click",e=>{
   if(e.target===$("howtoFlyover"))closeHowToFlyover();
 });
 const SPLASH_SEEN_KEY="beatdle.seenSplash.v1";
-const SPLASH_SKIP_DELAY_MS=3000;
-const SPLASH_PLAY_DURATION_MS=4000;
+const SPLASH_SKIP_DELAY_MS=2000;
+const SPLASH_PLAY_DURATION_MS=5000;
 let splashActive=false;
+let splashClosing=false;
 let splashSkipReady=false;
 let splashSkipTimer=null;
 let splashFinishTimer=null;
@@ -988,37 +985,42 @@ function clearSplashTimers(){
 function finishSplashDismiss(){
   clearSplashTimers();
   const el=$("splashFlyover");
-  const card=$("splashCard");
   const skipWrap=$("splashSkipWrap");
-  if(card)card.classList.remove("media-done");
   if(skipWrap)skipWrap.classList.remove("visible");
   if(el){
     el.classList.remove("fading");
     el.hidden=true;
   }
   splashActive=false;
+  splashClosing=false;
   splashSkipReady=false;
   markSplashSeen();
   const cb=splashAfterCloseFn;
   splashAfterCloseFn=null;
   if(typeof cb==="function")cb();
 }
-function dismissSplash(force){
-  if(!splashActive)return;
-  if(!force&&!splashSkipReady)return;
+function startSplashFadeOut(){
+  if(!splashActive||splashClosing)return;
+  splashClosing=true;
   clearSplashTimers();
+  const skipWrap=$("splashSkipWrap");
+  if(skipWrap)skipWrap.classList.remove("visible");
   const el=$("splashFlyover");
   if(el){
     el.classList.add("fading");
-    setTimeout(finishSplashDismiss,320);
+    setTimeout(finishSplashDismiss,450);
   }else{
     finishSplashDismiss();
   }
 }
+function dismissSplash(force){
+  if(!splashActive||splashClosing)return;
+  if(!force&&!splashSkipReady)return;
+  startSplashFadeOut();
+}
 function onSplashGifFinished(){
-  if(!splashActive)return;
-  const card=$("splashCard");
-  if(card)card.classList.add("media-done");
+  if(!splashActive||splashClosing)return;
+  startSplashFadeOut();
 }
 function maybeRunSplash(onComplete){
   if(hasSeenSplash()){
@@ -1027,7 +1029,6 @@ function maybeRunSplash(onComplete){
   }
   const el=$("splashFlyover");
   const img=$("splashGif");
-  const card=$("splashCard");
   const skipWrap=$("splashSkipWrap");
   if(!el||!img){
     markSplashSeen();
@@ -1035,9 +1036,9 @@ function maybeRunSplash(onComplete){
     return;
   }
   splashActive=true;
+  splashClosing=false;
   splashSkipReady=false;
   splashAfterCloseFn=onComplete||null;
-  if(card)card.classList.remove("media-done");
   if(skipWrap)skipWrap.classList.remove("visible");
   el.classList.remove("fading");
   el.hidden=false;
@@ -1047,6 +1048,7 @@ function maybeRunSplash(onComplete){
   };
 
   splashSkipTimer=setTimeout(()=>{
+    if(!splashActive||splashClosing)return;
     splashSkipReady=true;
     if(skipWrap)skipWrap.classList.add("visible");
     const btn=$("splashSkipBtn");
