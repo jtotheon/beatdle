@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Beatdle V3.8 -->
+<!-- Beatdle V3.9 -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -40,7 +40,7 @@ button:focus-visible,a.btn:focus-visible,#pad:focus-visible,.sublink:focus-visib
 .sharebtn svg{width:18px;height:18px;flex:none}
 .row{display:flex;gap:10px;justify-content:center}
 /* V3.2: Centered action row for second-chance "Skip for good" button */
-.second-chance-skip{display:flex;justify-content:center;margin:12px 0 4px}
+#swapBtn{white-space:nowrap;padding:14px 16px}
 .truth{font-size:5rem;font-weight:800;line-height:1;margin:14px 0 2px;color:var(--ink)}
 table{width:100%;border-collapse:collapse;margin:18px 0;text-align:left}
 td,th{padding:10px 8px;border-bottom:1px solid color-mix(in srgb,var(--mute) 30%,transparent);font-weight:500}
@@ -165,15 +165,10 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
       </div>
     </div>
     <div class="row" style="flex-wrap:wrap">
-      <!-- V3.2: First-round Pass button -->
-      <button id="skip">Pass</button>
+      <!-- V3.9: Immediate song swap button (once per round across all 5 rounds) -->
+      <button type="button" id="swapBtn">IDK... new song</button>
       <button id="reset">Reset</button>
       <button id="lock" disabled>Lock in</button>
-    </div>
-    <!-- V3.2/V3.4: Second-chance centered Bonus song / Skip for good button -->
-    <div class="second-chance-skip" id="skipGoodWrap" hidden>
-      <button type="button" id="bonusBtn" hidden>Bonus song</button>
-      <button type="button" id="skipGood">Skip for good</button>
     </div>
     <div class="meta" id="taphelp">Tap at least 4 times.</div>
     <div class="sfxbox" id="sfxbox">
@@ -242,7 +237,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     <h2 id="flyoverTitle">How to Play Beatdle</h2>
     <ul>
       <li><strong>Tap the beat:</strong> Think of the song’s tempo (like how you’d tap your foot to the music) and tap the circle at least 4 times to lock in your BPM guess.</li>
-      <li><strong>Controls:</strong> <strong>Pass</strong> to save it for later, <strong>Reset</strong> to clear taps, or <strong>Lock in</strong> when ready.</li>
+      <li><strong>Controls:</strong> <strong>IDK... new song</strong> to swap in a different song (once per round), <strong>Reset</strong> to clear taps, or <strong>Lock in</strong> when ready.</li>
     </ul>
     <div class="flyover-actions">
       <button type="button" id="closeFlyover">Got it, let’s play</button>
@@ -459,7 +454,7 @@ async function loadSongsCsv(){
   }catch(e){}
 }
 const ROUNDS=5;
-let order,orderIdx,round,taps,manualBpm=null,cur,gameNo,roundPts,roundDir,skippedQueue,isRetryPass,activeRoundIdx,bonusUsed=false,total=0,isDaily=false;
+let order,orderIdx,round,taps,manualBpm=null,cur,gameNo,roundPts,roundDir,roundSwapped,activeRoundIdx,swapsCount=0,total=0,isDaily=false;
 const SITE_URL="https://beatdle.ca";
 const EPOCH=Date.UTC(2026,10,16);
 const $=id=>document.getElementById(id);
@@ -483,47 +478,23 @@ function songIndicesFor(n){
 function todayNo(){const d=new Date();return Math.max(1,1+Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/86400000))}
 function startGame(n){
   gameNo=n;isDaily=(n===todayNo());total=0;
-  order=songsFor(gameNo);orderIdx=songIndicesFor(gameNo);round=0;roundPts=[];roundDir=[];skippedQueue=[];isRetryPass=false;activeRoundIdx=0;bonusUsed=false;
+  order=songsFor(gameNo);orderIdx=songIndicesFor(gameNo);round=0;roundPts=[];roundDir=[];roundSwapped=Array(ROUNDS).fill(false);activeRoundIdx=0;swapsCount=0;
   nextRound();
 }
 function advanceFlow(){
-  if(!isRetryPass){
-    round++;
-    if(round<ROUNDS){
-      nextRound();
-    }else if(skippedQueue.length){
-      isRetryPass=true;
-      nextRound();
-    }else{
-      finish();
-    }
+  round++;
+  if(round<ROUNDS){
+    nextRound();
   }else{
-    if(skippedQueue.length){
-      nextRound();
-    }else{
-      finish();
-    }
+    finish();
   }
 }
 function nextRound(){
   stopAutoTempo();
-  if(!isRetryPass){
-    activeRoundIdx=round;
-    $("rnd").textContent="Game #"+gameNo+", round "+(activeRoundIdx+1)+" of "+ROUNDS;
-    $("skip").hidden=false;
-    $("skipGoodWrap").hidden=true;
-    $("bonusBtn").hidden=true;
-    $("skipGood").hidden=false;
-    $("taphelp").textContent="Tap at least 4 times.";
-  }else{
-    activeRoundIdx=skippedQueue.shift();
-    $("rnd").textContent="Game #"+gameNo+", round "+(activeRoundIdx+1)+" of "+ROUNDS+" (second chance)";
-    $("skip").hidden=true;
-    $("skipGoodWrap").hidden=false;
-    $("bonusBtn").hidden=bonusUsed;
-    $("skipGood").hidden=!bonusUsed;
-    $("taphelp").textContent="You might as well try something!";
-  }
+  activeRoundIdx=round;
+  $("rnd").textContent="Game #"+gameNo+", round "+(activeRoundIdx+1)+" of "+ROUNDS;
+  $("swapBtn").hidden=!!roundSwapped[activeRoundIdx];
+  $("taphelp").textContent="Tap at least 4 times.";
   cur=order[activeRoundIdx];taps=[];manualBpm=null;
   $("title").textContent=cur[0];$("artist").textContent=cur[1];
   updatePad();show("play");
@@ -772,9 +743,9 @@ function load(){
   syncDarkUi();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
-function record(n,daily,total,pts,dirs){
-  if(!data.games[n])data.games[n]={score:total,pts:pts,dirs:dirs};
-  if(daily&&!data.daily[n])data.daily[n]={score:total,pts:pts,dirs:dirs};
+function record(n,daily,total,pts,dirs,swaps){
+  if(!data.games[n])data.games[n]={score:total,pts:pts,dirs:dirs,swaps:swaps};
+  if(daily&&!data.daily[n])data.daily[n]={score:total,pts:pts,dirs:dirs,swaps:swaps};
   save();
 }
 function played(n){return data.games[n]||null}
@@ -792,15 +763,19 @@ function buildStats(isFirst){
   }
   $("statsbox").innerHTML=h;
 }
-function shareText(n,t,pts){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+"\n"+SITE_URL}
-function replayShareText(n,t,pts){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+"\nReplayed\n"+SITE_URL}
+function swapsLine(swaps){
+  const count=typeof swaps==="number"&&Number.isFinite(swaps)?Math.max(0,Math.round(swaps)):0;
+  return "Swaps: "+count+(count===1?" song":" songs");
+}
+function shareText(n,t,pts,swaps){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+"\n"+swapsLine(swaps)+"\n"+SITE_URL}
+function replayShareText(n,t,pts,swaps){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+"\n"+swapsLine(swaps)+"\nReplayed\n"+SITE_URL}
 function buildStart(){
   const n=todayNo(),d=data.daily[n];
   $("todayinfo").textContent=d?"Game #"+n+" played today: "+d.score+"/500 ✓":"Game #"+n;
   $("menusharerow").hidden=!d;
   $("startplayrow").hidden=!!d;
   if(d){
-    $("menushare").textContent=shareText(n,d.score,d.pts||[]);
+    $("menushare").textContent=shareText(n,d.score,d.pts||[],d.swaps);
     setBtnLabel($("menusharebtn"),"Share");
   }
   $("go").textContent="Today’s game";
@@ -824,7 +799,7 @@ function lockIn(){
   const guessDisp=g+(r.m!==1?" ("+Math.round(adj)+")":"");
   const offDisp=Math.round(r.off)+" ("+e.toFixed(1)+"%) · "+dir;
   $("rtable").innerHTML='<tr><th>Your guess</th><th>Off by</th><th>Points</th><th>Tier</th></tr><tr class="me '+tierClass(p)+'"><td>'+guessDisp+"</td><td>"+offDisp+"</td><td>+"+p+"</td><td>"+scoreIcon(p)+"</td></tr>";
-  const hasMore=(!isRetryPass&&(round+1<ROUNDS||skippedQueue.length>0))||(isRetryPass&&skippedQueue.length>0);
+  const hasMore=(round+1<ROUNDS);
   $("nextbtn").textContent=hasMore?"Next round":"See final scores";
   show("reveal");
 }
@@ -842,7 +817,7 @@ function finish(){
   const normDirs=roundDir.slice();
   total=normPts.reduce((a,b)=>a+b,0);
   const isFirst=!data.games[gameNo];
-  record(gameNo,isDaily,total,normPts.slice(),normDirs);
+  record(gameNo,isDaily,total,normPts.slice(),normDirs,swapsCount);
   const firstRec=data.games[gameNo];
   const fmt=(p,d)=>p==="skipped"?"skipped":p+" "+scoreIcon(p)+(d?" ("+d+")":"");
   $("winner").textContent="Game #"+gameNo+(isFirst?" complete":" replayed");
@@ -862,14 +837,14 @@ function finish(){
     $("replaynote").textContent="Replay Note: Your first attempt is what counts for stats and sharing. Replays are just for fun.";
     $("replaynote").hidden=false;
     $("replaysharetitle").textContent="Replay score";
-    $("replayshare").textContent=replayShareText(gameNo,total,normPts);
+    $("replayshare").textContent=replayShareText(gameNo,total,normPts,swapsCount);
     setBtnLabel($("replaycopy"),"Share");
     $("replaysharebox").hidden=false;
   }
   $("replaybtn").hidden=false;
   $("sharetitle").textContent=isDaily?"Today’s score":"First attempt score";
   buildStats(isFirst);
-  $("share").textContent=shareText(gameNo,firstRec.score,firstRec.pts||normPts);
+  $("share").textContent=shareText(gameNo,firstRec.score,firstRec.pts||normPts,firstRec.swaps);
   setBtnLabel($("copy"),"Share");
   show("final");
   maybeOpenPostSongFlyover(total,isFirst);
@@ -893,7 +868,7 @@ function viewArchiveFinal(n){
   $("replaybtn").hidden=false;
   $("sharetitle").textContent=isDaily?"Today’s score":"First attempt score";
   buildStats(true);
-  $("share").textContent=shareText(gameNo,rec.score,savedPts);
+  $("share").textContent=shareText(gameNo,rec.score,savedPts,rec.swaps);
   setBtnLabel($("copy"),"Share");
   show("final");
 }
@@ -1139,20 +1114,15 @@ window.addEventListener("pointercancel",stopNudgeHold);
 $("bpmUp").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();startNudgeHold(1)});
 $("bpmDown").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();startNudgeHold(-1)});
 $("reset").onclick=()=>{stopAutoTempo();taps=[];manualBpm=null;updatePad()};
-function skipSong(){
+// V3.9: Swap in deterministic replacement song once per round (lookback 20, 19, 18, 17, 16 songs)
+function swapSong(){
+  if(roundSwapped[activeRoundIdx])return;
   stopAutoTempo();
-  roundPts[activeRoundIdx]="skipped";
-  roundDir[activeRoundIdx]=null;
-  skippedQueue.push(activeRoundIdx);
-  advanceFlow();
-}
-// V3.4: Swap in deterministic bonus song (current index - 15) once per game on second chance
-function useBonusSong(){
-  if(bonusUsed)return;
-  stopAutoTempo();
-  bonusUsed=true;
+  roundSwapped[activeRoundIdx]=true;
+  swapsCount++;
   const len=SONGS.length;
-  const newIdx=((orderIdx[activeRoundIdx]-15)%len+len)%len;
+  const lookback=20-activeRoundIdx;
+  const newIdx=((orderIdx[activeRoundIdx]-lookback)%len+len)%len;
   orderIdx[activeRoundIdx]=newIdx;
   order[activeRoundIdx]=SONGS[newIdx];
   cur=order[activeRoundIdx];
@@ -1160,20 +1130,11 @@ function useBonusSong(){
   manualBpm=null;
   $("title").textContent=cur[0];
   $("artist").textContent=cur[1];
-  $("bonusBtn").hidden=true;
-  $("skipGood").hidden=false;
+  $("swapBtn").hidden=true;
+  $("taphelp").textContent="Swapped in a new song — tap at least 4 times.";
   updatePad();
 }
-// V3.2: Permanently skip on second-chance screen without re-queuing
-function skipForGood(){
-  stopAutoTempo();
-  roundPts[activeRoundIdx]="skipped";
-  roundDir[activeRoundIdx]=null;
-  advanceFlow();
-}
-$("skip").onclick=skipSong;
-$("bonusBtn").onclick=useBonusSong;
-$("skipGood").onclick=skipForGood;
+$("swapBtn").onclick=swapSong;
 $("lock").onclick=lockIn;
 $("nextbtn").onclick=advanceFlow;
 // Paste your deployed Google Apps Script Web App URL below to log directly to your Google Sheet
