@@ -765,10 +765,17 @@ function buildStats(isFirst){
 }
 function swapsLine(swaps){
   const count=typeof swaps==="number"&&Number.isFinite(swaps)?Math.max(0,Math.round(swaps)):0;
+  if(count<=0)return"";
   return "Swaps: "+count+(count===1?" song":" songs");
 }
-function shareText(n,t,pts,swaps){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+"\n"+swapsLine(swaps)+"\n"+SITE_URL}
-function replayShareText(n,t,pts,swaps){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+"\n"+swapsLine(swaps)+"\nReplayed\n"+SITE_URL}
+function shareText(n,t,pts,swaps){
+  const sw=swapsLine(swaps);
+  return ["Beatdle #"+n+": "+t+"/"+ROUNDS*100,pts.map(scoreIcon).join(""),...(sw?[sw]:[]),SITE_URL].join("\n");
+}
+function replayShareText(n,t,pts,swaps){
+  const sw=swapsLine(swaps);
+  return ["Beatdle #"+n+": "+t+"/"+ROUNDS*100,pts.map(scoreIcon).join(""),...(sw?[sw]:[]),"Replayed",SITE_URL].join("\n");
+}
 function buildStart(){
   const n=todayNo(),d=data.daily[n];
   $("todayinfo").textContent=d?"Game #"+n+" played today: "+d.score+"/500 ✓":"Game #"+n;
