@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Beatdle V3.9 -->
+<!-- Beatdle V3.10 -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -126,9 +126,25 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .splash-actions{display:flex;justify-content:center;min-height:48px;position:relative;z-index:2}
 .splash-skip-slot{display:inline-flex;align-items:center;justify-content:center;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .25s ease,transform .25s ease}
 .splash-skip-slot.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+
+.darkbox-footer{margin:16px auto 0;max-width:180px}
+.darkbox-footer .sfxrow{padding:8px 12px;gap:8px;border-radius:12px}
+.darkbox-footer .sfxlabel{font-size:.88rem}
+.darkbox-footer .swbtn{padding:5px 10px 5px 7px;font-size:.76rem;gap:6px}
+.darkbox-footer .swbtn[aria-checked="true"]{padding:5px 7px 5px 10px}
+.darkbox-footer .swbtn .knob{width:16px;height:16px}
+#startSuggestBtn,#finalSuggestBtn{color:#ffffff}
+:root[data-theme="light"] #startSuggestBtn,:root[data-theme="light"] #finalSuggestBtn{color:var(--ink)}
+.dev-state-bar{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(12,16,38,.94);color:#eef1ff;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px;line-height:1.35;padding:6px 10px;border-bottom:1px solid rgba(255,210,63,.45);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;pointer-events:auto}
+.dev-state-bar b{color:#ffd23f;font-weight:700}
+.dev-state-item.is-vis{color:#3fe0c5;font-weight:700}
+.dev-state-item.is-hid{color:#9aa4d8;opacity:.8}
+.dev-close-btn{background:rgba(255,255,255,.14);color:#ffd23f;border:1px solid rgba(255,210,63,.4);border-radius:6px;padding:1px 7px;font-size:10px;font-weight:700;cursor:pointer;line-height:1.4}
+#devTrigger{cursor:pointer;user-select:none}
 </style>
 </head>
 <body>
+<div id="devStateBar" class="dev-state-bar" hidden></div>
 <main>
   <section id="start">
     <h1>Beatdle</h1>
@@ -138,17 +154,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
       <button id="menusharebtn" class="sharebtn"><span>Share</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
     </div>
     <div class="row" id="startplayrow" style="flex-wrap:wrap"><button id="go">Today’s game</button></div>
-    <h2 style="margin-top:32px;font-size:1.3rem">Archive</h2>
+    <h2 style="margin-top:32px;font-size:1.3rem">Archive <span style="font-size:0.95rem;font-weight:500;color:var(--mute)">(click a date to play)</span></h2>
     <div id="archive"></div>
-    <div class="sfxbox" style="margin-top:24px">
-      <div class="sfxrow">
-        <span class="sfxlabel">Dark mode</span>
-        <button type="button" class="swbtn" id="darkToggle" role="switch" aria-checked="false" aria-label="Dark mode">
-          <span class="knob" aria-hidden="true"></span>
-          <span id="darkStateTxt">OFF</span>
-        </button>
-      </div>
-    </div>
     <div class="row" style="flex-wrap:wrap;margin-top:32px"><a class="btn" href="/howtoplay/">How to play</a><a class="btn" href="/scoring/">How scoring works</a></div>
     <p class="meta" style="margin:28px 0 0"><a href="#suggest" class="sublink" id="startSuggestBtn">Suggestion box</a></p>
   </section>
@@ -219,7 +226,16 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     <div class="row" style="flex-wrap:wrap;margin-top:36px"><a class="btn" href="/howtoplay/">How to play</a><a class="btn" href="/scoring/">How scoring works</a></div>
     <p class="meta" style="margin:28px 0 0"><a href="#suggest" class="sublink" id="finalSuggestBtn">Suggestion box</a></p>
   </section>
-<p class="meta" style="margin-top:28px">Developed by John Hymmen<br>Copyright 2026–2027</p>
+<div class="sfxbox darkbox-footer">
+  <div class="sfxrow">
+    <span class="sfxlabel">Dark mode</span>
+    <button type="button" class="swbtn" id="darkToggle" role="switch" aria-checked="false" aria-label="Dark mode">
+      <span class="knob" aria-hidden="true"></span>
+      <span id="darkStateTxt">OFF</span>
+    </button>
+  </div>
+</div>
+<p class="meta" style="margin-top:20px"><span id="devTrigger">Developed</span> by John Hymmen<br>Copyright 2026–2027</p>
 <div class="splash-backdrop" id="splashFlyover" role="dialog" aria-modal="true" aria-label="Beatdle splash screen" hidden>
   <div class="splash-card" id="splashCard">
     <div class="splash-media-wrap">
@@ -458,7 +474,7 @@ let order,orderIdx,round,taps,manualBpm=null,cur,gameNo,roundPts,roundDir,roundS
 const SITE_URL="https://beatdle.ca";
 const EPOCH=Date.UTC(2026,10,16);
 const $=id=>document.getElementById(id);
-const show=id=>["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);
+const show=id=>{["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);if(typeof syncDevStateBar==="function")syncDevStateBar();};
 const MULTS=[0.5,1,2];
 const match=(g,t)=>{let m=1,best=Infinity;MULTS.forEach(k=>{const d=Math.abs(g/k-t);if(d<best){best=d;m=k}});return{m,off:best}};
 const pct=(g,t)=>Math.round(match(g,t).off/t*100*1e6)/1e6;
@@ -936,14 +952,15 @@ function hasSeenHowToPlay(){
 function markHowToPlaySeen(){
   try{localStorage.setItem(HOWTO_SEEN_KEY,"1")}catch(e){}
 }
-function openHowToFlyover(){
+function openHowToFlyover(){syncDevStateBar();
   const el=$("howtoFlyover");
   if(!el)return;
   el.hidden=false;
+  syncDevStateBar();
   const btn=$("closeFlyover");
   if(btn)btn.focus();
 }
-function closeHowToFlyover(){
+function closeHowToFlyover(){syncDevStateBar();
   const el=$("howtoFlyover");
   if(el)el.hidden=true;
   markHowToPlaySeen();
@@ -976,7 +993,7 @@ function clearSplashTimers(){
   if(splashSkipTimer){clearTimeout(splashSkipTimer);splashSkipTimer=null;}
   if(splashFinishTimer){clearTimeout(splashFinishTimer);splashFinishTimer=null;}
 }
-function finishSplashDismiss(){
+function finishSplashDismiss(){syncDevStateBar();
   clearSplashTimers();
   const el=$("splashFlyover");
   const skipWrap=$("splashSkipWrap");
@@ -1036,6 +1053,7 @@ function maybeRunSplash(onComplete){
   if(skipWrap)skipWrap.classList.remove("visible");
   el.classList.remove("fading");
   el.hidden=false;
+  syncDevStateBar();
 
   img.onerror=()=>{
     finishSplashDismiss();
@@ -1054,7 +1072,52 @@ function maybeRunSplash(onComplete){
   },SPLASH_PLAY_DURATION_MS);
 }
 $("splashSkipBtn").onclick=()=>dismissSplash(false);
+
+let devBarEnabled=false,devClickCount=0,devClickTimer=null;
+function syncDevStateBar(){
+  const bar=$("devStateBar");
+  if(!bar)return;
+  if(!devBarEnabled){
+    bar.hidden=true;
+    return;
+  }
+  bar.hidden=false;
+  const targets=[
+    ["#start","start"],
+    ["#play","play"],
+    ["#reveal","reveal"],
+    ["#final","final"],
+    ["#splashFlyover","splashFlyover"],
+    ["#howtoFlyover","howtoFlyover"],
+    ["#suggestFlyover","suggestFlyover"],
+    ["#postSongFlyover","postSongFlyover"]
+  ];
+  const parts=targets.map(([label,id])=>{
+    const el=$(id);
+    const isHidden=!el||el.hidden;
+    return '<span class="dev-state-item '+(isHidden?"is-hid":"is-vis")+'">'+label+':'+(isHidden?"hidden":"SHOWN")+'</span>';
+  });
+  bar.innerHTML='<b>DEV</b> '+parts.join(" · ")+' <button type="button" class="dev-close-btn" id="devHideBtn">Hide</button>';
+  const hideBtn=$("devHideBtn");
+  if(hideBtn)hideBtn.onclick=()=>{devBarEnabled=false;syncDevStateBar();};
+}
+const devTriggerEl=$("devTrigger");
+if(devTriggerEl){
+  devTriggerEl.addEventListener("click",()=>{
+    devClickCount++;
+    if(devClickTimer)clearTimeout(devClickTimer);
+    if(devClickCount>=3){
+      devClickCount=0;
+      devClickTimer=null;
+      devBarEnabled=!devBarEnabled;
+      syncDevStateBar();
+    }else{
+      devClickTimer=setTimeout(()=>{devClickCount=0;devClickTimer=null;},1500);
+    }
+  });
+}
 load();
+syncDevStateBar();
 (async function init(){
   await loadSongsCsv();
   const proceedAfterInit=()=>{
@@ -1181,7 +1244,7 @@ function selectSuggestMode(mode){
   if(mode==="comment")$("sugComment").focus();
   else if(mode==="song")$("sugSong").focus();
 }
-function openSuggestFlyover(source){
+function openSuggestFlyover(source){syncDevStateBar();
   suggestSource=source||"";
   suggestMode=null;
   $("chooseCommentBtn").setAttribute("aria-pressed","false");
@@ -1201,9 +1264,10 @@ function openSuggestFlyover(source){
   $("sugStatus").textContent="";
   $("sugStatus").classList.remove("err");
   $("suggestFlyover").hidden=false;
+  syncDevStateBar();
   $("chooseCommentBtn").focus();
 }
-function closeSuggestFlyover(){
+function closeSuggestFlyover(){syncDevStateBar();
   $("suggestFlyover").hidden=true;
 }
 function setSuggestStatus(msg,isErr){
@@ -1317,7 +1381,7 @@ function postSongMessageForScore(score){
   el.classList.toggle("err",!!isErr);
   el.hidden=!msg;
 }
-function openPostSongFlyover(score,isFirst){
+function openPostSongFlyover(score,isFirst){syncDevStateBar();
   markPostSongSeenToday();
   postSongSource="Post-Game #"+gameNo+(isFirst?" (First)":" (Replay)");
   $("postSongBlurb").textContent=postSongMessageForScore(score);
@@ -1330,8 +1394,9 @@ function openPostSongFlyover(score,isFirst){
   btn.disabled=false;
   btn.textContent="Send";
   $("postSongFlyover").hidden=false;
+  syncDevStateBar();
 }
-function closePostSongFlyover(){
+function closePostSongFlyover(){syncDevStateBar();
   $("postSongFlyover").hidden=true;
 }
 function maybeOpenPostSongFlyover(score,isFirst){
