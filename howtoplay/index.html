@@ -14,20 +14,20 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
 main{width:100%;max-width:860px;padding:12px 20px 32px;text-align:center}
-h1{font-size:2.3rem;line-height:1.08;margin:4px 0 12px;font-weight:800}
-h2{font-size:1.25rem;margin:0 0 8px;font-weight:800;line-height:1.2;color:var(--ink)}
-p{color:var(--mute);margin:0 0 14px;line-height:1.5;font-size:.98rem}
+h1{font-size:2rem;line-height:1.15;margin:0 0 12px;font-weight:800}
+h2{font-size:1.45rem;margin:0 0 10px;font-weight:800;line-height:1.2;color:var(--ink)}
+p{color:var(--mute);margin:0 0 14px;line-height:1.5;font-size:1rem}
 p:last-child{margin-bottom:0}
-.lead{font-size:1.05rem;margin-bottom:22px}
+.lead{font-size:1rem;margin-bottom:22px}
 .card{background:var(--card);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);border-radius:16px;padding:18px 18px;margin:0 0 14px;text-align:left}
-.card ul{margin:0;padding-left:18px;color:var(--mute);line-height:1.5;font-size:.96rem}
+.card ul{margin:0;padding-left:18px;color:var(--mute);line-height:1.5;font-size:1rem}
 .card li{margin-bottom:8px}
 .card li:last-child{margin-bottom:0}
 strong{color:var(--ink);font-weight:700}
 .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
 .pill{display:inline-block;padding:5px 11px;border-radius:10px;background:color-mix(in srgb,var(--mute) 18%,var(--card));color:var(--ink);font-weight:700;font-size:.86rem}
 .pill.accent{background:var(--pad);color:var(--padink)}
-.topnav{display:flex;justify-content:flex-start;margin:0 0 8px}
+.topnav{display:flex;justify-content:flex-start;margin:0 0 16px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 22px;font-weight:700;font-size:1.05rem;background:var(--ink);color:var(--bg);text-decoration:none}
 .btn:focus-visible,.sublink:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
@@ -40,8 +40,10 @@ strong{color:var(--ink);font-weight:700}
 <body>
 <main>
   <header class="topnav"><a class="sublink" href="/">← Back to the game</a></header>
-  <h1>How to Play Beatdle</h1>
-  <p class="lead">Beatdle is a daily 5-round music tempo game where you guess the beats per minute (BPM) of each song by tapping along to the beat.</p>
+  <section class="card">
+    <h1>How to Play Beatdle</h1>
+    <p class="lead" style="margin-bottom:0">Beatdle is a daily 5-round music tempo game where you guess the beats per minute (BPM) of each song by tapping along to the beat.</p>
+  </section>
 
   <section class="card">
     <h2>1. Tap Your Tempo</h2>
