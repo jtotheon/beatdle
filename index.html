@@ -223,10 +223,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     </div>
     <div class="row" style="flex-wrap:wrap"><button id="replaybtn" hidden>Replay</button><button id="finalhome">Home</button></div>
     <div id="statsbox"></div>
-    <div class="row" style="flex-wrap:wrap;margin-top:36px"><a class="btn" href="/howtoplay/">How to play</a><a class="btn" href="/scoring/">How scoring works</a></div>
     <p class="meta" style="margin:28px 0 0"><a href="#suggest" class="sublink" id="finalSuggestBtn">Suggestion box</a></p>
   </section>
-<div class="sfxbox darkbox-footer">
+<div class="sfxbox darkbox-footer" id="darkFooter">
   <div class="sfxrow">
     <span class="sfxlabel">Dark mode</span>
     <button type="button" class="swbtn" id="darkToggle" role="switch" aria-checked="false" aria-label="Dark mode">
@@ -474,7 +473,7 @@ let order,orderIdx,round,taps,manualBpm=null,cur,gameNo,roundPts,roundDir,roundS
 const SITE_URL="https://beatdle.ca";
 const EPOCH=Date.UTC(2026,10,16);
 const $=id=>document.getElementById(id);
-const show=id=>{["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);if(typeof syncDevStateBar==="function")syncDevStateBar();};
+const show=id=>{["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);if($("darkFooter"))$("darkFooter").hidden=(id!=="start");if(typeof syncDevStateBar==="function")syncDevStateBar();};
 const MULTS=[0.5,1,2];
 const match=(g,t)=>{let m=1,best=Infinity;MULTS.forEach(k=>{const d=Math.abs(g/k-t);if(d<best){best=d;m=k}});return{m,off:best}};
 const pct=(g,t)=>Math.round(match(g,t).off/t*100*1e6)/1e6;
