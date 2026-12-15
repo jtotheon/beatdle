@@ -96,7 +96,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .sfxbox{margin:16px auto 0;max-width:300px;display:flex;flex-direction:column;gap:10px}
 .sfxrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);border-radius:14px;padding:10px 14px;text-align:left}
 .sfxlabel{font-weight:700;font-size:.98rem;color:var(--ink)}
-.darkbox{margin:20px auto 0;max-width:180px}
+.darkbox{margin:14px auto -12px;max-width:180px;transform:scale(.6);transform-origin:center top}
 .darkbox .sfxrow{padding:8px 11px;gap:8px;border-radius:12px}
 .darkbox .sfxlabel{font-size:.86rem}
 .darkbox .swbtn{padding:4px 9px 4px 6px;font-size:.74rem;gap:6px}
@@ -241,10 +241,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
     </div>
     <div class="row" style="flex-wrap:wrap"><button id="replaybtn" hidden>Replay</button><button id="finalhome">Home</button></div>
     <div id="statsbox"></div>
-    <div class="row" style="flex-wrap:wrap;margin-top:36px"><a class="btn" href="/howtoplay/">How to play</a><a class="btn" href="/scoring/">How scoring works</a></div>
     <p class="meta" style="margin:26px 0 0"><a href="#suggest" class="sug-link" id="finalSuggestBtn">Suggestion box</a></p>
   </section>
-  <div class="darkbox">
+  <div class="darkbox" id="darkFooter">
     <div class="sfxrow">
       <span class="sfxlabel">Dark mode</span>
       <button type="button" class="swbtn" id="darkToggle" role="switch" aria-checked="false" aria-label="Dark mode">
@@ -492,7 +491,7 @@ function updateDevState(){
     return '<div>'+lbl+': <span class="'+(vis?"dev-on":"dev-off")+'">'+(vis?"SHOWN":"hidden")+"</span></div>";
   }).join("");
 }
-const show=id=>{["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);updateDevState()};
+const show=id=>{["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);if($("darkFooter"))$("darkFooter").hidden=(id!=="start");updateDevState()};
 const MULTS=[0.5,1,2];
 const match=(g,t)=>{let m=1,best=Infinity;MULTS.forEach(k=>{const d=Math.abs(g/k-t);if(d<best){best=d;m=k}});return{m,off:best}};
 const pct=(g,t)=>Math.round(match(g,t).off/t*100*1e6)/1e6;
@@ -538,12 +537,12 @@ function currentBpm(){
   const t=taps.slice(-8);
   return 60000/((t[t.length-1]-t[0])/(t.length-1));
 }
-let metroTimer=null,nextBeatTime=0,lastBeatTime=0,autoBeatStarted=false;
+let metroTimer=null,nextBeatTime=0,lastBeatTime=0,autoBeatStarted=false,tapPauseTimer=null,isActivelyTapping=false;
 const LOOKAHEAD_SEC=0.1,SCHED_TICK_MS=25;
 function syncNudgeUi(){
   const col=$("nudgeCol");
   if(!col)return;
-  const showNudge=!$("play").hidden&&!!currentBpm()&&autoBeatStarted&&!!data.sfxEnabled;
+  const showNudge=!$("play").hidden&&!!currentBpm()&&autoBeatStarted&&!isActivelyTapping&&!!data.sfxEnabled;
   col.hidden=!showNudge;
 }
 function updatePad(){
@@ -557,16 +556,18 @@ function updatePad(){
 }
 function stopAutoTempo(){
   if(typeof stopNudgeHold==="function")stopNudgeHold();
+  if(tapPauseTimer){clearTimeout(tapPauseTimer);tapPauseTimer=null}
   if(metroTimer){clearInterval(metroTimer);metroTimer=null}
   nextBeatTime=0;
   lastBeatTime=0;
   autoBeatStarted=false;
+  isActivelyTapping=false;
   syncNudgeUi();
 }
 function runMetroScheduler(){
   const ctx=getAudioCtx();
   const b=currentBpm();
-  if(!ctx||!b||$("play").hidden||!data.sfxEnabled)return;
+  if(!ctx||!b||$("play").hidden||!data.sfxEnabled||isActivelyTapping)return;
   const spb=60/b;
   while(nextBeatTime<ctx.currentTime+LOOKAHEAD_SEC){
     const beatAt=Math.max(ctx.currentTime,nextBeatTime);
@@ -580,7 +581,7 @@ function runMetroScheduler(){
 function startMetroScheduler(fromNow){
   const ctx=getAudioCtx();
   const b=currentBpm();
-  if(!ctx||!b||$("play").hidden||!data.sfxEnabled)return;
+  if(!ctx||!b||$("play").hidden||!data.sfxEnabled||isActivelyTapping)return;
   const spb=60/b;
   if(!metroTimer){
     if(fromNow){
@@ -603,7 +604,7 @@ function nudgeBpm(delta){
   const next=Math.max(20,Math.min(300,Math.round(b)+delta));
   manualBpm=next;
   updatePad();
-  if(data.sfxEnabled){
+  if(data.sfxEnabled&&!isActivelyTapping){
     const ctx=getAudioCtx();
     const spb=60/next;
     if(ctx&&lastBeatTime>0){
@@ -616,25 +617,35 @@ function nudgeBpm(delta){
   }
 }
 function tap(){
+  if(typeof stopNudgeHold==="function")stopNudgeHold();
+  if(tapPauseTimer){clearTimeout(tapPauseTimer);tapPauseTimer=null}
+  if(metroTimer){clearInterval(metroTimer);metroTimer=null}
+  nextBeatTime=0;
+  lastBeatTime=0;
+  autoBeatStarted=false;
+  isActivelyTapping=true;
   manualBpm=null;
   const now=performance.now();
   if(taps.length&&now-taps[taps.length-1]>2500)taps=[];
   taps.push(now);
-  if(data.sfxEnabled){
-    const ctx=getAudioCtx();
-    playSfx(data.sfxInstrument||"Bass Drum",ctx?ctx.currentTime:undefined);
-    if(ctx)lastBeatTime=ctx.currentTime;
-  }
   $("pad").classList.add("hit");setTimeout(()=>$("pad").classList.remove("hit"),80);
   updatePad();
-  if(currentBpm()&&data.sfxEnabled){
-    const ctx=getAudioCtx();
-    const spb=60/currentBpm();
-    if(ctx&&metroTimer){
-      nextBeatTime=Math.max(ctx.currentTime+0.02,ctx.currentTime+spb);
-    }else{
-      startMetroScheduler(false);
-    }
+  const b=currentBpm();
+  if(b){
+    const beatMs=60000/b;
+    tapPauseTimer=setTimeout(()=>{
+      tapPauseTimer=null;
+      isActivelyTapping=false;
+      if($("play").hidden||!currentBpm())return;
+      if(data.sfxEnabled){
+        const ctx=getAudioCtx();
+        if(ctx){
+          nextBeatTime=ctx.currentTime;
+          if(!metroTimer)metroTimer=setInterval(runMetroScheduler,SCHED_TICK_MS);
+          runMetroScheduler();
+        }
+      }
+    },beatMs);
   }
 }
 let audioCtx=null;
