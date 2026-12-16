@@ -181,7 +181,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 </div>
 <main>
   <div class="dev-bar" id="devStateBar" hidden>
-    <div class="dev-bar-head"><span>Live View State</span><div class="dev-bar-actions"><button type="button" id="devModeBtn" aria-pressed="false">Developer Mode: Off</button><button type="button" id="hideDevBarBtn">Hide</button></div></div>
+    <div class="dev-bar-head"><span>Developer Mode</span><div class="dev-bar-actions"><button type="button" id="devModeBtn" aria-pressed="false">Future Preview: Off</button><button type="button" id="hideDevBarBtn">Hide</button></div></div>
     <div class="dev-grid" id="devStateGrid"></div>
   </div>
   <section id="start">
@@ -511,7 +511,7 @@ function updateDevState(){
   }).join("");
   const btn=$("devModeBtn");
   if(btn){
-    btn.textContent="Developer Mode: "+(data.developerMode?"On":"Off");
+    btn.textContent="Future Preview: "+(data.developerMode?"On":"Off");
     btn.setAttribute("aria-pressed",data.developerMode?"true":"false");
   }
 }
