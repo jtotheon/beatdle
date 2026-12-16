@@ -749,7 +749,7 @@ function playSfx(inst,scheduledTime){
   }
 }
 const KEY="beatdle.v1";
-const SPLASH_SEEN_KEY="beatdle.seenSplash.v1";
+const SPLASH_SEEN_DAY_KEY="beatdle.seenSplashDay.v1";
 const HOWTO_SEEN_KEY="beatdle.seenHowToPlay.v1";
 const VALID_SFX=["Bass Drum","HH Cymbal","Woodblock","Metronome","Triangle"];
 let data={games:{},daily:{},sfxEnabled:false,sfxInstrument:"Bass Drum",darkMode:true};
@@ -982,13 +982,12 @@ function buildArchive(){
 let splashSkipTimer=null,splashAutoCloseTimer=null,splashFadeTimer=null,pendingFirstHowTo=false;
 function hasSeenSplash(){
   try{
-    if(localStorage.getItem(SPLASH_SEEN_KEY)==="1")return true;
-    if(Object.keys(data.games).length>0||Object.keys(data.daily).length>0)return true;
+    return localStorage.getItem(SPLASH_SEEN_DAY_KEY)===localDateStamp();
   }catch(e){}
   return false;
 }
 function markSplashSeen(){
-  try{localStorage.setItem(SPLASH_SEEN_KEY,"1")}catch(e){}
+  try{localStorage.setItem(SPLASH_SEEN_DAY_KEY,localDateStamp())}catch(e){}
 }
 function closeSplash(immediate){
   if(splashSkipTimer){clearTimeout(splashSkipTimer);splashSkipTimer=null}
