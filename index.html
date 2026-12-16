@@ -165,8 +165,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 .splash-skip{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom,0px));padding:10px 18px;border-radius:999px;background:var(--card);color:var(--ink);border:2px solid color-mix(in srgb,var(--pad) 55%,transparent);font-size:.92rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s ease}
 .splash-skip.visible{opacity:1;pointer-events:auto}
 .dev-bar{background:var(--card);border:2px solid var(--pad);border-radius:14px;padding:10px 12px;margin:0 0 14px;text-align:left;font-size:.78rem;line-height:1.45}
-.dev-bar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:800;color:var(--ink)}
+.dev-bar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:800;color:var(--ink)}
 .dev-bar-head button{padding:3px 9px;font-size:.74rem;border-radius:8px}
+.dev-bar-actions{display:flex;gap:6px}
 .dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .dev-on{color:var(--ok);font-weight:700}
 .dev-off{color:var(--mute)}
@@ -180,7 +181,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
 </div>
 <main>
   <div class="dev-bar" id="devStateBar" hidden>
-    <div class="dev-bar-head"><span>Live View State</span><button type="button" id="hideDevBarBtn">Hide</button></div>
+    <div class="dev-bar-head"><span>Live View State</span><div class="dev-bar-actions"><button type="button" id="devModeBtn" aria-pressed="false">Developer Mode: Off</button><button type="button" id="hideDevBarBtn">Hide</button></div></div>
     <div class="dev-grid" id="devStateGrid"></div>
   </div>
   <section id="start">
@@ -493,7 +494,7 @@ async function loadSongsCsv(){
   }catch(e){}
 }
 const ROUNDS=5;
-let order,orderIdx,round,taps,manualBpm=null,cur,gameNo,roundPts,roundDir,roundSwapped,swapsUsed=0,total=0,isDaily=false;
+let order,orderIdx,round,taps,manualBpm=null,cur,gameNo,roundPts,roundDir,roundSwapped,swapsUsed=0,total=0,isDaily=false,isPreview=false;
 const SITE_URL="https://beatdle.ca";
 const EPOCH=Date.UTC(2026,10,16);
 const $=id=>document.getElementById(id);
@@ -508,6 +509,11 @@ function updateDevState(){
     const lbl=labels[id]||("#"+id);
     return '<div>'+lbl+': <span class="'+(vis?"dev-on":"dev-off")+'">'+(vis?"SHOWN":"hidden")+"</span></div>";
   }).join("");
+  const btn=$("devModeBtn");
+  if(btn){
+    btn.textContent="Developer Mode: "+(data.developerMode?"On":"Off");
+    btn.setAttribute("aria-pressed",data.developerMode?"true":"false");
+  }
 }
 const show=id=>{["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);if($("darkFooter"))$("darkFooter").hidden=(id!=="start");updateDevState()};
 const MULTS=[0.5,1,2];
@@ -528,7 +534,7 @@ function songIndicesFor(n){
 }
 function todayNo(){const d=new Date();return Math.max(1,1+Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/86400000))}
 function startGame(n){
-  gameNo=n;isDaily=(n===todayNo());total=0;
+  gameNo=n;isDaily=(n===todayNo());isPreview=n>todayNo();total=0;
   order=songsFor(gameNo);orderIdx=songIndicesFor(gameNo);round=0;roundPts=[];roundDir=[];roundSwapped=Array(ROUNDS).fill(false);swapsUsed=0;
   nextRound();
 }
@@ -752,7 +758,7 @@ const KEY="beatdle.v1";
 const SPLASH_SEEN_DAY_KEY="beatdle.seenSplashDay.v1";
 const HOWTO_SEEN_KEY="beatdle.seenHowToPlay.v1";
 const VALID_SFX=["Bass Drum","HH Cymbal","Woodblock","Metronome","Triangle"];
-let data={games:{},daily:{},sfxEnabled:false,sfxInstrument:"Bass Drum",darkMode:true};
+let data={games:{},daily:{},sfxEnabled:false,sfxInstrument:"Bass Drum",darkMode:true,developerMode:false};
 function syncSfxUi(){
   const on=!!data.sfxEnabled;
   const inst=VALID_SFX.includes(data.sfxInstrument)?data.sfxInstrument:"Bass Drum";
@@ -785,7 +791,8 @@ function load(){
         const sfxOn=typeof d.sfxEnabled==="boolean"?d.sfxEnabled:false;
         const sfxInst=VALID_SFX.includes(d.sfxInstrument)?d.sfxInstrument:"Bass Drum";
         const darkOn=resolveDarkMode(d.darkMode);
-        data={games:g,daily:d.daily&&typeof d.daily==="object"?Object.assign({},d.daily):{},sfxEnabled:sfxOn,sfxInstrument:sfxInst,darkMode:darkOn};
+        const devMode=d.developerMode===true;
+        data={games:g,daily:d.daily&&typeof d.daily==="object"?Object.assign({},d.daily):{},sfxEnabled:sfxOn,sfxInstrument:sfxInst,darkMode:darkOn,developerMode:devMode};
       }
     }
   }catch(e){}
@@ -806,7 +813,7 @@ function allStats(){const ks=Object.keys(data.games),b=[0,0,0,0,0];let sum=0,bes
 function buildStats(isFirst){
   const s=allStats(),labels=["0–99","100–199","200–299","300–399","400–500"];
   let h='<h2 style="font-size:1.3rem;margin:26px 0 8px">Stats</h2>';
-  if(!s.count)h+='<p>Stats appear once you finish a game.</p>';
+  if(!s.count)h+='<p>Stats appear once you finish an official game.</p>';
   else{
     const mx=Math.max(...s.dist),rec=data.games[gameNo],hi=rec?Math.min(4,Math.floor(rec.score/100)):-1;
     h+='<div class="stats"><div class="stat"><b>'+streak()+'</b><span>Daily streak</span></div><div class="stat"><b>'+s.avg+'</b><span>Average score</span></div><div class="stat"><b>'+s.best+'</b><span>Best score</span></div></div><div class="dist">';
@@ -821,6 +828,7 @@ function formatSwapsLine(swaps){
 }
 function shareText(n,t,pts,swaps){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+formatSwapsLine(swaps)+"\n"+SITE_URL}
 function replayShareText(n,t,pts,swaps){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+formatSwapsLine(swaps)+"\nReplayed\n"+SITE_URL}
+function previewShareText(n,t,pts,swaps){return "Beatdle #"+n+": "+t+"/"+ROUNDS*100+"\n"+pts.map(scoreIcon).join("")+formatSwapsLine(swaps)+"\nPreview — not an official score\n"+SITE_URL}
 function buildStart(){
   const n=todayNo(),d=data.daily[n];
   $("todayinfo").textContent=d?"Game #"+n+" played today: "+d.score+"/500 ✓":"Game #"+n;
@@ -868,12 +876,17 @@ function finish(){
   const normPts=roundPts.map(p=>p==="skipped"?0:p);
   const normDirs=roundDir.slice();
   total=normPts.reduce((a,b)=>a+b,0);
-  const isFirst=!data.games[gameNo];
-  record(gameNo,isDaily,total,normPts.slice(),normDirs,swapsUsed);
-  const firstRec=data.games[gameNo];
+  const isFirst=!isPreview&&!data.games[gameNo];
+  if(!isPreview)record(gameNo,isDaily,total,normPts.slice(),normDirs,swapsUsed);
+  const firstRec=isPreview?null:data.games[gameNo];
   const fmt=(p,d)=>p==="skipped"?"skipped":p+" "+scoreIcon(p)+(d?" ("+d+")":"");
-  $("winner").textContent="Game #"+gameNo+(isFirst?" complete":" replayed");
-  if(isFirst){
+  $("winner").textContent="Game #"+gameNo+(isPreview?" preview":isFirst?" complete":" replayed");
+  if(isPreview){
+    $("ftable").innerHTML="<tr><th>Round</th><th>Preview Score</th></tr>"+roundPts.map((p,i)=>"<tr><td>"+escapeHtml(shortSongTitle(order&&order[i]?order[i][0]:"Round "+(i+1)))+"</td><td>"+fmt(p,roundDir[i])+"</td></tr>").join("")+'<tr class="me"><td>Your total</td><td>'+total+"</td></tr>";
+    $("replaynote").textContent="Preview: this future game does not count toward stats or official results.";
+    $("replaynote").hidden=false;
+    $("replaysharebox").hidden=true;
+  }else if(isFirst){
     $("ftable").innerHTML="<tr><th>Round</th><th>Score</th></tr>"+roundPts.map((p,i)=>"<tr><td>"+escapeHtml(shortSongTitle(order&&order[i]?order[i][0]:"Round "+(i+1)))+"</td><td>"+fmt(p,roundDir[i])+"</td></tr>").join("")+'<tr class="me"><td>Your total</td><td>'+total+"</td></tr>";
     $("replaynote").hidden=true;
     $("replaynote").textContent="";
@@ -894,12 +907,13 @@ function finish(){
     $("replaysharebox").hidden=false;
   }
   $("replaybtn").hidden=false;
-  $("sharetitle").textContent=isDaily?"Today’s score":"First attempt score";
+  $("replaybtn").textContent=isPreview?"Play preview again":"Replay";
+  $("sharetitle").textContent=isPreview?"Preview score":isDaily?"Today’s score":"First attempt score";
   buildStats(isFirst);
-  $("share").textContent=shareText(gameNo,firstRec.score,firstRec.pts||normPts,firstRec.swaps);
+  $("share").textContent=isPreview?previewShareText(gameNo,total,normPts,swapsUsed):shareText(gameNo,firstRec.score,firstRec.pts||normPts,firstRec.swaps);
   setBtnLabel($("copy"),"Share");
   show("final");
-  maybeOpenPostSongFlyover(total,isFirst);
+  if(!isPreview)maybeOpenPostSongFlyover(total,isFirst);
 }
 function viewArchiveFinal(n){
   stopAutoTempo();
@@ -957,17 +971,17 @@ let calY=new Date().getFullYear(),calM=new Date().getMonth();
 function buildArchive(){
   const t=todayNo(),td=new Date(),ty=td.getFullYear(),tm=td.getMonth(),box=$('archive');
   const first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate();
-  const canPrev=calY*12+calM>2026*12+10,canNext=calY*12+calM<ty*12+tm;
+  const canPrev=calY*12+calM>2026*12+10,canNext=data.developerMode||calY*12+calM<ty*12+tm;
   let h='<div class="calhead"><button class="ghost" id="prev"'+(canPrev?'':' disabled')+' aria-label="Previous month">\u2039</button><b>'+first.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</b><button class="ghost" id="next"'+(canNext?'':' disabled')+' aria-label="Next month">\u203a</button></div><div class="cal">';
   'SMTWTFS'.split('').forEach(d=>h+='<i>'+d+'</i>');
   for(let i=0;i<first.getDay();i++)h+='<span></span>';
   const lockSvg='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-6 0V7a2 2 0 0 1 4 0v2h-4z"/></svg>';
   for(let d=1;d<=days;d++){
     const n=1+Math.round((Date.UTC(calY,calM,d)-EPOCH)/86400000);
-    if(n>=1&&n<=t){
+    if(n>=1&&(n<=t||data.developerMode)){
       const pl=played(n);
-      const cl=['cal-card',n===t?'today':'',pl?'played':''].filter(Boolean).join(' ');
-      h+='<button type="button" data-n="'+n+'" class="'+cl+'"><span>'+d+'</span><small>'+(pl?'✓ '+pl.score:'–')+'</small></button>';
+      const future=n>t,cl=['cal-card',n===t?'today':'',pl?'played':'',future?'preview':''].filter(Boolean).join(' ');
+      h+='<button type="button" data-n="'+n+'" class="'+cl+'" aria-label="'+(future?'Preview future game #'+n:'Game #'+n)+'"><span>'+d+'</span><small>'+(pl?'✓ '+pl.score:future?'Preview':'–')+'</small></button>';
     }else if(n>t){
       h+='<div class="cal-card locked" aria-label="Locked future day">'+lockSvg+'</div>';
     }else{
@@ -975,7 +989,7 @@ function buildArchive(){
     }
   }
   box.innerHTML=h+'</div>';
-  box.querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(played(n))viewArchiveFinal(n);else startGame(n);});
+  box.querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(played(n))viewArchiveFinal(n);else if(n<=todayNo()||data.developerMode)startGame(n);});
   $('prev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}buildArchive()};
   $('next').onclick=()=>{calM++;if(calM>11){calM=0;calY++}buildArchive()};
 }
@@ -1161,6 +1175,12 @@ $("devTrigger").onclick=()=>{
     bar.hidden=!bar.hidden;
     updateDevState();
   }
+};
+$("devModeBtn").onclick=()=>{
+  data.developerMode=!data.developerMode;
+  save();
+  updateDevState();
+  buildArchive();
 };
 $("hideDevBarBtn").onclick=()=>{$("devStateBar").hidden=true};
 function localTimestamp(){
