@@ -1165,14 +1165,23 @@ $("swapBtn").onclick=swapSong;
 $("lock").onclick=lockIn;
 $("nextbtn").onclick=advanceFlow;
 let devClicks=[];
-$("devTrigger").onclick=()=>{
+const DEV_CLICK_MIN_INTERVAL=60000/64;
+const DEV_CLICK_MAX_INTERVAL=60000/56;
+  $("devTrigger").onclick=()=>{
   const now=Date.now();
-  devClicks=devClicks.filter(t=>now-t<1500);
-  devClicks.push(now);
-  if(devClicks.length>=3){
+   const previous=devClicks[devClicks.length-1];
+  const interval=now-previous;
+  if(devClicks.length===0||interval<DEV_CLICK_MIN_INTERVAL||interval>DEV_CLICK_MAX_INTERVAL){
+    devClicks=[now];
+  }else{
+    devClicks.push(now);
+  }
+  if(devClicks.length===3){
     devClicks=[];
     const bar=$("devStateBar");
-    bar.hidden=!bar.hidden;
+    data.developerMode=true;
+    save();
+    bar.hidden=false;
     updateDevState();
   }
 };
