@@ -1026,7 +1026,7 @@ function closeSplash(immediate){
     return;
   }
   overlay.classList.add("fading");
-  splashFadeTimer=setTimeout(finishClose,360);
+  splashFadeTimer=setTimeout(finishClose,1000);
 }
 function startSplashIfFirstVisit(){
   if(hasSeenSplash())return false;
@@ -1045,7 +1045,7 @@ function startSplashIfFirstVisit(){
       skipBtn.focus();
     }
   },2000);
-  splashAutoCloseTimer=setTimeout(()=>closeSplash(false),3500);
+  splashAutoCloseTimer=setTimeout(()=>closeSplash(false),2600);
   return true;
 }
 $("splashSkipBtn").onclick=()=>{
