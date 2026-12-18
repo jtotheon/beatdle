@@ -758,7 +758,7 @@ const KEY="beatdle.v1";
 const SPLASH_SEEN_DAY_KEY="beatdle.seenSplashDay.v1";
 const HOWTO_SEEN_KEY="beatdle.seenHowToPlay.v1";
 const VALID_SFX=["Bass Drum","HH Cymbal","Woodblock","Metronome","Triangle"];
-let data={games:{},daily:{},sfxEnabled:false,sfxInstrument:"Bass Drum",darkMode:true,developerMode:false};
+let data={games:{},daily:{},sfxEnabled:false,sfxInstrument:"Bass Drum",darkMode:true,developerMode:false,developerModeDate:""};
 function syncSfxUi(){
   const on=!!data.sfxEnabled;
   const inst=VALID_SFX.includes(data.sfxInstrument)?data.sfxInstrument:"Bass Drum";
@@ -791,8 +791,10 @@ function load(){
         const sfxOn=typeof d.sfxEnabled==="boolean"?d.sfxEnabled:false;
         const sfxInst=VALID_SFX.includes(d.sfxInstrument)?d.sfxInstrument:"Bass Drum";
         const darkOn=resolveDarkMode(d.darkMode);
-        const devMode=d.developerMode===true;
-        data={games:g,daily:d.daily&&typeof d.daily==="object"?Object.assign({},d.daily):{},sfxEnabled:sfxOn,sfxInstrument:sfxInst,darkMode:darkOn,developerMode:devMode};
+        const devModeDate=typeof d.developerModeDate==="string"?d.developerModeDate:"";
+        const devMode=d.developerMode===true&&devModeDate===localDateStamp();
+        data={games:g,daily:d.daily&&typeof d.daily==="object"?Object.assign({},d.daily):{},sfxEnabled:sfxOn,sfxInstrument:sfxInst,darkMode:darkOn,developerMode:devMode,developerModeDate:devMode?devModeDate:""};
+        if(d.developerMode===true&&!devMode)save();
       }
     }
   }catch(e){}
@@ -1180,6 +1182,7 @@ const DEV_CLICK_MAX_INTERVAL=60000/55;
     devClicks=[];
     const bar=$("devStateBar");
     data.developerMode=true;
+    data.developerModeDate=localDateStamp();
     save();
     bar.hidden=false;
     updateDevState();
@@ -1187,6 +1190,7 @@ const DEV_CLICK_MAX_INTERVAL=60000/55;
 };
 $("devModeBtn").onclick=()=>{
   data.developerMode=!data.developerMode;
+  data.developerModeDate=data.developerMode?localDateStamp():"";
   save();
   updateDevState();
   buildArchive();
