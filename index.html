@@ -40,6 +40,8 @@ button:focus-visible,a.btn:focus-visible,#pad:focus-visible,.sublink:focus-visib
 .nudgecol{position:absolute;right:-12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
 .nudgebtn{width:38px;height:52px;padding:0;border-radius:12px;background:var(--pad);color:var(--padink);border:2px solid color-mix(in srgb,var(--pad) 65%,var(--ink) 15%);font-weight:800;font-size:.98rem;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s,opacity .12s}
 .nudgebtn:active{transform:scale(.93)}
+.dev-nav-row{display:flex;gap:10px;justify-content:center;margin:0 0 12px}
+.dev-nav-btn{padding:8px 16px;font-size:.95rem;border-radius:12px}
 #pad.filled{color:var(--padink)}
 #pad.full{background:var(--pad)}
 #pad.hit{transform:scale(.94)}
@@ -208,6 +210,10 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--card);border-radi
         <button type="button" class="nudgebtn" id="bpmUp" aria-label="Increase tempo by 1 BPM">+1</button>
         <button type="button" class="nudgebtn" id="bpmDown" aria-label="Decrease tempo by 1 BPM">-1</button>
       </div>
+    </div>
+    <div class="dev-nav-row" id="devSongNav" hidden>
+      <button type="button" class="dev-nav-btn" id="devPrevSong" aria-label="Previous song">&lsaquo;</button>
+      <button type="button" class="dev-nav-btn" id="devNextSong" aria-label="Next song">&rsaquo;</button>
     </div>
     <div class="row" style="flex-wrap:wrap">
       <button id="swapBtn">IDK... new song</button>
@@ -514,8 +520,14 @@ function updateDevState(){
     btn.textContent="Future Preview: "+(data.developerMode?"On":"Off");
     btn.setAttribute("aria-pressed",data.developerMode?"true":"false");
   }
+  syncDevSongNav();
 }
-const show=id=>{["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);if($("darkFooter"))$("darkFooter").hidden=(id!=="start");updateDevState()};
+function syncDevSongNav(){
+  const nav=$("devSongNav");
+  if(!nav)return;
+  nav.hidden=!data.developerMode||$("play").hidden;
+}
+const show=id=>{["start","play","reveal","final"].forEach(s=>$(s).hidden=s!==id);if($("darkFooter"))$("darkFooter").hidden=(id!=="start");syncDevSongNav();updateDevState()};
 const MULTS=[0.5,1,2];
 const match=(g,t)=>{let m=1,best=Infinity;MULTS.forEach(k=>{const d=Math.abs(g/k-t);if(d<best){best=d;m=k}});return{m,off:best}};
 const pct=(g,t)=>Math.round(match(g,t).off/t*100*1e6)/1e6;
@@ -1166,6 +1178,50 @@ function swapSong(){
 $("swapBtn").onclick=swapSong;
 $("lock").onclick=lockIn;
 $("nextbtn").onclick=advanceFlow;
+function stepDevSong(delta){
+  if(!data.developerMode||$("play").hidden)return;
+  stopAutoTempo();
+  let targetGame=gameNo||1;
+  let targetRound=(typeof round==="number"?round:0)+delta;
+  while(targetRound>=ROUNDS){
+    targetGame++;
+    targetRound-=ROUNDS;
+  }
+  while(targetRound<0){
+    if(targetGame>1){
+      targetGame--;
+      targetRound+=ROUNDS;
+    }else{
+      targetRound=0;
+      break;
+    }
+  }
+  if(targetGame!==gameNo||!order||order.length!==ROUNDS){
+    gameNo=targetGame;
+    isDaily=(gameNo===todayNo());
+    isPreview=gameNo>todayNo();
+    total=0;
+    order=songsFor(gameNo);
+    orderIdx=songIndicesFor(gameNo);
+    roundPts=[];
+    roundDir=[];
+    roundSwapped=Array(ROUNDS).fill(false);
+    swapsUsed=0;
+  }
+  round=targetRound;
+  $("rnd").textContent="Game #"+gameNo+", round "+(round+1)+" of "+ROUNDS;
+  $("swapBtn").hidden=!!roundSwapped[round];
+  $("taphelp").textContent="Tap at least 4 times.";
+  cur=order[round];
+  taps=[];
+  manualBpm=null;
+  $("title").textContent=cur[0];
+  $("artist").textContent=cur[1];
+  updatePad();
+  syncDevSongNav();
+}
+$("devPrevSong").onclick=()=>stepDevSong(-1);
+$("devNextSong").onclick=()=>stepDevSong(1);
 let devClicks=[];
 const DEV_CLICK_MIN_INTERVAL=60000/65;
 const DEV_CLICK_MAX_INTERVAL=60000/55;
