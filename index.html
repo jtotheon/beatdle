@@ -574,7 +574,7 @@ function currentBpm(){
   const t=taps.slice(-8);
   return 60000/((t[t.length-1]-t[0])/(t.length-1));
 }
-let metroTimer=null,nextBeatTime=0,lastBeatTime=0,autoBeatStarted=false,tapPauseTimer=null,isActivelyTapping=false;
+let metroTimer=null,nextBeatTime=0,lastBeatTime=0,lastTapAudioTime=0,autoBeatStarted=false,tapPauseTimer=null,isActivelyTapping=false;
 const LOOKAHEAD_SEC=0.1,SCHED_TICK_MS=25;
 function syncNudgeUi(){
   const col=$("nudgeCol");
@@ -597,6 +597,7 @@ function stopAutoTempo(){
   if(metroTimer){clearInterval(metroTimer);metroTimer=null}
   nextBeatTime=0;
   lastBeatTime=0;
+  lastTapAudioTime=0;
   autoBeatStarted=false;
   isActivelyTapping=false;
   syncNudgeUi();
@@ -665,24 +666,31 @@ function tap(){
   const now=performance.now();
   if(taps.length&&now-taps[taps.length-1]>2500)taps=[];
   taps.push(now);
+  const ctxAtTap=data.sfxEnabled?getAudioCtx():null;
+  lastTapAudioTime=ctxAtTap?ctxAtTap.currentTime:0;
   $("pad").classList.add("hit");setTimeout(()=>$("pad").classList.remove("hit"),80);
   updatePad();
   const b=currentBpm();
   if(b){
     const beatMs=60000/b;
+    const waitMs=beatMs*1.5;
     tapPauseTimer=setTimeout(()=>{
       tapPauseTimer=null;
       isActivelyTapping=false;
       if($("play").hidden||!currentBpm())return;
       if(data.sfxEnabled){
         const ctx=getAudioCtx();
-        if(ctx){
-          nextBeatTime=ctx.currentTime;
+        const activeBpm=currentBpm();
+        if(ctx&&activeBpm){
+          const spb=60/activeBpm;
+          let targetBeat=lastTapAudioTime>0?lastTapAudioTime+2*spb:ctx.currentTime+0.5*spb;
+          while(targetBeat<ctx.currentTime-1e-4)targetBeat+=spb;
+          nextBeatTime=targetBeat;
           if(!metroTimer)metroTimer=setInterval(runMetroScheduler,SCHED_TICK_MS);
           runMetroScheduler();
         }
       }
-    },beatMs);
+    },waitMs);
   }
 }
 let audioCtx=null;
