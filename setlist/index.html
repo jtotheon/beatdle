@@ -97,6 +97,15 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
 
   <div class="banner" id="statusBanner" hidden></div>
 
+  <section id="challenge" hidden>
+    <h1>Setlist Challenge</h1>
+    <p>5 songs picked by a friend. Tap the beat to guess each BPM—no spoilers before reveal.</p>
+    <div class="slots" id="challengeSlots"></div>
+    <div class="row" style="margin-top:16px">
+      <button type="button" id="startChallengeBtn">Play Setlist</button>
+    </div>
+  </section>
+
   <section id="builder">
     <h1>Setlist</h1>
     <p id="builderHint">Pick 5 songs for your setlist. BPMs stay hidden until reveal so you don’t spoil yourself.</p>
@@ -187,6 +196,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
       <button type="button" id="shareScoreBtn">Share</button>
       <button type="button" class="secondary" id="replaySetlistBtn">Replay</button>
       <button type="button" class="ghost" id="editSetlistBtn">Edit Setlist</button>
+      <button type="button" class="secondary" id="buildOwnBtn" hidden>Build your own setlist</button>
     </div>
     <div class="row" style="margin-top:20px">
       <a class="btn secondary" href="/">Home</a>
@@ -266,8 +276,46 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
   }
   syncThemeAndSfxUi();
 
+  let isChallengeMode = false;
+  let challengeCompleted = false;
+
   function showSection(id){
-    ["builder","play","reveal","final"].forEach(s => $(s).hidden = (s !== id));
+    ["challenge","builder","play","reveal","final"].forEach(s => $(s).hidden = (s !== id));
+  }
+
+  function renderChallengeSlots(){
+    const box = $("challengeSlots");
+    box.innerHTML = "";
+    for(let i = 0; i < ROUNDS; i++){
+      const idx = slots[i];
+      const song = (typeof idx === "number" && SONGS[idx]) ? SONGS[idx] : null;
+      const row = document.createElement("div");
+      row.className = "slot" + (song ? " filled" : "");
+      const num = document.createElement("span");
+      num.className = "slot-num";
+      num.textContent = String(i + 1);
+      row.appendChild(num);
+      const info = document.createElement("div");
+      info.className = "slot-pick";
+      info.innerHTML = '<span class="slot-title"></span><span class="slot-artist"></span>';
+      info.querySelector(".slot-title").textContent = song ? song[0] : "Song " + (i + 1);
+      info.querySelector(".slot-artist").textContent = song ? song[1] : "";
+      row.appendChild(info);
+      box.appendChild(row);
+    }
+  }
+
+  function resetToBuilder(){
+    clearTapTimer();
+    isChallengeMode = false;
+    challengeCompleted = false;
+    slots = [null, null, null, null, null];
+    lastScoreInfo = null;
+    $("codeStrip").hidden = true;
+    history.replaceState(null, "", location.pathname + location.search);
+    renderSlots();
+    renderCatalogList($("quickFilter").value);
+    showSection("builder");
   }
 
   function currentCode(){
@@ -572,6 +620,9 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
       const title = SONGS[slots[i]] ? SONGS[i][0] : ("Round " + (i + 1));
       return "<tr><td>" + title.replace(/</g,"&lt;") + "</td><td>" + p + " " + Core.scoreIcon(p) + "</td></tr>";
     }).join("") + '<tr class="me"><td>Total</td><td>' + total + '/500</td></tr>';
+    if(isChallengeMode)challengeCompleted = true;
+    $("editSetlistBtn").hidden = isChallengeMode;
+    $("buildOwnBtn").hidden = !isChallengeMode;
     showSection("final");
   }
 
@@ -611,7 +662,17 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
   $("shareScoreBtn").onclick = () => openNameModal(true);
   $("replaySetlistBtn").onclick = startSetlistPlay;
   $("editSetlistBtn").onclick = () => { clearTapTimer(); showSection("builder"); };
-  $("backToBuilderBtn").onclick = () => { clearTapTimer(); showSection("builder"); };
+  $("backToBuilderBtn").onclick = () => {
+    clearTapTimer();
+    if(isChallengeMode){
+      renderChallengeSlots();
+      showSection("challenge");
+    }else{
+      showSection("builder");
+    }
+  };
+  $("startChallengeBtn").onclick = startSetlistPlay;
+  $("buildOwnBtn").onclick = resetToBuilder;
 
   $("darkToggle").onclick = () => {
     prefs.darkMode = !prefs.darkMode;
@@ -639,10 +700,16 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
     const decoded = Core.decodeSetlistB36(rawHash);
     if(decoded){
       slots = decoded.map(i => i % SONGS.length);
-      syncUrlHash();
+      isChallengeMode = true;
+      challengeCompleted = false;
+      renderChallengeSlots();
+      showSection("challenge");
+    }else{
+      isChallengeMode = false;
+      renderSlots();
+      renderCatalogList("");
+      showSection("builder");
     }
-    renderSlots();
-    renderCatalogList("");
   })();
 })();
 </script>
