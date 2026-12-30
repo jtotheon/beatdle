@@ -1,0 +1,650 @@
+<!doctype html>
+<!-- Beatdle Setlist Builder & Player v2 -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beatdle Setlist</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#eef1ff;--ink:#14173a;--mute:#5a638f;--card:#ffffff;--pad:#ffc414;--padink:#14173a;--ok:#0a8f7a;--bad:#d6334f;--tier-gold:#b88200;--tier-green:#159e78;--tier-yellow:#b58900;--tier-orange:#d96216;--tier-red:#c93b4b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a3d;--ink:#f5f7ff;--mute:#9aa4d8;--card:#1a2552;--pad:#ffd23f;--padink:#101a3d;--ok:#3fe0c5;--bad:#ff7a90;--tier-gold:#ffd23f;--tier-green:#3fe0c5;--tier-yellow:#ffe66d;--tier-orange:#ff9843;--tier-red:#ff7a90;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a3d;--ink:#f5f7ff;--mute:#9aa4d8;--card:#1a2552;--pad:#ffd23f;--padink:#101a3d;--ok:#3fe0c5;--bad:#ff7a90;--tier-gold:#ffd23f;--tier-green:#3fe0c5;--tier-yellow:#ffe66d;--tier-orange:#ff9843;--tier-red:#ff7a90;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:460px;padding:14px 20px 40px;text-align:center}
+[hidden]{display:none!important}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.brand-link{color:var(--mute);font-weight:800;font-size:.95rem;text-decoration:none}
+.brand-link:hover{color:var(--ink)}
+.pill{font-size:.78rem;font-weight:800;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--pad) 22%,var(--card));color:var(--ink);border:1px solid color-mix(in srgb,var(--pad) 50%,transparent)}
+h1{font-size:2.35rem;margin:2px 0 6px;font-weight:800;line-height:1.05}
+h2{font-size:1.75rem;margin:6px 0 4px;font-weight:800;line-height:1.15}
+p{color:var(--mute);margin:0 0 14px;line-height:1.45}
+.meta{color:var(--mute);font-size:.92rem;margin-top:6px}
+.banner{background:var(--card);border:2px solid color-mix(in srgb,var(--bad) 55%,transparent);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:.9rem;margin:10px 0;text-align:left}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 18px;font-weight:700;font-size:1rem;background:var(--ink);color:var(--bg);transition:transform .08s,opacity .15s}
+button:active{transform:scale(.97)}
+button.secondary{background:var(--card);color:var(--ink);border:2px solid color-mix(in srgb,var(--mute) 35%,transparent)}
+button.ghost{background:transparent;color:var(--mute);font-weight:600}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,a.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+.code-strip{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 14px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);font-size:.86rem;color:var(--mute)}
+.code-strip code{color:var(--ink);font-weight:800;letter-spacing:.04em}
+.slots{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.slot{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid color-mix(in srgb,var(--mute) 25%,transparent);border-radius:16px;padding:10px 12px;text-align:left}
+.slot.filled{border-color:color-mix(in srgb,var(--pad) 50%,transparent)}
+.slot-num{width:28px;height:28px;border-radius:999px;background:color-mix(in srgb,var(--pad) 25%,var(--bg));color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex:none}
+.slot-pick{flex:1;background:transparent;color:var(--ink);padding:4px 4px;justify-content:flex-start;text-align:left;border-radius:8px;font-size:.98rem;min-width:0}
+.slot-empty{color:var(--mute);font-weight:600}
+.slot-title{display:block;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-artist{display:block;font-size:.84rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-actions{display:flex;gap:4px;flex:none}
+.mini-btn{padding:6px 8px;font-size:.82rem;border-radius:9px;background:color-mix(in srgb,var(--mute) 18%,var(--bg));color:var(--ink)}
+.catalog-card{margin-top:22px;background:var(--card);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);border-radius:18px;padding:14px;text-align:left}
+.catalog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.catalog-head h2{font-size:1.15rem;margin:0}
+.catalog-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+.cat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:11px;background:var(--bg);font-size:.92rem}
+.cat-meta{min-width:0}
+.cat-meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-meta small{color:var(--mute)}
+.cat-add{padding:6px 11px;font-size:.82rem;border-radius:9px;flex:none}
+.padwrap{position:relative;display:flex;align-items:center;justify-content:center;margin:22px auto;width:100%}
+#pad{display:flex;align-items:center;justify-content:center;margin:0 auto;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;--fill:0%;background:conic-gradient(var(--pad) var(--fill),color-mix(in srgb,var(--pad) 22%,var(--card)) 0);border:3px solid color-mix(in srgb,var(--pad) 55%,transparent);color:var(--ink);font-size:1.6rem;font-weight:800;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,color .12s}
+#pad.filled{color:var(--padink)}
+#pad.full{background:var(--pad)}
+#pad.hit{transform:scale(.94)}
+#pad .big{display:block;font-size:4rem;line-height:1}
+#pad .prompt{display:block;max-width:76%;margin:0 auto;font-size:1.3rem;line-height:1.25}
+.truth{font-size:4.6rem;font-weight:800;line-height:1;margin:12px 0 4px}
+table{width:100%;border-collapse:collapse;margin:16px 0;text-align:left}
+td,th{padding:10px 8px;border-bottom:1px solid color-mix(in srgb,var(--mute) 30%,transparent)}
+th{color:var(--mute);font-size:.85rem}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+tr.me td{font-weight:800;color:var(--ok)}
+tr.me.tier-gold td{color:var(--tier-gold)}
+tr.me.tier-green td{color:var(--tier-green)}
+tr.me.tier-yellow td{color:var(--tier-yellow)}
+tr.me.tier-orange td{color:var(--tier-orange)}
+tr.me.tier-red td{color:var(--tier-red)}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);border-radius:14px;padding:12px;text-align:left;font:inherit;font-size:.93rem;margin:12px 0}
+.sfxbox{margin:16px auto 0;max-width:320px;display:flex;flex-direction:column;gap:10px}
+.sfxrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);border-radius:14px;padding:10px 14px}
+.swbtn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:color-mix(in srgb,var(--mute) 22%,var(--card));color:var(--mute);font-size:.82rem;font-weight:800;border:2px solid color-mix(in srgb,var(--mute) 35%,transparent)}
+.swbtn .knob{width:18px;height:18px;border-radius:50%;background:var(--mute)}
+.swbtn[aria-checked="true"]{background:var(--ok);color:#fff;border-color:var(--ok);flex-direction:row-reverse;padding:6px 8px 6px 12px}
+.swbtn[aria-checked="true"] .knob{background:#fff}
+.sfxselect{width:100%;font:inherit;font-size:.95rem;font-weight:700;padding:10px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--mute) 35%,transparent);background:var(--card);color:var(--ink)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(8,12,30,.76);display:flex;align-items:center;justify-content:center;padding:18px;z-index:100;backdrop-filter:blur(3px)}
+.modal-card{width:100%;max-width:420px;max-height:86vh;overflow:auto;background:var(--card);color:var(--ink);border:2px solid color-mix(in srgb,var(--pad) 55%,transparent);border-radius:20px;padding:20px 18px;text-align:left;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.modal-card h2{font-size:1.35rem;margin:0 0 10px;text-align:center}
+.search-input{width:100%;font:inherit;font-size:1rem;padding:11px 13px;border-radius:12px;border:2px solid color-mix(in srgb,var(--mute) 40%,transparent);background:var(--bg);color:var(--ink);margin-bottom:10px}
+.results{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin-bottom:12px}
+.res-item{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:12px;background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent)}
+.res-item small{color:var(--mute);font-weight:500}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <a class="brand-link" href="/">&larr; Beatdle</a>
+    <span class="pill" id="catalogPill">Loading catalog…</span>
+  </div>
+
+  <div class="banner" id="statusBanner" hidden></div>
+
+  <section id="builder">
+    <h1>Setlist</h1>
+    <p id="builderHint">Pick 5 songs for your setlist. BPMs stay hidden until reveal so you don’t spoil yourself.</p>
+
+    <div class="code-strip" id="codeStrip" hidden>
+      <span>Code:</span>
+      <code id="setlistCode"></code>
+    </div>
+
+    <div class="slots" id="slots"></div>
+
+    <div class="row" style="margin-bottom:12px">
+      <button type="button" class="secondary" id="randomBtn">Randomize 5</button>
+      <button type="button" class="ghost" id="clearBtn">Clear all</button>
+    </div>
+
+    <div class="row">
+      <button type="button" class="secondary" id="shareBuilderBtn" disabled>Share</button>
+      <button type="button" id="playBuilderBtn" disabled>Play &amp; Share</button>
+    </div>
+
+    <div class="catalog-card">
+      <div class="catalog-head">
+        <h2>Browse Catalog</h2>
+        <span class="meta" id="catalogCount" style="margin:0"></span>
+      </div>
+      <input type="search" class="search-input" id="quickFilter" placeholder="Filter songs or artists below…" autocomplete="off" style="margin-bottom:8px">
+      <div class="catalog-list" id="catalogList"></div>
+    </div>
+
+    <div class="sfxbox">
+      <div class="sfxrow">
+        <span style="font-weight:700">Dark mode</span>
+        <button type="button" class="swbtn" id="darkToggle" role="switch" aria-checked="true" aria-label="Dark mode">
+          <span class="knob" aria-hidden="true"></span>
+          <span id="darkStateTxt">ON</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="meta" id="rnd"></div>
+    <h2 id="title"></h2>
+    <div class="meta" id="artist"></div>
+    <div class="padwrap">
+      <button id="pad" aria-label="Tap the beat"><span id="padtxt"><span class="prompt">Tap your tempo guess here!</span></span></button>
+    </div>
+    <div class="row">
+      <button type="button" class="secondary" id="resetBtn">Reset</button>
+      <button type="button" id="lockBtn" disabled>Lock in</button>
+    </div>
+    <div class="meta" id="taphelp">Tap at least 4 times.</div>
+    <div class="sfxbox">
+      <div class="sfxrow">
+        <span style="font-weight:700">Metronome</span>
+        <button type="button" class="swbtn" id="sfxToggle" role="switch" aria-checked="false" aria-label="Metronome">
+          <span class="knob" aria-hidden="true"></span>
+          <span id="sfxStateTxt">OFF</span>
+        </button>
+      </div>
+      <select class="sfxselect" id="sfxInstrument" aria-label="Metronome sound" hidden>
+        <option value="Bass Drum">Bass Drum</option>
+        <option value="HH Cymbal">HH Cymbal</option>
+        <option value="Woodblock">Woodblock</option>
+        <option value="Metronome">Metronome</option>
+        <option value="Triangle">Triangle</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:24px">
+      <button type="button" class="ghost" id="backToBuilderBtn">Back to Setlist</button>
+    </div>
+  </section>
+
+  <section id="reveal" hidden>
+    <div class="meta" id="rtitle"></div>
+    <div class="truth" id="truth"></div>
+    <div class="meta">beats per minute</div>
+    <table id="rtable"></table>
+    <button type="button" id="nextBtn">Next round</button>
+  </section>
+
+  <section id="final" hidden>
+    <h1 id="finalHeading">Setlist complete</h1>
+    <p id="finalSub"></p>
+    <table id="ftable"></table>
+    <div class="row">
+      <button type="button" id="shareScoreBtn">Share</button>
+      <button type="button" class="secondary" id="replaySetlistBtn">Replay</button>
+      <button type="button" class="ghost" id="editSetlistBtn">Edit Setlist</button>
+    </div>
+    <div class="row" style="margin-top:20px">
+      <a class="btn secondary" href="/">Home</a>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="pickerModal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" hidden>
+  <div class="modal-card">
+    <h2 id="pickerTitle">Choose a song</h2>
+    <input type="search" class="search-input" id="songSearch" placeholder="Search title or artist..." autocomplete="off">
+    <div class="results" id="pickerResults"></div>
+    <div class="row">
+      <button type="button" class="secondary" id="pickerRandomSlot">Random for slot</button>
+      <button type="button" class="ghost" id="closePickerBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nameTitle" hidden>
+  <div class="modal-card">
+    <h2 id="nameTitle">Name your list</h2>
+    <p style="text-align:center">Optional — shows at the top of your share blurb.</p>
+    <input type="text" class="search-input" id="listNameInput" maxlength="36" placeholder="e.g. Friday Roadtrip">
+    <pre id="sharePreview"></pre>
+    <div class="row">
+      <button type="button" id="copyBlurbBtn">Copy blurb</button>
+      <button type="button" class="secondary" id="skipNameBtn">Skip name</button>
+      <button type="button" class="ghost" id="closeNameBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="/beatdle-core.js"></script>
+<script>
+(function(){
+  const Core = window.BeatdleCore;
+  const ROUNDS = 5;
+  const $ = id => document.getElementById(id);
+
+  function showBanner(msg){
+    const b = $("statusBanner");
+    if(!b)return;
+    b.textContent = msg;
+    b.hidden = !msg;
+  }
+
+  if(!Core){
+    showBanner("Could not load /beatdle-core.js. Make sure you are running from a web server (not file://) and that beatdle-core.js is at the repo root.");
+    $("catalogPill").textContent = "Core missing";
+    return;
+  }
+
+  let SONGS = Core.FALLBACK_SONGS.slice();
+  let prefs = Core.loadPrefs();
+  Core.applyDarkTheme(prefs.darkMode);
+
+  let slots = [null, null, null, null, null];
+  let activeSlot = 0;
+  let round = 0;
+  let roundPts = [];
+  let roundDir = [];
+  let taps = [];
+  let lastScoreInfo = null;
+  let pendingIncludeScore = false;
+
+  function syncThemeAndSfxUi(){
+    const darkOn = !!prefs.darkMode;
+    $("darkToggle").setAttribute("aria-checked", darkOn ? "true" : "false");
+    $("darkStateTxt").textContent = darkOn ? "ON" : "OFF";
+
+    const sfxOn = !!prefs.sfxEnabled;
+    $("sfxToggle").setAttribute("aria-checked", sfxOn ? "true" : "false");
+    $("sfxStateTxt").textContent = sfxOn ? "ON" : "OFF";
+    $("sfxInstrument").hidden = !sfxOn;
+    $("sfxInstrument").value = prefs.sfxInstrument || "Bass Drum";
+  }
+  syncThemeAndSfxUi();
+
+  function showSection(id){
+    ["builder","play","reveal","final"].forEach(s => $(s).hidden = (s !== id));
+  }
+
+  function currentCode(){
+    return Core.encodeSetlistB36(slots.map(v => (typeof v === "number" ? v : 0)));
+  }
+
+  function syncUrlHash(){
+    const complete = slots.every(v => typeof v === "number");
+    $("codeStrip").hidden = !complete;
+    if(complete){
+      const code = currentCode();
+      $("setlistCode").textContent = code;
+      history.replaceState(null, "", "#" + code);
+    }
+  }
+
+  function moveSlot(from, to){
+    if(to < 0 || to >= ROUNDS)return;
+    const tmp = slots[from];
+    slots[from] = slots[to];
+    slots[to] = tmp;
+    syncUrlHash();
+    renderSlots();
+    renderCatalogList($("quickFilter").value);
+  }
+
+  function renderSlots(){
+    const box = $("slots");
+    box.innerHTML = "";
+    for(let i = 0; i < ROUNDS; i++){
+      const idx = slots[i];
+      const song = (typeof idx === "number" && SONGS[idx]) ? SONGS[idx] : null;
+      const row = document.createElement("div");
+      row.className = "slot" + (song ? " filled" : "");
+
+      const num = document.createElement("span");
+      num.className = "slot-num";
+      num.textContent = String(i + 1);
+      row.appendChild(num);
+
+      const pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "slot-pick";
+      if(song){
+        pick.innerHTML = '<span class="slot-title"></span><span class="slot-artist"></span>';
+        pick.querySelector(".slot-title").textContent = song[0];
+        pick.querySelector(".slot-artist").textContent = song[1];
+      }else{
+        pick.innerHTML = '<span class="slot-empty">Tap to pick a song…</span>';
+      }
+      pick.onclick = () => openPicker(i);
+      row.appendChild(pick);
+
+      const acts = document.createElement("div");
+      acts.className = "slot-actions";
+      if(i > 0){
+        const up = document.createElement("button");
+        up.type = "button";
+        up.className = "mini-btn";
+        up.textContent = "↑";
+        up.setAttribute("aria-label", "Move song " + (i + 1) + " up");
+        up.onclick = () => moveSlot(i, i - 1);
+        acts.appendChild(up);
+      }
+      if(i < ROUNDS - 1){
+        const dn = document.createElement("button");
+        dn.type = "button";
+        dn.className = "mini-btn";
+        dn.textContent = "↓";
+        dn.setAttribute("aria-label", "Move song " + (i + 1) + " down");
+        dn.onclick = () => moveSlot(i, i + 1);
+        acts.appendChild(dn);
+      }
+      if(song){
+        const clr = document.createElement("button");
+        clr.type = "button";
+        clr.className = "mini-btn";
+        clr.textContent = "×";
+        clr.setAttribute("aria-label", "Remove song " + (i + 1));
+        clr.onclick = () => { slots[i] = null; syncUrlHash(); renderSlots(); renderCatalogList($("quickFilter").value); };
+        acts.appendChild(clr);
+      }
+      row.appendChild(acts);
+      box.appendChild(row);
+    }
+    const complete = slots.every(v => typeof v === "number" && SONGS[v]);
+    $("shareBuilderBtn").disabled = !complete;
+    $("playBuilderBtn").disabled = !complete;
+  }
+
+  function firstOpenSlot(){
+    const empty = slots.findIndex(v => typeof v !== "number");
+    return empty >= 0 ? empty : 0;
+  }
+
+  function renderCatalogList(query){
+    const q = String(query || "").trim().toLowerCase();
+    const used = new Set(slots.filter(v => typeof v === "number"));
+    const box = $("catalogList");
+    box.innerHTML = "";
+    let shown = 0;
+    for(let i = 0; i < SONGS.length && shown < 40; i++){
+      const [title, artist] = SONGS[i];
+      if(q && !title.toLowerCase().includes(q) && !artist.toLowerCase().includes(q))continue;
+      const row = document.createElement("div");
+      row.className = "cat-row";
+      row.innerHTML = '<div class="cat-meta"><strong></strong><small></small></div>';
+      row.querySelector("strong").textContent = title;
+      row.querySelector("small").textContent = artist;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cat-add" + (used.has(i) ? " secondary" : "");
+      if(used.has(i)){
+        btn.textContent = "In list";
+        btn.disabled = true;
+      }else{
+        btn.textContent = "+ Add";
+        btn.onclick = () => {
+          const target = firstOpenSlot();
+          slots[target] = i;
+          syncUrlHash();
+          renderSlots();
+          renderCatalogList(q);
+        };
+      }
+      row.appendChild(btn);
+      box.appendChild(row);
+      shown++;
+    }
+    if(shown === 0){
+      box.innerHTML = '<p class="meta" style="margin:8px">No matching songs.</p>';
+    }
+  }
+
+  $("quickFilter").addEventListener("input", e => renderCatalogList(e.target.value));
+
+  function openPicker(slotIndex){
+    activeSlot = slotIndex;
+    $("pickerTitle").textContent = "Choose song " + (slotIndex + 1);
+    $("songSearch").value = "";
+    renderPickerResults("");
+    $("pickerModal").hidden = false;
+    $("songSearch").focus();
+  }
+
+  function renderPickerResults(query){
+    const q = String(query || "").trim().toLowerCase();
+    const used = new Set(slots.filter((v, i) => i !== activeSlot && typeof v === "number"));
+    const box = $("pickerResults");
+    box.innerHTML = "";
+    let count = 0;
+    for(let i = 0; i < SONGS.length && count < 40; i++){
+      if(used.has(i))continue;
+      const [title, artist] = SONGS[i];
+      if(q && !title.toLowerCase().includes(q) && !artist.toLowerCase().includes(q))continue;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "res-item";
+      btn.innerHTML = '<strong></strong><small></small>';
+      btn.querySelector("strong").textContent = title;
+      btn.querySelector("small").textContent = artist;
+      btn.onclick = () => {
+        slots[activeSlot] = i;
+        $("pickerModal").hidden = true;
+        syncUrlHash();
+        renderSlots();
+        renderCatalogList($("quickFilter").value);
+      };
+      box.appendChild(btn);
+      count++;
+    }
+    if(count === 0){
+      box.innerHTML = '<p>No matching songs.</p>';
+    }
+  }
+
+  $("songSearch").addEventListener("input", e => renderPickerResults(e.target.value));
+  $("closePickerBtn").onclick = () => { $("pickerModal").hidden = true; };
+  $("pickerRandomSlot").onclick = () => {
+    const used = new Set(slots.filter((v, i) => i !== activeSlot && typeof v === "number"));
+    const pool = [];
+    for(let i = 0; i < SONGS.length; i++)if(!used.has(i))pool.push(i);
+    if(pool.length){
+      slots[activeSlot] = pool[Math.floor(Math.random() * pool.length)];
+      $("pickerModal").hidden = true;
+      syncUrlHash();
+      renderSlots();
+      renderCatalogList($("quickFilter").value);
+    }
+  };
+
+  $("randomBtn").onclick = () => {
+    const indices = SONGS.map((_, i) => i);
+    for(let i = indices.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    slots = indices.slice(0, ROUNDS);
+    syncUrlHash();
+    renderSlots();
+    renderCatalogList($("quickFilter").value);
+  };
+  $("clearBtn").onclick = () => {
+    slots = [null, null, null, null, null];
+    $("codeStrip").hidden = true;
+    history.replaceState(null, "", location.pathname + location.search);
+    renderSlots();
+    renderCatalogList($("quickFilter").value);
+  };
+
+  let tapPauseTimer = null, lastTapAudio = 0;
+  function clearTapTimer(){
+    if(tapPauseTimer){ clearTimeout(tapPauseTimer); tapPauseTimer = null; }
+  }
+  function currentBpm(){
+    if(taps.length < 4)return null;
+    const t = taps.slice(-8);
+    return 60000 / ((t[t.length - 1] - t[0]) / (t.length - 1));
+  }
+  function updatePad(){
+    const b = currentBpm();
+    const pad = $("pad");
+    const pct = b ? 100 : Math.min(100, taps.length * 25);
+    pad.style.setProperty("--fill", pct + "%");
+    pad.classList.toggle("filled", pct >= 50);
+    pad.classList.toggle("full", pct >= 100);
+    $("padtxt").innerHTML = b ? '<span class="big">' + Math.round(b) + '</span>BPM' : '<span class="prompt">Tap your tempo guess here!</span>';
+    $("lockBtn").disabled = !b;
+  }
+  function tap(){
+    clearTapTimer();
+    const now = performance.now();
+    if(taps.length && now - taps[taps.length - 1] > 2500)taps = [];
+    taps.push(now);
+    const ctx = prefs.sfxEnabled ? Core.getAudioCtx() : null;
+    lastTapAudio = ctx ? ctx.currentTime : 0;
+    $("pad").classList.add("hit");
+    setTimeout(() => $("pad").classList.remove("hit"), 80);
+    updatePad();
+    const b = currentBpm();
+    if(b && prefs.sfxEnabled){
+      const spb = 60 / b;
+      tapPauseTimer = setTimeout(() => {
+        tapPauseTimer = null;
+        if($("play").hidden || !prefs.sfxEnabled)return;
+        const c = Core.getAudioCtx();
+        if(!c)return;
+        let beatAt = lastTapAudio > 0 ? lastTapAudio + 2 * spb : c.currentTime + 0.5 * spb;
+        while(beatAt < c.currentTime - 1e-4)beatAt += spb;
+        Core.playSfx(prefs.sfxInstrument || "Bass Drum", beatAt);
+      }, spb * 1500);
+    }
+  }
+  $("pad").addEventListener("pointerdown", e => { e.preventDefault(); tap(); });
+  $("resetBtn").onclick = () => { clearTapTimer(); taps = []; updatePad(); };
+
+  function startSetlistPlay(){
+    round = 0;
+    roundPts = [];
+    roundDir = [];
+    lastScoreInfo = null;
+    startRound();
+  }
+  function startRound(){
+    clearTapTimer();
+    taps = [];
+    const song = SONGS[slots[round]];
+    $("rnd").textContent = "Setlist · Round " + (round + 1) + " of " + ROUNDS;
+    $("title").textContent = song[0];
+    $("artist").textContent = song[1];
+    updatePad();
+    showSection("play");
+  }
+  $("lockBtn").onclick = () => {
+    clearTapTimer();
+    const song = SONGS[slots[round]];
+    const truth = song[2];
+    const g = Math.round(currentBpm());
+    const m = Core.matchTempo(g, truth);
+    const e = Core.pctOff(g, truth);
+    const p = Core.pointsFor(g, truth);
+    const dir = Core.tempoDir(g / m.m, truth);
+    roundPts[round] = p;
+    roundDir[round] = dir;
+    $("rtitle").textContent = song[0] + " — " + song[1];
+    $("truth").textContent = String(truth);
+    $("rtable").innerHTML = '<tr><th>Guess</th><th>Off by</th><th>Pts</th></tr><tr class="me ' + Core.tierClass(p) + '"><td>' + g + '</td><td>' + Math.round(m.off) + ' (' + e.toFixed(1) + '% · ' + dir + ')</td><td>+' + p + ' ' + Core.scoreIcon(p) + '</td></tr>';
+    $("nextBtn").textContent = (round + 1 < ROUNDS) ? "Next round" : "See final score";
+    showSection("reveal");
+  };
+  $("nextBtn").onclick = () => {
+    round++;
+    if(round < ROUNDS){ startRound(); }
+    else{ finishSetlist(); }
+  };
+  function finishSetlist(){
+    const total = roundPts.reduce((a, b) => a + (b || 0), 0);
+    lastScoreInfo = { total, pts: roundPts.slice() };
+    $("finalSub").textContent = "Custom setlist (does not affect daily stats)";
+    $("ftable").innerHTML = "<tr><th>Round</th><th>Score</th></tr>" + roundPts.map((p, i) => {
+      const title = SONGS[slots[i]] ? SONGS[i][0] : ("Round " + (i + 1));
+      return "<tr><td>" + title.replace(/</g,"&lt;") + "</td><td>" + p + " " + Core.scoreIcon(p) + "</td></tr>";
+    }).join("") + '<tr class="me"><td>Total</td><td>' + total + '/500</td></tr>';
+    showSection("final");
+  }
+
+  function openNameModal(includeScore){
+    pendingIncludeScore = !!includeScore;
+    $("listNameInput").value = "";
+    refreshSharePreview();
+    $("nameModal").hidden = false;
+    $("listNameInput").focus();
+  }
+  function refreshSharePreview(){
+    const code = currentCode();
+    const name = $("listNameInput").value;
+    $("sharePreview").textContent = Core.formatSetlistShareBlurb(name, code, pendingIncludeScore ? lastScoreInfo : null);
+  }
+  $("listNameInput").addEventListener("input", refreshSharePreview);
+  $("skipNameBtn").onclick = () => {
+    $("listNameInput").value = "";
+    refreshSharePreview();
+    copySharePreview();
+  };
+  async function copySharePreview(){
+    const txt = $("sharePreview").textContent;
+    try{
+      await navigator.clipboard.writeText(txt);
+      $("copyBlurbBtn").textContent = "Copied ✓";
+      setTimeout(() => { $("copyBlurbBtn").textContent = "Copy blurb"; }, 1600);
+    }catch(e){
+      $("copyBlurbBtn").textContent = "Select & copy above";
+    }
+  }
+  $("copyBlurbBtn").onclick = copySharePreview;
+  $("closeNameBtn").onclick = () => { $("nameModal").hidden = true; };
+
+  $("shareBuilderBtn").onclick = () => openNameModal(false);
+  $("playBuilderBtn").onclick = startSetlistPlay;
+  $("shareScoreBtn").onclick = () => openNameModal(true);
+  $("replaySetlistBtn").onclick = startSetlistPlay;
+  $("editSetlistBtn").onclick = () => { clearTapTimer(); showSection("builder"); };
+  $("backToBuilderBtn").onclick = () => { clearTapTimer(); showSection("builder"); };
+
+  $("darkToggle").onclick = () => {
+    prefs.darkMode = !prefs.darkMode;
+    Core.applyDarkTheme(prefs.darkMode);
+    Core.savePrefs({ darkMode: prefs.darkMode });
+    syncThemeAndSfxUi();
+  };
+  $("sfxToggle").onclick = () => {
+    prefs.sfxEnabled = !prefs.sfxEnabled;
+    if(prefs.sfxEnabled)Core.getAudioCtx();
+    Core.savePrefs({ sfxEnabled: prefs.sfxEnabled });
+    syncThemeAndSfxUi();
+  };
+  $("sfxInstrument").onchange = () => {
+    prefs.sfxInstrument = $("sfxInstrument").value;
+    Core.savePrefs({ sfxInstrument: prefs.sfxInstrument });
+  };
+
+  (async function init(){
+    SONGS = await Core.loadSongsCsv("/songs.csv");
+    $("catalogPill").textContent = SONGS.length + " songs";
+    $("catalogCount").textContent = "Showing up to 40";
+
+    const rawHash = (location.hash || "").replace(/^#/, "").replace(/^setlist\/?/i, "");
+    const decoded = Core.decodeSetlistB36(rawHash);
+    if(decoded){
+      slots = decoded.map(i => i % SONGS.length);
+      syncUrlHash();
+    }
+    renderSlots();
+    renderCatalogList("");
+  })();
+})();
+</script>
+</body>
+</html>
