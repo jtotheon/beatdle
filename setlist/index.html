@@ -223,7 +223,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
     <input type="text" class="search-input" id="listNameInput" maxlength="36" placeholder="e.g. Friday Roadtrip">
     <pre id="sharePreview"></pre>
     <div class="row">
-      <button type="button" id="copyBlurbBtn">Copy blurb</button>
+      <button type="button" id="shareBlurbBtn">Share</button>
+      <button type="button" class="secondary" id="copyBlurbBtn">Copy blurb</button>
       <button type="button" class="secondary" id="skipNameBtn">Skip name</button>
       <button type="button" class="ghost" id="closeNameBtn">Close</button>
     </div>
@@ -573,11 +574,13 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
   $("pad").addEventListener("pointerdown", e => { e.preventDefault(); tap(); });
   $("resetBtn").onclick = () => { clearTapTimer(); taps = []; updatePad(); };
 
+  let playedSongs = [];
   function startSetlistPlay(){
     round = 0;
     roundPts = [];
     roundDir = [];
     lastScoreInfo = null;
+    playedSongs = slots.map(idx => (typeof idx === "number" && SONGS[idx]) ? SONGS[idx] : null);
     startRound();
   }
   function startRound(){
@@ -617,7 +620,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
     lastScoreInfo = { total, pts: roundPts.slice() };
     $("finalSub").textContent = "Custom setlist (does not affect daily stats)";
     $("ftable").innerHTML = "<tr><th>Round</th><th>Score</th></tr>" + roundPts.map((p, i) => {
-      const title = SONGS[slots[i]] ? SONGS[i][0] : ("Round " + (i + 1));
+      const song = (playedSongs && playedSongs[i]) ? playedSongs[i] : SONGS[slots[i]];
+      const title = song ? song[0] : ("Round " + (i + 1));
       return "<tr><td>" + title.replace(/</g,"&lt;") + "</td><td>" + p + " " + Core.scoreIcon(p) + "</td></tr>";
     }).join("") + '<tr class="me"><td>Total</td><td>' + total + '/500</td></tr>';
     if(isChallengeMode)challengeCompleted = true;
@@ -654,6 +658,26 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
       $("copyBlurbBtn").textContent = "Select & copy above";
     }
   }
+  function isDesktopOrLaptop(){
+    const mobileUa = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || "");
+    const hasFineHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    return !mobileUa && !!hasFineHover;
+  }
+  async function sharePreviewText(){
+    const txt = $("sharePreview").textContent;
+    if(!isDesktopOrLaptop() && navigator.share){
+      try{
+        await navigator.share({ text: txt });
+        $("shareBlurbBtn").textContent = "Shared ✓";
+        setTimeout(() => { $("shareBlurbBtn").textContent = "Share"; }, 1600);
+        return;
+      }catch(e){
+        if(e && e.name === "AbortError")return;
+      }
+    }
+    await copySharePreview();
+  }
+  $("shareBlurbBtn").onclick = sharePreviewText;
   $("copyBlurbBtn").onclick = copySharePreview;
   $("closeNameBtn").onclick = () => { $("nameModal").hidden = true; };
 
@@ -699,7 +723,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
     const rawHash = (location.hash || "").replace(/^#/, "").replace(/^setlist\/?/i, "");
     const decoded = Core.decodeSetlistB36(rawHash);
     if(decoded){
-      slots = decoded.map(i => i % SONGS.length);
+      slots = decoded.map(i => (i < SONGS.length ? i : (i % SONGS.length)));
       isChallengeMode = true;
       challengeCompleted = false;
       renderChallengeSlots();
